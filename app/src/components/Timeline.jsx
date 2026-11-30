@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { useCountdown } from '../hooks/useCountdown';
 import MediaImage from './MediaImage';
-import { useViewport } from '../hooks/useViewport';
+import { useViewport, mqMatches } from '../hooks/useViewport';
 
 // Nét bút uốn lượn cho DESKTOP — chạy dọc hành lang giữa hai cột, tự vẽ khi cuộn.
 // Điện thoại ẩn nó đi và dùng <TimelineWave> (SỬA 18).
@@ -103,10 +103,49 @@ function TimelineWave({ items }) {
  * trái/phải); desktop.css phóng cỡ cho màn rộng. Tiêu đề có khoảng đệm trên riêng, không
  * dính thanh nav khi cuộn tới #timeline. Đếm ngược: ảnh trái, thẻ chồng mép phải ảnh.
  */
+/*
+ * Desktop: sợi chỉ chạy theo tay cuộn như điện thoại (2026-11-30, chủ nhà). "Ngòi bút" ở 70 %
+ * chiều cao màn: phần sợi chỉ đã lên quá vạch đó thì hiện, cuộn lên thì rút lại. Tiến độ đuổi
+ * theo đích 0,15 mỗi khung hình cho mềm. Trước đó desktop chỉ tự vẽ một lần (1,6 s, [data-dv]).
+ */
+function useThreadScrub(wrapRef) {
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const tlw = wrap?.querySelector('.tlw');
+    const line = tlw?.querySelector('.tlw-line');
+    if (!line || mqMatches('(prefers-reduced-motion: reduce)')) return undefined;
+    let cur = 0;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const r = tlw.getBoundingClientRect();
+      const goal = Math.max(0, Math.min(1, (window.innerHeight * 0.7 - r.top) / r.height));
+      const d = goal - cur;
+      cur = Math.abs(d) < 0.0005 ? goal : cur + d * 0.15;
+      line.style.clipPath = `inset(0 -10% ${((1 - cur) * 100).toFixed(2)}% -10%)`;
+      if (cur !== goal) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    line.setAttribute('data-scrub', '');
+    kick();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    return () => {
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('resize', kick);
+      cancelAnimationFrame(raf);
+      line.removeAttribute('data-scrub');
+      line.style.clipPath = '';
+    };
+  }, [wrapRef]);
+}
+
 function DeskTimeline({ items, cd, siteText = {} }) {
   const heading = siteText.timeline_heading || 'Một ngày trọn vẹn';
   const headingParts = heading.split(/(trọn vẹn)/);
   const units = [[cd.d, 'Ngày'], [cd.h, 'Giờ'], [cd.m, 'Phút'], [cd.s, 'Giây']];
+  const wrapRef = useRef(null);
+  useThreadScrub(wrapRef);
 
   return (
     <section className="d-timeline" id="timeline">
@@ -122,7 +161,7 @@ function DeskTimeline({ items, cd, siteText = {} }) {
       {/* Trục dọc sợi chỉ (TimelineWave của điện thoại) kẹp giữa hai ảnh — CHỈ DESKTOP.
           Hai ảnh mới: background/timeline-left.jpg, background/timeline-right.jpg (chưa có thì
           MediaImage hiện ô chờ ảnh). Điện thoại không có hai ảnh này. */}
-      <div className="d-tl-wrap">
+      <div className="d-tl-wrap" ref={wrapRef}>
         <figure className="d-tl-side d-tl-side--l rv" data-rv>
           <MediaImage storagePath="background/timeline-left.jpg" label="Ảnh lịch trình · trái" alt="Hiếu và Minh" />
         </figure>

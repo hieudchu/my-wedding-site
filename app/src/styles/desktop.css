@@ -1121,6 +1121,8 @@
   /* Sợi chỉ lịch trình lộ dần từ trên xuống */
   html[data-dm][data-fx-draw="on"] .tlw-line[data-dv] { clip-path: inset(0 -10% 100% -10%); transition: clip-path 1.6s cubic-bezier(0.45, 0.05, 0.35, 1) 0.1s; }
   html[data-dm][data-fx-draw="on"] .tlw-line[data-in] { clip-path: inset(0 -10% 0 -10%); }
+  /* Sợi chỉ theo tay cuộn (useThreadScrub trong Timeline.jsx ghi clip-path mỗi khung hình): không transition */
+  html[data-dm][data-fx-draw] .tlw-line[data-dv][data-scrub] { clip-path: inset(0 -10% 100% -10%); transition: none; }
 
   /* Chữ ký viết tay: chữ lộ dần từ trái sang theo nhịp bút */
   html[data-dm][data-fx-sign="on"] .d-sig[data-dv] b {

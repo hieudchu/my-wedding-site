@@ -739,6 +739,15 @@
   .d-btn--ghost:hover { background: var(--red); border-color: var(--red); color: #FBF1DF; }
   .d-btn:focus-visible { outline: 2px solid rgba(126, 20, 22, 0.4); outline-offset: 3px; }
 
+  /* Thiệp chạy theo tay cuộn (useCardScrub trong WeddingInfo.jsx ghi từng khung hình): trạng thái "chưa vẽ" */
+  html[data-dm] .d-info-card[data-scrub] .corner .ln { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  html[data-dm] .d-info-card[data-scrub] .corner :is(.gem, .tick) { opacity: 0; }
+  html[data-dm] .d-info-card[data-scrub] .d-orn .rule { transform: scaleX(0); }
+  html[data-dm] .d-info-card[data-scrub] .d-orn .rule:first-child { transform-origin: right; }
+  html[data-dm] .d-info-card[data-scrub] .d-orn .rule:last-child { transform-origin: left; }
+  html[data-dm] .d-info-card[data-scrub] .d-orn .mark { opacity: 0; }
+  html[data-dm] .d-info-card[data-scrub] .d-info-couple > :is(.nm, em) { display: inline-block; clip-path: inset(-40% 105% -30% -10%); }
+
   /* ════════ 6 · LỊCH TRÌNH + ĐẾM NGƯỢC ════════ */
 
   /* Tiêu đề cách mép trên đủ xa: đệm trên theo chiều cao màn + scroll-margin cho nav */

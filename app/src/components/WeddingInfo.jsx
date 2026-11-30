@@ -1,7 +1,8 @@
 import { formatDateParts } from '../lib/config';
 import MediaImage from './MediaImage';
 import ScriptName from './ScriptName';
-import { useViewport } from '../hooks/useViewport';
+import { useEffect, useRef } from 'react';
+import { useViewport, mqMatches } from '../hooks/useViewport';
 
 /**
  * Tấm thiệp mời — trung tâm của cả trang.
@@ -28,33 +29,123 @@ const STEP_CORNER = (
   </svg>
 );
 
+/*
+ * Thiệp desktop chạy theo tay cuộn (2026-11-30, chủ nhà duyệt docs/card-scroll): bốn góc vàng,
+ * tên "Hiếu & Minh" viết tay và hai dải ❖ vẽ theo vị trí của chính chúng trên màn — cuộn xuống
+ * thì vẽ, dừng thì dừng, cuộn lên thì thu lại. Mỗi chi tiết có tiến độ q 0..1 khi nó đi từ A·vh
+ * lên B·vh (góc trên 92 → 50 %, góc dưới 100 → 78 % nên xong đúng lúc thiệp nằm giữa màn).
+ * Hai ảnh tròn trôi ngược chiều (thuộc tính translate/rotate riêng, vì .rv đang chạy keyframes
+ * trên transform). Tiến độ đuổi theo đích 0,12 mỗi khung hình cho mềm. Trạng thái "chưa vẽ"
+ * nằm trong desktop.css (html[data-dm] .d-info-card[data-scrub]); giảm chuyển động → đứng yên, đủ nét.
+ */
+function useCardScrub(sectionRef) {
+  useEffect(() => {
+    const sec = sectionRef.current;
+    const card = sec?.querySelector('.d-info-card');
+    if (!card || mqMatches('(prefers-reduced-motion: reduce)')) return undefined;
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
+    const seg = (q, a, b) => ease((q - a) / (b - a));
+    const items = [];
+    const track = (el, A, B, paint) => items.push({ el, A, B, paint, cur: 0 });
+    card.querySelectorAll('.corner').forEach((c) => {
+      const top = c.classList.contains('tl') || c.classList.contains('tr');
+      const [ln, ln2] = c.querySelectorAll('.ln');
+      const deco = c.querySelectorAll('.gem, .tick');
+      track(c, top ? 0.92 : 1.0, top ? 0.5 : 0.78, (q) => {
+        ln.style.strokeDashoffset = 1 - seg(q, 0, 0.8);
+        ln2.style.strokeDashoffset = 1 - seg(q, 0.15, 0.95);
+        deco.forEach((d) => { d.style.opacity = seg(q, 0.75, 1); });
+      });
+    });
+    const couple = card.querySelector('.d-info-couple');
+    if (couple) {
+      const parts = [...couple.children];
+      const wins = [[0, 0.45], [0.42, 0.55], [0.52, 1]];
+      track(couple, 0.86, 0.52, (q) => {
+        parts.forEach((part, i) => {
+          const w = wins[Math.min(i, 2)];
+          part.style.clipPath = `inset(-40% ${(105 - 115 * seg(q, w[0], w[1])).toFixed(1)}% -30% -10%)`;
+        });
+      });
+    }
+    card.querySelectorAll('.d-orn').forEach((o) => {
+      const [r1, mark, r2] = o.children;
+      track(o, 0.88, 0.58, (q) => {
+        const m = seg(q, 0, 0.35);
+        mark.style.opacity = m;
+        mark.style.transform = `scale(${0.4 + 0.6 * m}) rotate(${-45 * (1 - m)}deg)`;
+        const r = seg(q, 0.2, 1);
+        r1.style.transform = `scaleX(${r})`;
+        r2.style.transform = `scaleX(${r})`;
+      });
+    });
+    const photos = [...sec.querySelectorAll('.d-info-photo')];
+    let drift = 0;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      let moving = false;
+      items.forEach((it) => {
+        const r = it.el.getBoundingClientRect();
+        const goal = clamp((it.A * vh - r.top) / ((it.A - it.B) * vh));
+        const d = goal - it.cur;
+        it.cur = Math.abs(d) < 0.0008 ? goal : it.cur + d * 0.12;
+        if (it.cur !== goal) moving = true;
+        it.paint(it.cur);
+      });
+      const rc = card.getBoundingClientRect();
+      const g = Math.max(-1, Math.min(1, (rc.top + rc.height / 2 - vh / 2) / (vh / 2 + rc.height / 2)));
+      const d = g - drift;
+      drift = Math.abs(d) < 0.0008 ? g : drift + d * 0.12;
+      if (drift !== g) moving = true;
+      const u = parseFloat(getComputedStyle(sec).getPropertyValue('--u')) || 1;
+      if (photos[0]) { photos[0].style.translate = `0 ${(drift * 46 * u).toFixed(1)}px`; photos[0].style.rotate = `${(drift * -1.6).toFixed(2)}deg`; }
+      if (photos[1]) { photos[1].style.translate = `0 ${(drift * -46 * u).toFixed(1)}px`; photos[1].style.rotate = `${(drift * 1.6).toFixed(2)}deg`; }
+      if (moving) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    card.setAttribute('data-scrub', '');
+    kick();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    return () => {
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('resize', kick);
+      cancelAnimationFrame(raf);
+      card.removeAttribute('data-scrub');
+    };
+  }, [sectionRef]);
+}
+
 function DeskInfo({ config, siteText = {} }) {
   const parts = formatDateParts(config.weddingDate);
   const telHref = `tel:${(config.phone || '').replace(/\s/g, '')}`;
+  const sectionRef = useRef(null);
+  useCardScrub(sectionRef);
 
   return (
-    <section className="d-info" id="details">
+    <section className="d-info" id="details" ref={sectionRef}>
       <figure className="d-info-photo d-info-photo--l rv" data-rv>
         <MediaImage storagePath="background/left.jpg" label="Ảnh cưới" alt="" />
       </figure>
 
       <div className="d-info-card rv" data-rv>
-        {/* Mỗi góc tự vẽ khi chính nó đã ở vùng nhìn rõ (data-dv = % chừa ở đáy màn, xem DeskMotion):
-            góc trên chờ tới lúc tấm thiệp đã hiện rõ, góc dưới vẽ khi vừa lên màn. Trước 2026-11-30 cả
-            bốn góc bắt đầu khi mép trên thiệp vừa ló lên — vẽ xong lúc thiệp còn mờ và góc dưới chưa lên màn. */}
-        <span className="corner tl" data-dv="42">{STEP_CORNER}</span>
-        <span className="corner tr" data-dv="42">{STEP_CORNER}</span>
-        <span className="corner bl" data-dv="8">{STEP_CORNER}</span>
-        <span className="corner br" data-dv="8">{STEP_CORNER}</span>
+        {/* Góc, tên, dải ❖ vẽ theo tay cuộn: useCardScrub */}
+        <span className="corner tl">{STEP_CORNER}</span>
+        <span className="corner tr">{STEP_CORNER}</span>
+        <span className="corner bl">{STEP_CORNER}</span>
+        <span className="corner br">{STEP_CORNER}</span>
 
         <p className="d-info-announce">{siteText.info_announce || 'Trân trọng báo tin'}</p>
 
         <h2 className="d-info-heading">{siteText.info_heading || 'Lễ thành hôn'}</h2>
-        <p className="d-info-couple" data-dv="38">
+        <p className="d-info-couple">
           <ScriptName short={config.groomShort} /> <em>&amp;</em> <ScriptName short={config.brideShort} />
         </p>
 
-        <div className="d-orn" aria-hidden="true" data-dv="30"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
+        <div className="d-orn" aria-hidden="true"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
 
         <div className="d-info-date">
           <span className="num">{parts.dd}</span>
@@ -68,7 +159,7 @@ function DeskInfo({ config, siteText = {} }) {
           {siteText.info_time_label || 'Hôn lễ bắt đầu lúc'} <strong>{config.weddingTime}</strong>
         </p>
 
-        <div className="d-orn" aria-hidden="true" data-dv="30"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
+        <div className="d-orn" aria-hidden="true"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
 
         <p className="d-info-venue">{siteText.info_venue_prefix || 'Tại'} · {config.venueName}</p>
         <p className="d-info-address">{config.venueAddress}</p>

@@ -98,7 +98,7 @@ from the admin area.
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| `Hero` | `Hero.jsx` | Picks `PhoneHero` (scroll-snap, CSS-sized) or `StageHero` (3D coverflow, JS-sized) by `PHONE_QUERY`. Desktop cards grow on big screens (2026-11-25): title card `max(1180, 65vw)` wide, stage `max(760, 62vh)` tall, photo caps likewise; the card text scales from 1820px (`desktop.css` last block). Up to ~1440×900 nothing changed |
+| `Hero` | `Hero.jsx` | Picks `PhoneHero` (scroll-snap, CSS-sized) or `StageHero` (3D coverflow, JS-sized) by `PHONE_QUERY`. Desktop cards grow on big screens (2026-11-25): title card `max(1180, 65vw)` wide, stage `max(760, 62vh)` tall, photo caps likewise; the card text scales from 1820px (`desktop.css` last block). Up to ~1440×900 nothing changed. Desktop title card frame = `HeroFrame.jsx` (2026-12-01, `docs/hero-frame` style A): double gold frame with stepped corners, drawn in when the card text rises (the old 1px `.frame` matches the envelope's last frame, so it stays until then), plus a brighter copy that shows around the mouse (desktop.css "2b") |
 | `ScriptName` | `ScriptName.jsx` | Names in TAN Whistling; draws the missing `ế`/`ệ` accents in CSS |
 | `Tagline` | `Tagline.jsx` | Strips quotes/period from the tagline, breaks before "của cuộc đời" |
 | `Ico` | `Icon.jsx` | Line icons for the vinyl-record music player |

@@ -7,6 +7,7 @@ import { useViewport, TABLET_MAX, mqMatches } from '../hooks/useViewport';
 import { useLightbox } from './Lightbox';
 import ScriptName from './ScriptName';
 import Tagline from './Tagline';
+import HeroFrame from './HeroFrame';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -400,6 +401,8 @@ function StageHero({ config, siteText = {}, visible, vw, vh }) {
         >
           <div className="hero-card-inner hero-title-card">
             <div className="frame" />
+            {/* Desktop: khung đôi góc bậc + sáng theo chuột (desktop.css "2b"); màn khác ẩn */}
+            <HeroFrame />
             <div className="hero-title-body">
               <div className="hero-kicker">
                 <span className="rule" />

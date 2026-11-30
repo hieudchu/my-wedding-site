@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE = 'https://hieu-minh-wedding.vercel.app';
+const SITE = 'https://hieu-minh-wedding.com';
 const SAFE_PATH = /^share\/[A-Za-z0-9._-]+\.jpe?g$/;
 
 let cachedHtml = null;
@@ -25,7 +25,7 @@ async function baseHtml(host) {
     try { cachedHtml = fs.readFileSync(p, 'utf8'); return cachedHtml; } catch { /* thử chỗ khác */ }
   }
   // Không có trong gói hàm → lấy bản tĩnh (đường /adult.html không qua rewrite)
-  const r = await fetch(`https://${host || 'hieu-minh-wedding.vercel.app'}/adult.html`);
+  const r = await fetch(`https://${host || 'hieu-minh-wedding.com'}/adult.html`);
   if (!r.ok) throw new Error(`adult.html ${r.status}`);
   cachedHtml = await r.text();
   return cachedHtml;

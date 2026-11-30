@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
    các app không chạy JS, chỉ đọc HTML tĩnh. Lúc build, chép index.html đã build thành adult.html
    rồi thay các thẻ dưới đây; vercel.json trỏ /adult → /adult.html. Cùng mã JS, react-router vẫn
    mở đúng trang. Đổi ảnh thì đổi TÊN FILE (og-adult-5.jpg…), không thêm ?v= (Zalo bỏ qua). */
-const SITE = 'https://hieu-minh-wedding.vercel.app';
+const SITE = 'https://hieu-minh-wedding.com';
 const ADULT_TITLE = 'Thiệp mời · Hiếu & Minh';
 const ADULT_SHARE_TITLE = 'Thiệp mời lễ thành hôn · Đăng Hiếu & Thiện Minh';
 const ADULT_DESC = 'Trân trọng kính mời Quý khách tới dự lễ thành hôn của hai con chúng tôi · 17:30 thứ sáu 15.01.2027 · Khách sạn Sheraton Hà Nội';

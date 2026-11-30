@@ -12,6 +12,14 @@ configurability beyond what serves this single wedding.
 Originally a handoff bundle from Claude Design (HTML/CSS/JS prototypes), now migrated
 to a production React + Vite + Supabase build in the `app/` directory.
 
+**Domain (2026-11-30):** the site lives at **https://hieu-minh-wedding.com**. It was bought on Vercel for 1 year (expires 2027-11-30) with auto-renew off, and is attached to project `my-wedding-site` together with `www.`.
+
+The old `hieu-minh-wedding.vercel.app` must stay on the project. Printed QR codes and links sent over Zalo point to it. An inline script at the very top of `app/index.html` sends visitors of the old host to the new domain:
+- It carries the guest's saved data in the URL fragment: `hm-rsvp`, `hm-adult-rsvp`, `hm-intro-seen`, `hm-music-bubble` and the cookie `hm_wish`.
+- The new domain imports that data without overwriting and restores `#rsvp`.
+- This matters because browser storage is per origin. A plain 308 would make returning guests look new and produce duplicate RSVPs.
+- Do not replace this script with a server redirect.
+
 ## IMPORTANT: Active Codebase
 
 **The production app lives in `app/`** — a React + Vite + Supabase build.

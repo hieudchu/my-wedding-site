@@ -15,7 +15,7 @@ import './AdultRSVPList.css';
  */
 
 // Link để gửi: /thiep-moi (cùng trang với /adult, nhưng có ảnh xem trước chọn ở "Ảnh xem trước khi gửi link" — Zalo)
-const SITE_URL = 'https://hieu-minh-wedding.vercel.app/thiep-moi';
+const SITE_URL = 'https://hieu-minh-wedding.com/thiep-moi';
 
 const STATUS_TABS = [
   { key: 'all', label: 'Tổng hồi âm' },

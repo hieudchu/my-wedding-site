@@ -2,6 +2,44 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
+    <!-- Đổi tên miền (2026-11-30): ai mở link / mã QR cũ hieu-minh-wedding.vercel.app được đưa sang
+         hieu-minh-wedding.com. Trình duyệt giữ dữ liệu riêng theo từng địa chỉ, nên trước khi chuyển,
+         mang theo mã sửa xác nhận / lời chúc (hm-rsvp, hm-adult-rsvp, cookie hm_wish) và vài lựa chọn
+         nhỏ, đặt sau dấu # (không gửi lên máy chủ). Bên địa chỉ mới ghi lại (không đè cái đã có) rồi
+         xoá khỏi thanh địa chỉ, trả lại #rsvp… nếu link gốc có. Chạy trước mọi thứ khác. -->
+    <script>
+      (function () {
+        var OLD = 'hieu-minh-wedding.vercel.app', NEW = 'https://hieu-minh-wedding.com';
+        var LS = ['hm-rsvp', 'hm-adult-rsvp', 'hm-intro-seen', 'hm-music-bubble'], CK = ['hm_wish'];
+        var l = location;
+        try {
+          if (l.hostname === OLD) {
+            var d = {}, n = 0, h = l.hash.replace(/^#/, '');
+            LS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) { d[k] = v; n++; } } catch (e) {} });
+            CK.forEach(function (k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); if (m) { d['c:' + k] = m[1]; n++; } });
+            var f = n ? 'hmx=' + encodeURIComponent(JSON.stringify(d)) + (h ? '&h=' + encodeURIComponent(h) : '') : h;
+            l.replace(NEW + l.pathname + l.search + (f ? '#' + f : ''));
+            return;
+          }
+          if (l.hash.indexOf('#hmx=') === 0) {
+            var data = null, oh = '';
+            l.hash.slice(1).split('&').forEach(function (p) {
+              var i = p.indexOf('='), k = p.slice(0, i), v = decodeURIComponent(p.slice(i + 1));
+              if (k === 'hmx') data = JSON.parse(v); else if (k === 'h') oh = v;
+            });
+            if (data) Object.keys(data).forEach(function (k) {
+              if (k.indexOf('c:') === 0) {
+                var c = k.slice(2);
+                if (!new RegExp('(?:^|; )' + c + '=').test(document.cookie)) document.cookie = c + '=' + data[k] + '; Max-Age=34560000; Path=/; SameSite=Lax' + (l.protocol === 'https:' ? '; Secure' : '');
+              } else {
+                try { if (localStorage.getItem(k) == null) localStorage.setItem(k, data[k]); } catch (e) {}
+              }
+            });
+            history.replaceState(null, '', l.pathname + l.search + (oh ? '#' + oh : ''));
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/assets/medallion-ink.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Webview Zalo Android (và app khác dùng WebView textZoom) nhân MỌI cỡ chữ theo cỡ chữ
@@ -36,16 +74,16 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="Thiệp cưới Hiếu & Minh" />
-    <meta property="og:url" content="https://hieu-minh-wedding.vercel.app/" />
+    <meta property="og:url" content="https://hieu-minh-wedding.com/" />
     <meta property="og:title" content="Thiệp cưới Đăng Hiếu & Thiện Minh · 15.01.2027" />
     <meta property="og:description" content="Trân trọng kính mời quý vị và các bạn đến chia vui cùng chúng em trong ngày trọng đại." />
-    <meta property="og:image" content="https://hieu-minh-wedding.vercel.app/og-hieu-minh-1.jpg" />
+    <meta property="og:image" content="https://hieu-minh-wedding.com/og-hieu-minh-1.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Thiệp cưới Đăng Hiếu & Thiện Minh, 15.01.2027, Sheraton Hanoi" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://hieu-minh-wedding.vercel.app/og-hieu-minh-1.jpg" />
+    <meta name="twitter:image" content="https://hieu-minh-wedding.com/og-hieu-minh-1.jpg" />
 
     <!-- Font self-host: không phụ thuộc CDN, chỉ giữ subset latin/latin-ext/vietnamese -->
     <!-- Mở sẵn kết nối tới Supabase trước khi JS chạy: một cho fetch (CORS), một cho ảnh -->

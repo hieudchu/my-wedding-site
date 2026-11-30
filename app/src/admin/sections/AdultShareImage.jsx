@@ -17,7 +17,7 @@ const H = 630;
 // Zalo không hiện ảnh 149 KB (2026-11-18) dù ảnh ~115 KB thì hiện → giữ dưới 120 KB
 const MAX_BYTES = 120 * 1024;
 const DEFAULT_IMG = '/og-adult-4.jpg';
-const SHARE_LINK = 'https://hieu-minh-wedding.vercel.app/thiep-moi';
+const SHARE_LINK = 'https://hieu-minh-wedding.com/thiep-moi';
 
 const publicUrl = (p) => supabase.storage.from('media').getPublicUrl(p).data.publicUrl;
 
@@ -125,7 +125,7 @@ export default function AdultShareImage({ adminConfig }) {
           <span className="sh-link">{SHARE_LINK.replace('https://', '')}</span>
           <img src={shown} alt="Ảnh xem trước" />
           <div className="sh-meta">
-            <small>hieu-minh-wedding.vercel.app</small>
+            <small>hieu-minh-wedding.com</small>
             <strong>Thiệp mời lễ thành hôn · Đăng Hiếu &amp; Thiện Minh</strong>
             <span>Trân trọng kính mời Quý khách tới dự lễ thành hôn của hai con chúng tôi…</span>
           </div>

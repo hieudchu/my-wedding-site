@@ -2,10 +2,153 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { formatDateParts } from '../lib/config';
 import { formatVNPhone, toE164VN, GUEST_OPTIONS, guestLabel } from '../lib/phone';
-import { mqMatches, PHONE_QUERY } from '../hooks/useViewport';
+import { mqMatches, PHONE_QUERY, useViewport } from '../hooks/useViewport';
 import { newToken, loadLocal, saveLocal, loadCookie, saveCookie } from '../lib/editToken';
 
 const WISH_MAX = 500;
+
+/**
+ * Desktop (2026-11-30, chủ nhà duyệt docs/rsvp-fx): phần đầu vẽ theo tay cuộn, giống thiệp mời.
+ * Hai vạch vàng quanh ❖ dài ra từ giữa, "Quý khách!" được viết dần từ trái sang, đoạn mời hiện
+ * theo sau; hai nhánh hoa màu nước (public/assets/rsvp/sprig.webp, fal Nano Banana Pro, cùng bảng
+ * màu khung ảnh Gia đình) mọc từ gốc lên hai bên thẻ. Cuộn lên thì thu lại. Mỗi chi tiết đi từ
+ * A·vh lên B·vh, tiến độ đuổi theo vị trí cuộn 0,12 mỗi khung hình. Giảm chuyển động: đứng yên.
+ */
+function useRsvpScrub(sectionRef, on) {
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!on || !sec || mqMatches('(prefers-reduced-motion: reduce)')) return undefined;
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
+    const seg = (q, a, b) => ease((q - a) / (b - a));
+    const items = [];
+    const track = (el, A, B, paint) => { if (el) items.push({ el, A, B, paint, cur: 0 }); };
+    const orn = sec.querySelector('.d-rsvp-orn');
+    if (orn) {
+      const [r1, mark, r2] = orn.children;
+      track(orn, 0.95, 0.6, (q) => {
+        const m = seg(q, 0, 0.35);
+        mark.style.opacity = m;
+        mark.style.transform = `scale(${0.4 + 0.6 * m}) rotate(${-45 * (1 - m)}deg)`;
+        const r = seg(q, 0.2, 1);
+        r1.style.transform = `scaleX(${r})`;
+        r2.style.transform = `scaleX(${r})`;
+      });
+    }
+    const head = sec.querySelector('.rsvp-inner > .rv');
+    const h2 = head?.querySelector('h2');
+    if (h2) {
+      const eb = head.querySelector('.eyebrow');
+      const plain = [...h2.querySelectorAll('.h-a')];
+      const em = h2.querySelector('em');
+      const lede = head.querySelector('.rsvp-lede');
+      track(h2, 0.9, 0.45, (q) => {
+        if (eb) eb.style.opacity = seg(q, 0, 0.3);
+        const a = seg(q, 0.05, 0.45);
+        plain.forEach((p) => { p.style.opacity = a; p.style.filter = a > 0.999 ? '' : `blur(${(4 * (1 - a)).toFixed(2)}px)`; });
+        if (em) em.style.clipPath = `inset(-30% ${(105 - 115 * seg(q, 0.3, 0.85)).toFixed(1)}% -30% -10%)`;
+        if (lede) { const l = seg(q, 0.55, 1); lede.style.opacity = l; lede.style.transform = `translateY(${(14 * (1 - l)).toFixed(1)}px)`; }
+      });
+    }
+    const sprigs = [...sec.querySelectorAll('.d-rsvp-sprig')];
+    track(sprigs[0], 1.05, 0.25, (q) => {
+      // mọc từ gốc lên: mặt nạ một dải mềm đi từ dưới lên trên
+      const g = seg(q, 0, 1) * 118 - 12;
+      const m = `linear-gradient(to top, #000 ${g.toFixed(1)}%, transparent ${(g + 14).toFixed(1)}%)`;
+      sprigs.forEach((s) => { s.style.webkitMaskImage = m; s.style.maskImage = m; s.style.opacity = seg(q, 0, 0.15); });
+    });
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      let moving = false;
+      items.forEach((it) => {
+        const r = it.el.getBoundingClientRect();
+        if (!r.height && !r.width) return; // nhánh hoa bị ẩn ở màn hẹp
+        const goal = clamp((it.A * vh - r.top) / ((it.A - it.B) * vh));
+        const d = goal - it.cur;
+        it.cur = Math.abs(d) < 0.0008 ? goal : it.cur + d * 0.12;
+        if (it.cur !== goal) moving = true;
+        it.paint(it.cur);
+      });
+      if (moving) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    sec.setAttribute('data-scrub', '');
+    kick();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    return () => {
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('resize', kick);
+      cancelAnimationFrame(raf);
+      sec.removeAttribute('data-scrub');
+    };
+  }, [sectionRef, on]);
+}
+
+/**
+ * Desktop: form mở ra theo chiều cao (grid 0fr → 1fr) và khép lại êm khi đổi thẻ — form cũ được
+ * giữ thêm 0,75 s để kịp khép. `on` = false (điện thoại, hoặc vừa gửi xong để phong thư bay ngay)
+ * → hiện/ẩn tức thì như trước. CSS: desktop.css "7b".
+ */
+function Fold({ open, on, children }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(false);
+  const last = useRef(children);
+  if (open) last.current = children;
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let r2 = 0;
+      const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setShown(true)); });
+      return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+    }
+    setShown(false);
+    const t = setTimeout(() => setMounted(false), 750);
+    return () => clearTimeout(t);
+  }, [open]);
+  if (!on) return open ? children : null;
+  if (!open && !mounted) return null;
+  return (
+    <div className={`rsvp-fold${shown && open ? ' open' : ''}`} aria-hidden={open ? undefined : true} inert={open ? undefined : ''}>
+      <div className="rsvp-fold-in">{open ? children : last.current}</div>
+    </div>
+  );
+}
+
+/** Viền nhũ tự vẽ quanh thẻ khi rê chuột (desktop). Kích thước khung đo bằng ResizeObserver. */
+function Gild() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const svg = ref.current;
+    const card = svg?.parentElement;
+    if (!card || typeof ResizeObserver === 'undefined') return undefined;
+    const rect = svg.firstChild;
+    const fit = () => {
+      rect.setAttribute('width', Math.max(0, card.offsetWidth - 12));
+      rect.setAttribute('height', Math.max(0, card.offsetHeight - 12));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <svg ref={ref} className="d-gild" aria-hidden="true" focusable="false">
+      <rect x="6" y="6" rx="15" pathLength="1" />
+    </svg>
+  );
+}
+
+/** Mực loang từ đúng chỗ bấm: ghi toạ độ (%) vào --x/--y của thẻ. Bàn phím → giữa thẻ. */
+const inkAt = (e) => {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const kb = !e.clientX && !e.clientY;
+  el.style.setProperty('--x', kb ? '50%' : `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+  el.style.setProperty('--y', kb ? '50%' : `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+};
 
 /**
  * Video lặp "sắp về chung một nhà" (4 giây, không tiếng, 2,1 MB). Tranh couple.jpg làm poster:
@@ -104,6 +247,9 @@ export default function RSVP({ config, siteText = {} }) {
   const parts = formatDateParts(config.weddingDate);
 
   const picksRef = useRef(null);
+  const sectionRef = useRef(null);
+  const { isPhone } = useViewport();
+  useRsvpScrub(sectionRef, !isPhone);
   // Tải sẵn poster của tranh trong thẻ cảm ơn để thẻ hiện đúng ngay khi gửi
   useEffect(() => { const img = new Image(); img.src = '/assets/rsvp/couple.jpg'; }, []);
 
@@ -121,8 +267,8 @@ export default function RSVP({ config, siteText = {} }) {
   const presetWish = `Chúc ${config.groomShort} & ${config.brideShort} trăm năm hạnh phúc, mãi bên nhau yêu thương và đầm ấm!`;
 
   // Bấm lại nút đang chọn → đóng form / thẻ cảm ơn (nội dung đã điền vẫn giữ nếu mở lại)
-  const pickYes = () => { releaseHeight(); setSent(false); setLimited(false); setMode((m) => (m === 'yes' ? null : 'yes')); };
-  const pickNo = () => { releaseHeight(); setSent(false); setLimited(false); setMode((m) => (m === 'no' ? null : 'no')); };
+  const pickYes = (e) => { if (e) inkAt(e); releaseHeight(); setSent(false); setLimited(false); setMode((m) => (m === 'yes' ? null : 'yes')); };
+  const pickNo = (e) => { if (e) inkAt(e); releaseHeight(); setSent(false); setLimited(false); setMode((m) => (m === 'no' ? null : 'no')); };
 
   // Số điện thoại đủ số → hỏi database đã có ai xác nhận bằng số này chưa (trừ chính máy này)
   useEffect(() => {
@@ -261,14 +407,23 @@ export default function RSVP({ config, siteText = {} }) {
   );
 
   return (
-    <section className="rsvp" id="rsvp">
+    <section className="rsvp" id="rsvp" ref={sectionRef}>
+      {!isPhone && (
+        <div className="d-rsvp-orn" aria-hidden="true"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
+      )}
       <div className="rsvp-inner">
+        {!isPhone && (
+          <>
+            <div className="d-rsvp-sprig l" aria-hidden="true" />
+            <div className="d-rsvp-sprig r" aria-hidden="true" />
+          </>
+        )}
         <div className="rv" data-rv>
           <span className="eyebrow">{siteText.rsvp_eyebrow || 'Xác nhận tham dự'}</span>
           <h2>
             {headingParts.length > 1
-              ? headingParts.map((p, i) => (p === 'Quý khách!' ? <em key={i} style={{ whiteSpace: 'nowrap' }}>{p}</em> : p))
-              : headingText}
+              ? headingParts.map((p, i) => (p === 'Quý khách!' ? <em key={i} style={{ whiteSpace: 'nowrap' }}>{p}</em> : p && <span key={i} className="h-a">{p}</span>))
+              : <span className="h-a">{headingText}</span>}
           </h2>
           <p className="rsvp-lede">{siteText.rsvp_paragraph}</p>
         </div>
@@ -281,12 +436,13 @@ export default function RSVP({ config, siteText = {} }) {
             onClick={pickYes}
             aria-pressed={mode === 'yes'}
           >
+            {!isPhone && <Gild />}
             <img className="pick-heart" src="/assets/rsvp/heart.png" width="46" height="46" alt="" aria-hidden="true" />
             <span className="title">{siteText.rsvp_attend_yes || 'Đồng ý tham dự'}</span>
             <span className="sub">{rsvpDone ? 'Đã xác nhận · bấm để sửa' : (siteText.rsvp_attend_yes_sub || 'Chúng tôi sẽ đến')}</span>
           </button>
 
-          {showForm && (
+          <Fold open={showForm} on={!isPhone && !sent}>
             <div className="rsvp-form">
               <div className="rsvp-fields">
                 <label className="rsvp-field full">
@@ -376,7 +532,7 @@ export default function RSVP({ config, siteText = {} }) {
                 “Sự hiện diện của Quý khách và gia đình là niềm hạnh phúc lớn nhất trong ngày trọng đại của chúng em.”
               </p>
             </div>
-          )}
+          </Fold>
 
           {showThanks && mode === 'yes' && <>{envelope}{thanksCard}</>}
 
@@ -385,12 +541,13 @@ export default function RSVP({ config, siteText = {} }) {
             onClick={pickNo}
             aria-pressed={mode === 'no'}
           >
+            {!isPhone && <Gild />}
             <img className="pick-letter" src="/assets/rsvp/envelope.png?v=2" width="62" height="62" alt="" aria-hidden="true" />
             <span className="title">{siteText.rsvp_attend_no || 'Gửi lời chúc'}</span>
             <span className="sub">{wishDone ? 'Đã gửi lời chúc · bấm để sửa' : (siteText.rsvp_attend_no_sub || 'Không thể tham dự')}</span>
           </button>
 
-          {mode === 'no' && !sent && (
+          <Fold open={mode === 'no' && !sent} on={!isPhone && !sent}>
             <div className="rsvp-form rsvp-wish">
               <div className="rsvp-fields">
                 <label className="rsvp-field full">
@@ -430,7 +587,7 @@ export default function RSVP({ config, siteText = {} }) {
               </button>
               {limitNote}
             </div>
-          )}
+          </Fold>
 
           {showThanks && mode === 'no' && <>{envelope}{thanksCard}</>}
         </div>

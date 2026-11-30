@@ -1101,13 +1101,13 @@
   html[data-dm][data-fx-draw="on"] .d-orn[data-in] .mark { opacity: 1; transform: none; }
 
   /* Bốn góc bậc thang tự vẽ nét, hạt vuông + vạch nhỏ hiện sau */
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-dv] .corner .ln { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s cubic-bezier(0.55, 0.1, 0.3, 1) 0.2s; }
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-dv] .corner .ln2 { transition-delay: 0.35s; }
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-dv] .corner .gem,
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-dv] .corner .tick { opacity: 0; transition: opacity 0.4s ease 0.85s; }
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-in] .corner .ln { stroke-dashoffset: 0; }
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-in] .corner .gem,
-  html[data-dm][data-fx-draw="on"] .d-info-card[data-in] .corner .tick { opacity: 1; }
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-dv] .ln { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(0.55, 0.1, 0.3, 1) 0.15s; }
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-dv] .ln2 { transition-delay: 0.4s; }
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-dv] .gem,
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-dv] .tick { opacity: 0; transition: opacity 0.5s ease 1.25s; }
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-in] .ln { stroke-dashoffset: 0; }
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-in] .gem,
+  html[data-dm][data-fx-draw="on"] .d-info-card .corner[data-in] .tick { opacity: 1; }
 
   /* Sợi chỉ lịch trình lộ dần từ trên xuống */
   html[data-dm][data-fx-draw="on"] .tlw-line[data-dv] { clip-path: inset(0 -10% 100% -10%); transition: clip-path 1.6s cubic-bezier(0.45, 0.05, 0.35, 1) 0.1s; }

@@ -34,23 +34,32 @@ export default function DeskMotion() {
   // Hiện-khi-cuộn cho [data-dv]
   useEffect(() => {
     if (reduce || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.setAttribute('data-in', '');
-      io.unobserve(e.target);
-    }), { rootMargin: '0px 0px -12% 0px' });
+    // data-dv="" → chừa 12 % ở đáy màn; data-dv="42" → chỉ hiện khi đã lên quá 42 % tính từ đáy
+    const ios = new Map();
+    const ioFor = (v) => {
+      const k = /^\d+$/.test(v || '') ? v : '12';
+      if (!ios.has(k)) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.setAttribute('data-in', '');
+          io.unobserve(e.target);
+        }), { rootMargin: `0px 0px -${k}% 0px` });
+        ios.set(k, io);
+      }
+      return ios.get(k);
+    };
     // Theo dõi theo từng lần chạy effect (không gắn cờ lên phần tử): StrictMode chạy effect
     // hai lần, cờ trên phần tử làm lần hai bỏ qua hết → không gì được [data-in].
     const seen = new WeakSet();
     const scan = () => document.querySelectorAll('[data-dv]:not([data-in])').forEach((el) => {
       if (seen.has(el)) return;
       seen.add(el);
-      io.observe(el);
+      ioFor(el.getAttribute('data-dv')).observe(el);
     });
     scan();
     const mo = new MutationObserver(scan);
     mo.observe(document.getElementById('root'), { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); };
+    return () => { ios.forEach((io) => io.disconnect()); mo.disconnect(); };
   }, [reduce]);
 
   // Lấp lánh theo chuột

@@ -38,20 +38,23 @@ function DeskInfo({ config, siteText = {} }) {
         <MediaImage storagePath="background/left.jpg" label="Ảnh cưới" alt="" />
       </figure>
 
-      <div className="d-info-card rv" data-rv data-dv="">
-        <span className="corner tl">{STEP_CORNER}</span>
-        <span className="corner tr">{STEP_CORNER}</span>
-        <span className="corner bl">{STEP_CORNER}</span>
-        <span className="corner br">{STEP_CORNER}</span>
+      <div className="d-info-card rv" data-rv>
+        {/* Mỗi góc tự vẽ khi chính nó đã ở vùng nhìn rõ (data-dv = % chừa ở đáy màn, xem DeskMotion):
+            góc trên chờ tới lúc tấm thiệp đã hiện rõ, góc dưới vẽ khi vừa lên màn. Trước 2026-11-30 cả
+            bốn góc bắt đầu khi mép trên thiệp vừa ló lên — vẽ xong lúc thiệp còn mờ và góc dưới chưa lên màn. */}
+        <span className="corner tl" data-dv="42">{STEP_CORNER}</span>
+        <span className="corner tr" data-dv="42">{STEP_CORNER}</span>
+        <span className="corner bl" data-dv="8">{STEP_CORNER}</span>
+        <span className="corner br" data-dv="8">{STEP_CORNER}</span>
 
         <p className="d-info-announce">{siteText.info_announce || 'Trân trọng báo tin'}</p>
 
         <h2 className="d-info-heading">{siteText.info_heading || 'Lễ thành hôn'}</h2>
-        <p className="d-info-couple" data-dv="">
+        <p className="d-info-couple" data-dv="38">
           <ScriptName short={config.groomShort} /> <em>&amp;</em> <ScriptName short={config.brideShort} />
         </p>
 
-        <div className="d-orn" aria-hidden="true" data-dv=""><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
+        <div className="d-orn" aria-hidden="true" data-dv="30"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
 
         <div className="d-info-date">
           <span className="num">{parts.dd}</span>
@@ -65,7 +68,7 @@ function DeskInfo({ config, siteText = {} }) {
           {siteText.info_time_label || 'Hôn lễ bắt đầu lúc'} <strong>{config.weddingTime}</strong>
         </p>
 
-        <div className="d-orn" aria-hidden="true" data-dv=""><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
+        <div className="d-orn" aria-hidden="true" data-dv="30"><span className="rule" /><span className="mark">❖</span><span className="rule" /></div>
 
         <p className="d-info-venue">{siteText.info_venue_prefix || 'Tại'} · {config.venueName}</p>
         <p className="d-info-address">{config.venueAddress}</p>

@@ -484,9 +484,10 @@
   @keyframes hero-bg-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* ════════ 2b · VIỀN THẺ HERO (2026-12-01, chủ nhà chọn "A · Bậc thang" + "Sáng theo chuột" trong docs/hero-frame) ════════
-     HeroFrame.jsx vẽ khung đôi góc bậc theo đúng cỡ thẻ. Viền mảnh cũ (.frame) trùng viền cuối của phong thư
-     mở đầu nên vẫn hiện tới khi chữ thẻ chạy vào (.hero-stage.ready), rồi mờ đi trong lúc nét mới tự vẽ từ ❖ trên
-     vòng xuống ❖ dưới. Không JS / giảm chuyển động: khung mới hiện sẵn, không có .frame. */
+     HeroFrame.jsx vẽ khung đôi góc bậc theo đúng cỡ thẻ. Có intro: thẻ đỏ cuối intro mang sẵn đúng khung này
+     (IntroVideo) và gắn html[data-intro-card] → vào trang thẻ hero đã có khung, không đổi gì (chủ nhà 01/12: viền
+     intro và khung trang phải liền). Không có thẻ đỏ intro: viền mảnh cũ chờ chữ chạy vào rồi nét mới tự vẽ.
+     Không JS / giảm chuyển động: khung mới hiện sẵn, không có .frame. */
   .hero-title-card > .d-hframe {
     display: block; position: absolute; inset: 0; width: 100%; height: 100%;
     overflow: visible; pointer-events: none; z-index: 1;
@@ -497,18 +498,27 @@
   .d-hframe .i { stroke: rgba(216, 183, 120, 0.32); stroke-width: 0.7; }
   .d-hframe .hole { fill: #4A000B; stroke: rgba(216, 183, 120, 0.7); stroke-width: 0.8; }
   .d-hframe .gem { fill: #D8B778; stroke: none; }
-  html[data-dm] .hero-title-card > .frame { display: block; transition: opacity 0.7s ease 0.25s; }
-  html[data-dm] .hero-stage.ready .hero-title-card > .frame { opacity: 0; }
-  html[data-dm] .d-hframe:not(.lit) .o { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  html[data-dm] .d-hframe:not(.lit) .i,
-  html[data-dm] .d-hframe:not(.lit) :is(.hole, .gem) { opacity: 0; }
-  html[data-dm] .hero-stage.ready .d-hframe:not(.lit) .o { animation: d-hf-draw 1.5s cubic-bezier(0.55, 0.1, 0.3, 1) 0.35s forwards; }
-  html[data-dm] .hero-stage.ready .d-hframe:not(.lit) .i { animation: d-hf-fade 1.1s ease 1.15s forwards; }
-  html[data-dm] .hero-stage.ready .d-hframe:not(.lit) :is(.hole, .gem) {
+  /* Chưa có intro thẻ đỏ (tắt intro / bấm Bỏ qua trước khi thành thẻ): viền mảnh cũ chờ tới lúc chữ chạy vào rồi nét mới tự vẽ */
+  html[data-dm]:not([data-intro-card]) .hero-title-card > .frame { display: block; transition: opacity 0.7s ease 0.25s; }
+  html[data-dm]:not([data-intro-card]) .hero-stage.ready .hero-title-card > .frame { opacity: 0; }
+  html[data-dm]:not([data-intro-card]) .hero-title-card > .d-hframe:not(.lit) .o { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  html[data-dm]:not([data-intro-card]) .hero-title-card > .d-hframe:not(.lit) .i,
+  html[data-dm]:not([data-intro-card]) .hero-title-card > .d-hframe:not(.lit) :is(.hole, .gem) { opacity: 0; }
+  html[data-dm]:not([data-intro-card]) .hero-stage.ready .hero-title-card > .d-hframe:not(.lit) .o { animation: d-hf-draw 1.5s cubic-bezier(0.55, 0.1, 0.3, 1) 0.35s forwards; }
+  html[data-dm]:not([data-intro-card]) .hero-stage.ready .hero-title-card > .d-hframe:not(.lit) .i { animation: d-hf-fade 1.1s ease 1.15s forwards; }
+  html[data-dm]:not([data-intro-card]) .hero-stage.ready .hero-title-card > .d-hframe:not(.lit) :is(.hole, .gem) {
     transform-box: fill-box; transform-origin: center;
     animation: d-hf-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 1.85s forwards;
   }
-  html[data-dm] .hero-stage.ready .d-hframe:not(.lit) .top { animation-delay: 0.2s; } /* ❖ trên nở trước, nét vẽ ra từ đó */
+  html[data-dm]:not([data-intro-card]) .hero-stage.ready .hero-title-card > .d-hframe:not(.lit) .top { animation-delay: 0.2s; } /* ❖ trên nở trước, nét vẽ ra từ đó */
+  /* Thẻ đỏ cuối intro: khung đôi thay viền mảnh (::after), hiện cùng nhịp viền cũ → vào trang không đổi gì */
+  .intro-frame > .d-hframe {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible; pointer-events: none; z-index: 1;
+    opacity: 0; transition: opacity 0.5s ease 0.3s;
+  }
+  .intro-frame.card > .d-hframe { opacity: 1; }
+  .intro-frame::after { display: none; }
   @keyframes d-hf-draw { to { stroke-dashoffset: 0; } }
   @keyframes d-hf-fade { to { opacity: 1; } }
   @keyframes d-hf-pop { from { opacity: 0; transform: scale(0.2) rotate(-45deg); } to { opacity: 1; transform: none; } }

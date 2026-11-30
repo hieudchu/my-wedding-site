@@ -7,6 +7,7 @@ import IntroDebug, { DEBUG } from './IntroDebug';
 import { plan, writeSeen } from './plan';
 import { cardRect, fit32, frameBox, settleTransform } from './geometry';
 import { createMusic, MUSIC_DEFAULT, MUSIC_FADE_S, SFX_URL } from './music';
+import HeroFrame from '../HeroFrame';
 
 /**
  * Màn mở đầu trên trang khách `/` — lớp phủ toàn màn trên hero. Tổng quan: docs/intro-overview.md.
@@ -165,6 +166,9 @@ export default function IntroVideo({ ready, enabled, music }) {
     if (p && !cardRef.current) setMorph(settleTransform(p.media, boxNow()));
     leave();
   };
+
+  // Intro đã hiện thẻ đỏ (có khung đôi desktop) → thẻ hero hiện sẵn khung, không vẽ lại (desktop.css "2b")
+  useEffect(() => { if (card) document.documentElement.setAttribute('data-intro-card', ''); }, [card]);
 
   // Thành thẻ xong: giữ một nhịp, rồi vào trang (chờ trang sẵn sàng tối đa LOOP_CAP_MS)
   useEffect(() => {
@@ -525,6 +529,8 @@ export default function IntroVideo({ ready, enabled, music }) {
             {!vidOn && phase !== 'loop' && <img className="intro-media" src={p.poster} alt="" decoding="async" />}
           </>
         )}
+        {/* Khổ ngang / máy tính: thẻ đỏ cuối intro mang đúng khung đôi của thẻ hero desktop (desktop.css "2b" mới hiện) */}
+        {wide && <HeroFrame light={false} />}
       </div>
       {DEBUG && <IntroDebug phase={phase} needTap={needTap} musicRef={musicRef} mainRef={mainRef} />}
       {p.gate && !gateGone && phase !== 'wait' && (

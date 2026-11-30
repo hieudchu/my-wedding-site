@@ -10,6 +10,8 @@ import { mqMatches } from '../hooks/useViewport';
  *  · Bản sáng (.lit) của cùng khung chỉ lộ quanh con trỏ (mặt nạ tròn theo --mx/--my).
  * SVG vẽ theo đúng cỡ thẻ (ResizeObserver) nên nét luôn 1px sắc ở mọi bề rộng.
  * Ngoài desktop: desktop.css ẩn hết, thẻ giữ .frame cũ.
+ * Thẻ đỏ cuối intro (IntroVideo, light={false}) vẽ cùng khung này thay viền mảnh, để lúc rời intro vào trang
+ * hai thẻ giống hệt nhau; khi đó html[data-intro-card] → thẻ hero hiện sẵn khung, không vẽ lại.
  */
 const A = 18; // lề viền ngoài
 const S = 13; // cạnh ô khuyết ở góc
@@ -50,7 +52,7 @@ function Frame({ p, className, svgRef }) {
   );
 }
 
-export default function HeroFrame() {
+export default function HeroFrame({ light = true }) {
   const ref = useRef(null);
   const [p, setP] = useState(null);
 
@@ -70,7 +72,7 @@ export default function HeroFrame() {
     if (ro) ro.observe(host); else window.addEventListener('resize', measure);
 
     // Sáng theo chuột: chỉ máy có chuột
-    if (!mqMatches('(hover: hover) and (pointer: fine)')) {
+    if (!light || !mqMatches('(hover: hover) and (pointer: fine)')) {
       return () => { if (ro) ro.disconnect(); else window.removeEventListener('resize', measure); };
     }
     let raf = 0, ev = null;
@@ -97,7 +99,7 @@ export default function HeroFrame() {
   return (
     <>
       <Frame p={p} className="d-hframe" svgRef={ref} />
-      <Frame p={p} className="d-hframe lit" />
+      {light && <Frame p={p} className="d-hframe lit" />}
     </>
   );
 }

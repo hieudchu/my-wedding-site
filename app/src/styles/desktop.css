@@ -22,7 +22,7 @@
 /* Ngắt dòng chủ động: chỉ desktop */
 .d-br { display: none; }
 /* Xác nhận tham dự (RSVP.jsx chỉ vẽ chúng ở desktop; ẩn sẵn cho chắc) */
-.d-rsvp-orn, .d-rsvp-sprig, .d-gild { display: none; }
+.d-rsvp-orn, .d-rsvp-sprig, .d-gild, .d-seal { display: none; }
 /* Bán kính vệt mực loang trên thẻ chọn — phải đăng ký ngoài @media để chuyển động được */
 @property --ink-r { syntax: '<length-percentage>'; inherits: false; initial-value: 0%; }
 
@@ -1233,6 +1233,50 @@
     letter-spacing: 0.3em;
     color: rgba(216, 183, 120, 0.82);
   }
+
+  /* ════════ 8b · CHÂN TRANG · CHUYỂN ĐỘNG (2026-12-01, chủ nhà duyệt docs/footer-fx: chỉ "Dấu sáp" + "Tên viết tay") ════════
+     Huy hiệu phẳng → dấu sáp vàng thật của phong thư đầu trang (public/assets/footer/seal.webp, cắt từ
+     wedding-video/envelope/footer_seal.py, tâm dấu đúng giữa ảnh để vòng sáng đồng tâm). Khi chân trang lên quá
+     30 % màn (Footer.jsx data-dv="30" → DeskMotion gắn data-in): dấu ấn xuống + một vòng sáng mảnh loang ra,
+     rồi "Hiếu & Minh" viết dần, ngày cưới và dòng cuối hiện theo. Thiếu JS / giảm chuyển động → hiện sẵn. */
+  .footer > img { display: none; }
+  .footer .d-seal { display: block; position: relative; width: 116px; aspect-ratio: 1; margin: -8px auto 38px; }
+  .footer .d-seal img {
+    display: block; width: 100%; margin: 0; opacity: 1;
+    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  }
+  .footer .d-seal::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid rgba(232, 200, 140, 0.7); opacity: 0; pointer-events: none;
+  }
+  html[data-dm] .footer[data-dv] .d-seal img { opacity: 0; }
+  html[data-dm] .footer[data-in] .d-seal img { opacity: 1; animation: d-seal-stamp 1.15s cubic-bezier(0.3, 0.6, 0.25, 1) both; }
+  html[data-dm] .footer[data-in] .d-seal::after { animation: d-seal-ring 1.3s ease-out 0.55s both; }
+  @keyframes d-seal-stamp {
+    0% { opacity: 0; transform: translateY(-30px) scale(1.34); filter: drop-shadow(0 34px 22px rgba(0, 0, 0, 0)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0)); }
+    30% { opacity: 1; }
+    52% { transform: translateY(0) scale(0.955); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+    70% { transform: scale(1.015); }
+    100% { opacity: 1; transform: none; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+  }
+  @keyframes d-seal-ring { 0% { opacity: 0.75; transform: scale(0.92); } 100% { opacity: 0; transform: scale(1.55); } }
+
+  /* Tên viết tay sau khi dấu ấn xong, ngày cưới + dòng cuối hiện theo */
+  html[data-dm] .footer[data-dv] .names :is(.nm, em) {
+    display: inline-block;
+    clip-path: inset(-40% 105% -30% -10%);
+    transition: clip-path 0.6s cubic-bezier(0.6, 0.1, 0.3, 1) 0.6s;
+  }
+  html[data-dm] .footer[data-dv] .names em { transition-duration: 0.25s; transition-delay: 1.1s; }
+  html[data-dm] .footer[data-dv] .names .nm:last-of-type { transition-delay: 1.25s; }
+  html[data-dm] .footer[data-in] .names :is(.nm, em) { clip-path: inset(-40% -10% -30% -10%); }
+  html[data-dm] .footer[data-dv] :is(.meta, .small) {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.9s ease 1.7s, transform 1s var(--ease-rise) 1.7s, letter-spacing 1.4s var(--ease-rise) 1.7s;
+  }
+  html[data-dm] .footer[data-dv] .small { letter-spacing: 0.5em; transition-delay: 1.85s; }
+  html[data-dm] .footer[data-in] :is(.meta, .small) { opacity: 1; transform: none; }
+  html[data-dm] .footer[data-in] .small { letter-spacing: 0.3em; }
 
 
   /* ════════ CHUYỂN ĐỘNG (DeskMotion) ════════

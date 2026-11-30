@@ -93,6 +93,7 @@ from the admin area.
   red "Xác nhận" in the ☰ menu, step corners on the invitation card, RSVP picks on one row
   with the illustration inside the thank-you card, and the DeskMotion effects. Loaded last;
   every rule sits inside `PHONE_QUERY`, so it cannot touch desktop.
+- `app/src/styles/tablet.css` — Tablet / foldable upgrades (2026-12-01, owner: "Mang cả bốn lên"). Tablets and foldables ≥ 600px wide still use the phone layout; inside `TAB_FX_QUERY` (`hooks/useViewport.js`, string must match the file's `@media` exactly) they also get: footer wax seal stamp + handwritten names; RSVP ink spread on tap, soft form fold, gold gild drawn when the cards appear (no sprigs: no side room); Family living portrait + watercolor frame in portrait only (`TAB_PORTRAIT_QUERY`, the arch is exactly 3:4; the live video uses the phone crop `fit.m`); hero + intro red card double frame (`HeroFrame`, no mouse light). Real phones (< 600px wide, or landscape ≤ 520px tall) are untouched. Known: on a portrait tablet *reload*, the envelope clip's baked thin line crossfades into the double frame as the overlay fades.
 
 ### Component Map
 

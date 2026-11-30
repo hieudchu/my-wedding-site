@@ -12,6 +12,15 @@ export const PHONE_QUERY =
   '(max-width: 759.98px), (max-height: 520px), (max-width: 1199.98px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (max-width: 1439.98px)';
 export const COARSE_QUERY = '(hover: none) and (pointer: coarse)';
 
+// Tablet / máy gập (2026-12-01): màn lớn vẫn dùng bố cục điện thoại (PHONE_QUERY) — tablet / máy gập dọc
+// rộng từ 600px, và màn cảm ứng rộng từ 600px quay ngang. Điện thoại thật (rộng < 600px dọc, cao ≤ 520px
+// ngang) không thuộc nhóm này. Chuỗi phải khớp TỪNG KÝ TỰ với @media trong styles/tablet.css.
+// TAB_PORTRAIT_QUERY: phần dọc của nhóm (ảnh chân dung đúng khung 3:4 → ảnh sống + khung hoa).
+export const TAB_FX_QUERY =
+  '(min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px)';
+export const TAB_PORTRAIT_QUERY =
+  '(min-width: 600px) and (max-width: 759.98px) and (min-height: 521px) and (orientation: portrait), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6)';
+
 // SỬA 3 — iOS bắn `resize` mỗi lần thanh địa chỉ thu/giãn (60–100px). Trên thiết bị
 // cảm ứng, đổi chiều cao dưới ngưỡng này mà bề ngang giữ nguyên thì coi là thanh địa
 // chỉ, bỏ qua. Xoay máy luôn đổi bề ngang nên không bị chặn nhầm.
@@ -68,4 +77,15 @@ export function useViewport() {
   }, []);
 
   return { ...size, isPhone, isTablet: !isPhone && size.vw < TABLET_MAX };
+}
+
+/** true khi media query khớp; tự cập nhật khi xoay máy / đổi cỡ cửa sổ. */
+export function useMediaQuery(q) {
+  const [on, setOn] = useState(() => mqMatches(q));
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    setOn(mqMatches(q));
+    return onMediaChange(q, () => setOn(mqMatches(q)));
+  }, [q]);
+  return on;
 }

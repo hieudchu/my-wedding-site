@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import MediaImage from './MediaImage';
 import { useMediaSources } from '../hooks/useMedia';
 import FamilyFrame from './FamilyFrame';
-import { useViewport, mqMatches } from '../hooks/useViewport';
+import { useViewport, mqMatches, useMediaQuery, TAB_PORTRAIT_QUERY } from '../hooks/useViewport';
 
 /**
  * Giới thiệu hai họ. Dùng chung cho cả nhà trai và nhà gái — prop `side` chọn bên,
@@ -31,9 +31,10 @@ const LIVE = {
 };
 
 /* Đặt video trùng ảnh: khung 3:4, ảnh object-fit cover + khung admin (fit.d: tiêu điểm %, phóng z). */
-function liveLayout(sources, live) {
+// phone = true: tablet / máy gập dọc dùng khung cắt điện thoại (fit.m, như img.has-fit trong sections.css)
+function liveLayout(sources, live, phone = false) {
   if (!sources || sources.v !== live.v) return null;
-  const f = sources.fit?.d || { x: 50, y: 50, z: 1 };
+  const f = (phone && sources.fit?.m) || sources.fit?.d || { x: 50, y: 50, z: 1 };
   const Bw = 1; const Bh = 4 / 3;
   const s0 = Math.max(Bw / live.w0, Bh / live.h0);
   const ox = (Bw - live.w0 * s0) * f.x / 100;
@@ -51,9 +52,9 @@ function liveLayout(sources, live) {
   };
 }
 
-function FamilyLive({ side, storagePath }) {
+function FamilyLive({ side, storagePath, phone = false }) {
   const sources = useMediaSources(storagePath);
-  const layout = liveLayout(sources, LIVE[side]);
+  const layout = liveLayout(sources, LIVE[side], phone);
   const ref = useRef(null);
   const [on, setOn] = useState(false);
 
@@ -102,6 +103,8 @@ export default function Family({ side, config, siteText = {} }) {
   const isGroom = side === 'groom';
   const [members, setMembers] = useState([]);
   const { isPhone } = useViewport();
+  // Tablet / máy gập dọc (bố cục điện thoại, ảnh vòm đúng 3:4): cũng có ảnh sống + khung hoa (styles/tablet.css)
+  const tabPortrait = useMediaQuery(TAB_PORTRAIT_QUERY) && isPhone;
   const sectionRef = useRef(null);
 
   useEffect(() => {
@@ -191,10 +194,10 @@ export default function Family({ side, config, siteText = {} }) {
               label={photoLabel}
               alt={photoLabel}
             />
-            {!isPhone && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} />}
+            {(!isPhone || tabPortrait) && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} phone={isPhone} />}
           </div>
           {/* Desktop: khung hoa màu nước mọc theo tay cuộn (FamilyFrame) */}
-          {!isPhone && <FamilyFrame side={side} />}
+          {(!isPhone || tabPortrait) && <FamilyFrame side={side} />}
           {/* <b> bên trong: chuyển động viết tay clip phần tử con (clip chính nó thì IntersectionObserver không thấy) */}
           <span className="family-sig" data-dv="" data-sp=""><b>{isGroom ? 'H' : 'M'}</b></span>
           {/* Desktop: chữ ký H/M nổi trên ảnh (desktop.css). Ẩn ở điện thoại. */}

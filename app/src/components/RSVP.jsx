@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { formatDateParts } from '../lib/config';
 import { formatVNPhone, toE164VN, GUEST_OPTIONS, guestLabel } from '../lib/phone';
-import { mqMatches, PHONE_QUERY, useViewport } from '../hooks/useViewport';
+import { mqMatches, PHONE_QUERY, TAB_FX_QUERY, useMediaQuery, useViewport } from '../hooks/useViewport';
 import { newToken, loadLocal, saveLocal, loadCookie, saveCookie } from '../lib/editToken';
 
 const WISH_MAX = 500;
@@ -249,6 +249,9 @@ export default function RSVP({ config, siteText = {} }) {
   const picksRef = useRef(null);
   const sectionRef = useRef(null);
   const { isPhone } = useViewport();
+  // Tablet / máy gập (bố cục điện thoại trên màn lớn): mực loang, form mềm, viền nhũ (styles/tablet.css)
+  const tabFx = useMediaQuery(TAB_FX_QUERY) && isPhone;
+  const fx = !isPhone || tabFx;
   useRsvpScrub(sectionRef, !isPhone);
   // Tải sẵn poster của tranh trong thẻ cảm ơn để thẻ hiện đúng ngay khi gửi
   useEffect(() => { const img = new Image(); img.src = '/assets/rsvp/couple.jpg'; }, []);
@@ -430,19 +433,19 @@ export default function RSVP({ config, siteText = {} }) {
 
         {/* data-rv đặt ở KHUNG, không đặt trên từng nút: nút đổi className khi bấm
             → React ghi đè mất class .rv-in → nút biến mất. */}
-        <div className="rsvp-picks" data-rv ref={picksRef}>
+        <div className="rsvp-picks" data-rv data-dv="20" ref={picksRef}>
           <button
             className={`pick-card pick-yes ${mode === 'yes' ? 'active' : ''}`}
             onClick={pickYes}
             aria-pressed={mode === 'yes'}
           >
-            {!isPhone && <Gild />}
+            {fx && <Gild />}
             <img className="pick-heart" src="/assets/rsvp/heart.png" width="46" height="46" alt="" aria-hidden="true" />
             <span className="title">{siteText.rsvp_attend_yes || 'Đồng ý tham dự'}</span>
             <span className="sub">{rsvpDone ? 'Đã xác nhận · bấm để sửa' : (siteText.rsvp_attend_yes_sub || 'Chúng tôi sẽ đến')}</span>
           </button>
 
-          <Fold open={showForm} on={!isPhone && !sent}>
+          <Fold open={showForm} on={fx && !sent}>
             <div className="rsvp-form">
               <div className="rsvp-fields">
                 <label className="rsvp-field full">
@@ -541,13 +544,13 @@ export default function RSVP({ config, siteText = {} }) {
             onClick={pickNo}
             aria-pressed={mode === 'no'}
           >
-            {!isPhone && <Gild />}
+            {fx && <Gild />}
             <img className="pick-letter" src="/assets/rsvp/envelope.png?v=2" width="62" height="62" alt="" aria-hidden="true" />
             <span className="title">{siteText.rsvp_attend_no || 'Gửi lời chúc'}</span>
             <span className="sub">{wishDone ? 'Đã gửi lời chúc · bấm để sửa' : (siteText.rsvp_attend_no_sub || 'Không thể tham dự')}</span>
           </button>
 
-          <Fold open={mode === 'no' && !sent} on={!isPhone && !sent}>
+          <Fold open={mode === 'no' && !sent} on={fx && !sent}>
             <div className="rsvp-form rsvp-wish">
               <div className="rsvp-fields">
                 <label className="rsvp-field full">

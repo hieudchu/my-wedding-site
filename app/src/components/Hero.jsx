@@ -112,6 +112,8 @@ function PhoneHero({ config, siteText = {}, visible }) {
         <div className="hm-slide">
           <div className="hm-card hero-title-card hm-title">
             <div className="frame" />
+            {/* Tablet / máy gập: khung đôi góc bậc như desktop (styles/tablet.css); điện thoại ẩn */}
+            <HeroFrame light={false} />
             <div className="hero-title-body">
               <div className="hero-kicker">
                 <span className="rule" />

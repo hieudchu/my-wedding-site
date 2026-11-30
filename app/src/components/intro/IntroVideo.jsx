@@ -529,8 +529,9 @@ export default function IntroVideo({ ready, enabled, music }) {
             {!vidOn && phase !== 'loop' && <img className="intro-media" src={p.poster} alt="" decoding="async" />}
           </>
         )}
-        {/* Khổ ngang / máy tính: thẻ đỏ cuối intro mang đúng khung đôi của thẻ hero desktop (desktop.css "2b" mới hiện) */}
-        {wide && <HeroFrame light={false} />}
+        {/* Thẻ đỏ cuối intro mang đúng khung đôi của thẻ hero — chỉ hiện ở desktop (desktop.css "2b") và
+            tablet / máy gập (tablet.css); điện thoại ẩn bằng CSS */}
+        <HeroFrame light={false} />
       </div>
       {DEBUG && <IntroDebug phase={phase} needTap={needTap} musicRef={musicRef} mainRef={mainRef} />}
       {p.gate && !gateGone && phase !== 'wait' && (

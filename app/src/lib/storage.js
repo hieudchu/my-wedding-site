@@ -134,7 +134,7 @@ function sourcesFor(folder, entry) {
     .filter((x) => x.url);
   const fit = fitFor(entry);
   const aspect = entry.w > 0 && entry.h > 0 ? entry.w / entry.h : null;
-  if (!variants.length) return { url: original, srcSet: undefined, small: original, full: original, original, fit, aspect };
+  if (!variants.length) return { url: original, srcSet: undefined, small: original, full: original, original, fit, aspect, v: entry.v };
   const mid = [...variants].reverse().find((x) => x.w <= 960) || variants[0];
   return {
     url: mid.url,
@@ -144,6 +144,7 @@ function sourcesFor(folder, entry) {
     original,
     fit,
     aspect,
+    v: entry.v,
   };
 }
 

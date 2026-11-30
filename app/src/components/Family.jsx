@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import MediaImage from './MediaImage';
+import { useMediaSources } from '../hooks/useMedia';
+import { useViewport, mqMatches } from '../hooks/useViewport';
 
 /**
  * Giới thiệu hai họ. Dùng chung cho cả nhà trai và nhà gái — prop `side` chọn bên,
@@ -9,10 +11,97 @@ import MediaImage from './MediaImage';
  *
  * Ảnh chân dung bo vòm ở đỉnh như khung ảnh thờ truyền thống, chữ ký H/M viết tay
  * đặt lệch ra ngoài đáy khung.
+ *
+ * Desktop (2026-11-30, chủ nhà duyệt từ docs/family-motion): ảnh luôn hiện sẵn; chữ hiện dần
+ * khi cuộn tới (desktop.css, khối "GIA ĐÌNH · CHUYỂN ĐỘNG"); ảnh trôi chậm hơn khung khi cuộn;
+ * hai chân dung là "ảnh sống" (FamilyLive).
  */
+
+/*
+ * Ảnh sống: vòng lặp làm từ clip Kling, nhưng mọi điểm ảnh là ảnh gốc được uốn rất nhẹ theo
+ * chuyển động của hoa / ruy băng / sóng; mặt người giữ nguyên. Nguồn + script:
+ * ~/Downloads/wedding-video/living/ (gentle.py). `v` = phiên bản ảnh trong kho lúc làm video,
+ * `rect` = vùng của ảnh gốc (px, ảnh w0×h0) mà video phủ. Ảnh bị thay (v khác) hoặc khung admin
+ * chỉnh ra ngoài vùng đó → không hiện video, giữ ảnh tĩnh.
+ */
+const LIVE = {
+  groom: { src: '/assets/family/groom-live.mp4', v: 1794485464, w0: 2000, h0: 3000, rect: [0, 109, 2000, 2776] },
+  bride: { src: '/assets/family/bride-live.mp4', v: 1794485583, w0: 2000, h0: 3000, rect: [100, 300, 1550, 2233] },
+};
+
+/* Đặt video trùng ảnh: khung 3:4, ảnh object-fit cover + khung admin (fit.d: tiêu điểm %, phóng z). */
+function liveLayout(sources, live) {
+  if (!sources || sources.v !== live.v) return null;
+  const f = sources.fit?.d || { x: 50, y: 50, z: 1 };
+  const Bw = 1; const Bh = 4 / 3;
+  const s0 = Math.max(Bw / live.w0, Bh / live.h0);
+  const ox = (Bw - live.w0 * s0) * f.x / 100;
+  const oy = (Bh - live.h0 * s0) * f.y / 100;
+  const [X0, Y0, X1, Y1] = live.rect;
+  const L = ox + X0 * s0; const T = oy + Y0 * s0; const R = ox + X1 * s0; const B = oy + Y1 * s0;
+  // phần ảnh đang hiện (trước khi phóng z quanh tiêu điểm)
+  const px = Bw * f.x / 100; const py = Bh * f.y / 100;
+  const vx0 = px - px / f.z; const vy0 = py - py / f.z;
+  const e = 2e-3;
+  if (L > vx0 + e || T > vy0 + e || R < vx0 + Bw / f.z - e || B < vy0 + Bh / f.z - e) return null;
+  return {
+    wrap: { transform: `scale(${f.z})`, transformOrigin: `${f.x}% ${f.y}%` },
+    video: { left: `${(L / Bw) * 100}%`, top: `${(T / Bh) * 100}%`, width: `${((R - L) / Bw) * 100}%`, height: `${((B - T) / Bh) * 100}%` },
+  };
+}
+
+function FamilyLive({ side, storagePath }) {
+  const sources = useMediaSources(storagePath);
+  const layout = liveLayout(sources, LIVE[side]);
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return undefined;
+    // Chỉ chạy khi ảnh trên màn và tab đang mở; tải khi gần tới (preload none trước đó)
+    let near = false;
+    const sync = () => {
+      if (near && !document.hidden) {
+        v.preload = 'auto';
+        v.play().catch(() => {});
+      } else v.pause();
+    };
+    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' });
+    io.observe(v.parentElement);
+    document.addEventListener('visibilitychange', sync);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); };
+  }, [layout !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!layout) return null;
+  return (
+    <div className={`family-live${on ? ' on' : ''}`} style={layout.wrap} aria-hidden="true">
+      <video
+        ref={ref}
+        src={LIVE[side].src}
+        style={layout.video}
+        muted
+        loop
+        playsInline
+        preload="none"
+        disablePictureInPicture
+        onPlaying={() => setOn(true)}
+      />
+    </div>
+  );
+}
+
+/* Ảnh sống chỉ cho desktop, và không khi khách bật giảm chuyển động / tiết kiệm dữ liệu */
+function liveAllowed() {
+  if (mqMatches('(prefers-reduced-motion: reduce)')) return false;
+  return !(typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData);
+}
+
 export default function Family({ side, config, siteText = {} }) {
   const isGroom = side === 'groom';
   const [members, setMembers] = useState([]);
+  const { isPhone } = useViewport();
+  const sectionRef = useRef(null);
 
   useEffect(() => {
     supabase
@@ -26,10 +115,37 @@ export default function Family({ side, config, siteText = {} }) {
       .catch(() => {});
   }, [side]);
 
+  // Desktop: chiều sâu khi cuộn — ảnh trôi chậm hơn khung (--py), cột chữ trôi ngược rất nhẹ (--ty)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (isPhone || !el || mqMatches('(prefers-reduced-motion: reduce)')) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2)));
+      el.style.setProperty('--py', `${(p * 18).toFixed(2)}px`);
+      el.style.setProperty('--ty', `${(p * -10).toFixed(2)}px`);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+      el.style.removeProperty('--py');
+      el.style.removeProperty('--ty');
+    };
+  }, [isPhone]);
+
   const bio = isGroom ? siteText.groom_bio : siteText.bride_bio;
   const hometown = isGroom ? siteText.groom_hometown : siteText.bride_hometown;
   const photoLabel = isGroom ? 'Chân dung chú rể' : 'Chân dung cô dâu';
   const storagePath = isGroom ? 'portraits/groom.jpg' : 'portraits/bride.jpg';
+  const name = (isGroom ? config.groomName : config.brideName) || '';
 
   const rows = [
     ...members.map((m) => ({ key: m.id ?? m.role_label, role: m.role_label, name: m.name_vi })),
@@ -37,21 +153,28 @@ export default function Family({ side, config, siteText = {} }) {
   ];
 
   return (
-    <section className={`family ${isGroom ? 'groom' : 'bride'}`} id={isGroom ? 'groom' : 'bride'}>
+    <section ref={sectionRef} className={`family ${isGroom ? 'groom' : 'bride'}`} id={isGroom ? 'groom' : 'bride'}>
       <div className="family-inner">
-        <div className="family-text rv" data-rv>
+        {/* data-dv: desktop cho chữ hiện dần khi cuộn tới (DeskMotion gắn data-in) */}
+        <div className="family-text rv" data-rv data-dv="">
           <span className="eyebrow" data-sp="">
             {isGroom ? 'Nhà trai · Groom’s family' : 'Nhà gái · Bride’s family'}
           </span>
           <h2 className="family-name" data-sp="">
             <em>{isGroom ? 'Chú rể' : 'Cô dâu'}</em>
-            {isGroom ? config.groomName : config.brideName}
+            {/* Từng chữ một ô có mép che: desktop cho tên trồi lên lần lượt. Điện thoại không đổi gì. */}
+            {name.split(' ').map((w, i, all) => (
+              <span key={i}>
+                <span className="fw" style={{ '--i': i }}><span>{w}</span></span>
+                {i < all.length - 1 ? ' ' : ''}
+              </span>
+            ))}
           </h2>
           {bio && <p className="family-bio" data-sp="">{bio}</p>}
           {rows.length > 0 && (
             <div className="family-list">
-              {rows.map((r) => (
-                <div key={r.key} className="family-row" data-sp="">
+              {rows.map((r, i) => (
+                <div key={r.key} className="family-row" data-sp="" style={{ '--r': i }}>
                   <span className="family-role">{r.role}</span>
                   <span className="family-person">{r.name}</span>
                 </div>
@@ -67,6 +190,7 @@ export default function Family({ side, config, siteText = {} }) {
               label={photoLabel}
               alt={photoLabel}
             />
+            {!isPhone && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} />}
           </div>
           {/* <b> bên trong: chuyển động viết tay clip phần tử con (clip chính nó thì IntersectionObserver không thấy) */}
           <span className="family-sig" data-dv="" data-sp=""><b>{isGroom ? 'H' : 'M'}</b></span>

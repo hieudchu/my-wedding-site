@@ -546,6 +546,9 @@
   .family-live.on { opacity: 1; }
   .family-live video { position: absolute; display: block; max-width: none; object-fit: fill; }
 
+  /* Khung hoa màu nước quanh ảnh (FamilyFrame): SVG 660×780 đơn vị, lệch (-90, -90) so với ảnh 480×640 → đặt theo % để co giãn cùng ảnh. Trên ảnh, dưới chữ ký H/M (z-index 3). */
+  .family-frame { position: absolute; left: -18.75%; top: -14.0625%; width: 137.5%; height: 121.875%; overflow: visible; pointer-events: none; z-index: 2; }
+
   .fw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.18em 0.04em 0.06em; margin: -0.18em -0.04em -0.06em; }
   .fw > span { display: inline-block; }
   .family-list, .family-row { position: relative; }

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import MediaImage from './MediaImage';
 import { useMediaSources } from '../hooks/useMedia';
+import FamilyFrame from './FamilyFrame';
 import { useViewport, mqMatches } from '../hooks/useViewport';
 
 /**
@@ -192,6 +193,8 @@ export default function Family({ side, config, siteText = {} }) {
             />
             {!isPhone && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} />}
           </div>
+          {/* Desktop: khung hoa màu nước mọc theo tay cuộn (FamilyFrame) */}
+          {!isPhone && <FamilyFrame side={side} />}
           {/* <b> bên trong: chuyển động viết tay clip phần tử con (clip chính nó thì IntersectionObserver không thấy) */}
           <span className="family-sig" data-dv="" data-sp=""><b>{isGroom ? 'H' : 'M'}</b></span>
           {/* Desktop: chữ ký H/M nổi trên ảnh (desktop.css). Ẩn ở điện thoại. */}

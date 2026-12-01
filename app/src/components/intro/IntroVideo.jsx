@@ -462,7 +462,9 @@ export default function IntroVideo({ ready, enabled, music }) {
   const still = mode.current === 'still';
   const inCard = p.gate && frameMode !== 'video';
   const fbox = wide && inCard && frameMode === 'card' ? fit32(box) : box;
-  const hidden = mode.current === 'none' || !box || (phase === 'gate' && !revealCut);
+  // Tải lại khổ ngang (01/12): thẻ trong clip phong bì trong suốt (alpha_w.py) → thẻ đỏ thật (khung đôi đúng cỡ màn)
+  // phải nằm sẵn dưới phong bì ngay từ đầu, vạt mở ra là thấy chính nó.
+  const hidden = mode.current === 'none' || !box || (phase === 'gate' && !revealCut && !(p?.pageReveal && wide && card));
   // Vạch tiến trình (review 25/11, chủ thiệp: nhỏ, gọn): giữa, ngay dưới khung video; khung cao hết màn (điện thoại
   // ngang) thì nằm trong mép dưới khung. Cùng kiểu vạch "01 / 15" của thẻ hero.
   const progPlace = fbox ? {

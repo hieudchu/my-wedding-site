@@ -331,6 +331,10 @@ Two traps found during the mobile port:
 - `usePhoneReveal` must also watch `[data-rv]` nodes added after first render (timeline
   rows are replaced when Supabase data arrives) and restore `rv-in` when React rewrites
   `className`. Missing either leaves visible content stuck at opacity 0.
+- `html` has `scrollbar-gutter: stable` (2026-12-01): the intro and the lightbox lock scrolling with
+  `body { overflow: hidden }`, which on desktops with classic scrollbars (Chrome/Windows, Mac with a mouse)
+  removed the ~15px scrollbar and put it back on unlock, so the hero card jumped ~7px sideways the moment the
+  intro left. The gutter is now always reserved; `lockScroll({ gutter })` paints it the overlay's colour.
 - Horizontal overflow from the slide-in buttons is clipped on `.rsvp` with
   `overflow-x: clip`. **Do not** put overflow on `html`: it stops `body`'s overflow from
   propagating to the viewport, and the lightbox scroll lock (`body.style.overflow`)

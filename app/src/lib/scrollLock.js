@@ -21,7 +21,7 @@ function instantScrollTo(y) {
   root.style.scrollBehavior = prev;
 }
 
-export function lockScroll({ toTop = false } = {}) {
+export function lockScroll({ toTop = false, gutter = '' } = {}) {
   lockDepth += 1;
   if (lockDepth > 1) return;
   const b = document.body.style;
@@ -35,6 +35,8 @@ export function lockScroll({ toTop = false } = {}) {
     b.width = '100%';
   }
   b.overflow = 'hidden';
+  // html có scrollbar-gutter: stable → lúc khoá, chỗ thanh cuộn thành dải trống tô bằng nền html: cho cùng màu lớp phủ
+  if (gutter) document.documentElement.style.backgroundColor = gutter;
 }
 
 export function unlockScroll() {
@@ -49,5 +51,6 @@ export function unlockScroll() {
   b.right = '';
   b.width = '';
   b.overflow = '';
+  document.documentElement.style.backgroundColor = '';
   if (pinned) instantScrollTo(lockY);
 }

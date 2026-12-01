@@ -61,6 +61,11 @@
 
 html {
   scroll-behavior: smooth;
+  /* Luôn giữ chỗ cho thanh cuộn (12/2026, chủ thiệp trên Chrome Mac có chuột: "hết intro sang hero có sự lệch"):
+     intro / lightbox khoá cuộn bằng overflow:hidden → thanh cuộn cố định (~15px) biến mất rồi hiện lại lúc mở khoá,
+     trang hẹp lại và thẻ hero nhảy sang trái ~7px. Giữ chỗ thì bề ngang trang không đổi; lúc khoá, dải trống đó tô
+     theo lớp phủ (lib/scrollLock.js). Thanh cuộn nổi (điện thoại, Mac chỉ có trackpad) không bị ảnh hưởng. */
+  scrollbar-gutter: stable;
 }
 
 body {

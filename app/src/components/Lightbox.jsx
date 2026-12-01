@@ -23,7 +23,7 @@ export function LightboxProvider({ children }) {
 
   // `fallback`: ảnh gốc JPEG, dùng khi bản nén (AVIF/WebP) không hiện được trên máy cũ
   const open = useCallback((src, label, fallback) => {
-    lockScroll();
+    lockScroll({ gutter: '#0e0606' });
     setItem({ src: src || null, label: label || '', fallback: fallback && fallback !== src ? fallback : null });
     setClosing(false);
     setZoom(false);

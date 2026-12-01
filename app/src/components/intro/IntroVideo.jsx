@@ -338,7 +338,7 @@ export default function IntroVideo({ ready, enabled, music }) {
   const showing = phase !== 'done';
   useEffect(() => {
     if (!showing) return undefined;
-    lockScroll({ toTop: true });
+    lockScroll({ toTop: true, gutter: '#32000C' });
     return unlockScroll;
   }, [showing]);
 

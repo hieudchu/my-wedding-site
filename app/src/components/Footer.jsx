@@ -12,7 +12,7 @@ export default function Footer({ config, siteText = {} }) {
       <img src="/assets/medallion-gold.png" alt="" loading="eager" decoding="async" />
       {/* Desktop: dấu sáp vàng thật của phong thư đầu trang thay huy hiệu phẳng (desktop.css "8b"). Điện thoại ẩn. */}
       <div className="d-seal" aria-hidden="true">
-        <img src="/assets/footer/seal.webp" alt="" loading="eager" decoding="async" />
+        <img src="/assets/footer/seal.webp?v=20261201" alt="" loading="eager" decoding="async" />
       </div>
       {/* Tên viết TAN Whistling như thẻ thiệp đầu trang (ScriptName lo dấu "ế") */}
       <div className="names">

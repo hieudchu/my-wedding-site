@@ -214,6 +214,13 @@
     }
   }
 
+  /* ════════ 3b · THIỆP MỜI (màn ngang) ════════
+     Bỏ logo HM ở đầu thẻ, giống thẻ thiệp mời desktop (chủ thiệp 01/12 trên iPhone Duo ngang).
+     Màn dọc và điện thoại giữ logo. */
+  @media (orientation: landscape) {
+    .info-card .info-medallion { display: none; }
+  }
+
   /* ════════ 4 · HERO · khung đôi góc bậc thang ════════
      HeroFrame.jsx (cùng hình với desktop, desktop.css "2b"). Không có hiệu ứng sáng theo chuột. */
   .hm-title > .d-hframe,

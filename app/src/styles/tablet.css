@@ -343,6 +343,9 @@
   .intro-frame > .d-hframe { opacity: 0; transition: opacity 0.5s ease 0.3s; }
   .intro-frame.card > .d-hframe { opacity: 1; }
   .intro-frame::after { display: none; }
+  /* Tải lại khổ dọc (IntroVideo .thin): giữ viền mảnh của clip phong bì; khung đôi vẽ ra trên thẻ hero khi chữ hiện */
+  .intro-frame.thin > .d-hframe { display: none; }
+  .intro-frame.thin::after { display: block; }
   @keyframes d-hf-draw { to { stroke-dashoffset: 0; } }
   @keyframes d-hf-fade { to { opacity: 1; } }
   @keyframes d-hf-pop { from { opacity: 0; transform: scale(0.2) rotate(-45deg); } to { opacity: 1; transform: none; } }

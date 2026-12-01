@@ -26,7 +26,7 @@
     },
     {
       "source": "/media/:path*",
-      "destination": "https://shuwtfozvevgoyrybsvh.supabase.co/storage/v1/object/public/media/:path*"
+      "destination": "/api/media?path=:path*"
     },
     {
       "source": "/(.*)",
@@ -60,25 +60,15 @@
           "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
-    },
-    {
-      "source": "/media/(.*)",
-      "headers": [
-        {
-          "key": "x-vercel-enable-rewrite-caching",
-          "value": "1"
-        },
-        {
-          "key": "CDN-Cache-Control",
-          "value": "public, max-age=31536000"
-        }
-      ]
     }
   ],
   "functions": {
     "api/share-adult.js": {
       "includeFiles": "app/dist/adult.html",
       "maxDuration": 10
+    },
+    "api/media.mjs": {
+      "maxDuration": 30
     }
   }
 }

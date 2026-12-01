@@ -224,6 +224,28 @@
       var(--paper-2);
   }
 
+  /* Nền đỏ vân hoa ở hero, chân trang và lớp intro: "cover" (dọc) / 100vmax (ngang) phóng hoa theo màn
+     → to hơn điện thoại 1,1–1,7×. Chủ thiệp 01/12 "thu nhỏ luôn": ô lặp cao 844px = cỡ "cover" trên điện
+     thoại dọc 390×844. Chân trang bị zoom (sections.css) nên chia lại. Biết trước: phong thư dọc có nền
+     hoa vẽ sẵn theo cỡ thẻ (to hơn) → lúc phong thư mờ đi, hoa thu lại trong ~1 s. Ngang: phong thư trong suốt. */
+  .hero--phone,
+  .intro-video,
+  .intro-video.intro-landscape,
+  .intro-video.intro-desktop {
+    background:
+      url('/assets/background/floral-relief-tile.jpg?v=20261120') center / auto 844px repeat,
+      #32000C;
+    background-blend-mode: overlay, normal;
+  }
+  @media (orientation: portrait) { .footer { --fz: var(--tab-z, 1); } }
+  @media (orientation: landscape) { .footer { --fz: var(--tabL-z, 1); } }
+  .footer {
+    background:
+      url('/assets/background/floral-relief-tile.jpg?v=20261120') center / auto calc(844px / var(--fz, 1)) repeat,
+      #32000C;
+    background-blend-mode: overlay, normal;
+  }
+
   /* ════════ 3b · THIỆP MỜI · vừa khít một màn ════════
      Chủ thiệp 01/12: "Fold, Duo và tablet thì phần thiệp này vừa khít 1 trang".
      Thẻ cao đúng một màn trừ nav (100svh: lúc thanh Safari còn hiện), chia cho mức zoom của mục

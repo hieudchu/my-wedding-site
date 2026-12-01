@@ -214,6 +214,16 @@
     }
   }
 
+  /* ════════ 0 · NỀN GIẤY HOA ════════
+     Bố cục điện thoại kéo ảnh nền theo bề ngang màn (sections.css: 675px → 100% auto): đẹp ở 390px
+     (thu 0,58×) nhưng màn 669–1180px phóng 1–1,75× → vân hoa to gấp 2–3 lần điện thoại (chủ thiệp
+     01/12 trên iPhone Duo). Dùng ô lặp cỡ cố định của desktop (desktop.css), cùng cỡ vân như desktop. */
+  body {
+    background:
+      url('/assets/background/paper-floral-desktop-paper.jpg?v=20261118a') center top / 900px 1600px repeat,
+      var(--paper-2);
+  }
+
   /* ════════ 3b · THIỆP MỜI · vừa khít một màn ════════
      Chủ thiệp 01/12: "Fold, Duo và tablet thì phần thiệp này vừa khít 1 trang".
      Thẻ cao đúng một màn trừ nav (100svh: lúc thanh Safari còn hiện), chia cho mức zoom của mục

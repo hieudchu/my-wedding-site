@@ -725,6 +725,13 @@
   /* Màn ngang (điện thoại, máy gập, tablet): bỏ logo HM ở đầu thẻ như desktop (chủ thiệp 01/12). Dọc giữ. */
   @media (orientation: landscape) {
     .info-card .info-medallion { display: none; }
+    /* Nền giấy hoa: ảnh 675px kéo 100% bề ngang → màn ngang 700–950px phóng hoa to gấp 2 lần màn dọc.
+       Dùng ô lặp cỡ cố định của desktop (tablet / máy gập dọc: tablet.css). */
+    body {
+      background:
+        url('/assets/background/paper-floral-desktop-paper.jpg?v=20261118a') center top / 900px 1600px repeat,
+        var(--paper-2);
+    }
   }
 }
 

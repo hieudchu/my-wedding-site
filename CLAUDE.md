@@ -251,7 +251,20 @@ admin "Quét lại kho" (rescan) never picks them up as photos.
     `admin/framing.jsx` (`uploadFramed`, `saveFit`). Picking one image opens the framer
     before anything is uploaded; picking several uploads them centred.
 - Variant URLs carry `?v=` and are cached for a year (`max-age=31536000`), so a new
-  upload is a new URL. The Supabase CDN returns `HIT` for them.
+  upload is a new URL.
+- **Guests load photos and music from `/media/<path>?v=…` on the site's own domain, served by
+  Vercel's CDN** (12/2026, `buildPublicUrl` in `lib/storage.js`). Supabase Free allows 5 GB/month
+  of storage egress, *cached egress counts too*, and photos + the ~5 MB background tracks went
+  over it (Supabase warned that the Fair Use Policy applies from 2026-12-31). `vercel.json`
+  rewrites `/media/:path*` to the function **`api/media.mjs`**, which fetches the file from the
+  bucket and returns it with `CDN-Cache-Control` 1 year; the CDN then serves it and Supabase
+  sends each file only on a CDN miss. A plain external rewrite to Supabase does NOT work: every
+  Storage response has `set-cookie: __cf_bm` (Cloudflare) and Vercel never caches a response that
+  sets a cookie (measured: always `MISS`). The function always answers 200 with the whole file
+  (a 206 cannot be cached); later Range requests get 206 slices from the CDN copy, and Safari
+  plays music fine even from the 200. Missing files → 404 `no-store`. `vite.config.js` proxies
+  `/media` to Supabase for dev and `vite preview`. The **admin does not use `lib/storage.js`** and
+  keeps reading/writing Supabase directly. Do not point guest URLs back at Supabase.
 - Admin uploads shrink the stored original to **3000px** long edge (`compressImage`,
   `rotateFile`). It was 1600px until 11/2026: a portrait became 1067px wide, and a frame
   zoomed 1.6–1.7× in the framer then had too few pixels → guests saw blurry photos.

@@ -1,0 +1,13 @@
+{
+  "name": "Hiếu & Minh — Thiệp cưới",
+  "short_name": "Hiếu & Minh",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#32000C",
+  "theme_color": "#160607",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

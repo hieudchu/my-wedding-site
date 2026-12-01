@@ -149,6 +149,7 @@ events, and media come from Supabase tables and storage. Fallback defaults live 
 - Media served from Supabase Storage with placeholder fallbacks
 - Photo placeholders render as `<div className="ph" data-label="...">`
 - `app/public/icons.svg`, `favicon.svg`, `assets/medallion.jpg` are **unreferenced** leftovers
+- Site icons (2026-12-01, owner picked the gold wax seal on burgundy): `app/public/favicon.ico` (16/32/48), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180, opaque), `site.webmanifest` (`display: browser`, so no install prompt), linked in `index.html` (the `/adult` share page reuses it). Built by `~/Downloads/wedding-video/icons/make_icons.py` from `~/Downloads/wedding-video/footer/seal-full.png`. The old favicon was the 400×556 transparent ink medallion and there was no `/favicon.ico` (the rewrite served the page), so Chrome Android showed a globe. Chrome caches favicons: an old visitor may see the globe until the site is opened again
 
 ## Design Tokens (from globals.css)
 

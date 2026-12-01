@@ -2,7 +2,7 @@ import { formatDateParts } from '../lib/config';
 import MediaImage from './MediaImage';
 import ScriptName from './ScriptName';
 import { useEffect, useRef } from 'react';
-import { useViewport, mqMatches } from '../hooks/useViewport';
+import { useViewport, mqMatches, useMediaQuery, TAB_FX_QUERY } from '../hooks/useViewport';
 
 /**
  * Tấm thiệp mời — trung tâm của cả trang.
@@ -188,9 +188,60 @@ function DeskInfo({ config, siteText = {} }) {
   );
 }
 
+/*
+ * Tablet / máy gập (01/12, chủ thiệp: "phần thiệp này vừa khít 1 trang"): thẻ cao đúng một màn
+ * (tablet.css: 100svh trừ nav, chia lại cho mức zoom của mục), còn khối chữ .info-body co lại vừa
+ * khoảng giữa bốn góc bằng --info-fit (zoom). Đo bằng getBoundingClientRect cả hai phía nên không
+ * phụ thuộc mức zoom; zoom chỉ đặt trên khối chữ nên bề ngang thẻ giữ nguyên. Không phóng to quá 1.
+ */
+function useCardFit(cardRef, on) {
+  useEffect(() => {
+    const card = cardRef.current;
+    const body = card?.querySelector('.info-body');
+    if (!on || !card || !body) return undefined;
+    let raf = 0;
+    let runs = 0;
+    const measure = () => {
+      raf = 0;
+      const cur = parseFloat(card.style.getPropertyValue('--info-fit')) || 1;
+      const c = card.getBoundingClientRect();
+      const b = body.getBoundingClientRect();
+      // Góc trên / dưới: nếu hàng nút trải tới bề ngang của góc (màn dọc, nút rộng gần hết thẻ) thì chừa
+      // trọn chiều cao góc + 6px; nút hẹp nằm giữa (màn ngang) thì chỉ cần ~3/4 góc.
+      const corner = card.querySelector('.corner');
+      const kr = corner ? corner.getBoundingClientRect() : null;
+      const k = kr ? kr.height : 0;
+      const btn = body.querySelector('.info-actions .btn');
+      const wide = kr && btn && btn.getBoundingClientRect().left < kr.right + 4;
+      const avail = c.height - 2 * (wide ? k + 6 : k * 0.72);
+      if (!(avail > 0) || !(b.height > 0)) return;
+      const next = Math.min(1, (cur * avail) / b.height);
+      if (Math.abs(next - cur) > 0.004 && runs < 6) {
+        runs += 1;
+        card.style.setProperty('--info-fit', next.toFixed(4));
+        raf = requestAnimationFrame(measure);
+      }
+    };
+    const queue = () => { runs = 0; if (!raf) raf = requestAnimationFrame(measure); };
+    const ro = new ResizeObserver(queue);
+    ro.observe(card);
+    window.addEventListener('resize', queue);
+    document.fonts?.ready?.then(queue);
+    queue();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(raf);
+      card.style.removeProperty('--info-fit');
+    };
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export default function WeddingInfo({ config, siteText = {} }) {
   // Desktop: thẻ thiệp mời dựng riêng (DeskInfo). Điện thoại giữ nguyên markup dưới đây.
   const { isPhone } = useViewport();
+  const cardRef = useRef(null);
+  useCardFit(cardRef, useMediaQuery(TAB_FX_QUERY) && isPhone);
   if (!isPhone) return <DeskInfo config={config} siteText={siteText} />;
   const parts = formatDateParts(config.weddingDate);
   const telHref = `tel:${(config.phone || '').replace(/\s/g, '')}`;
@@ -205,11 +256,14 @@ export default function WeddingInfo({ config, siteText = {} }) {
       </div>
 
       {/* data-dv: bốn góc tự vẽ nét, vạch ❖ mọc ra, tên viết tay (mobile.css + DeskMotion) */}
-      <div className="info-card" data-rv data-dv="">
+      <div className="info-card" data-rv data-dv="" ref={cardRef}>
         <span className="corner tl">{STEP_CORNER}</span>
         <span className="corner tr">{STEP_CORNER}</span>
         <span className="corner bl">{STEP_CORNER}</span>
         <span className="corner br">{STEP_CORNER}</span>
+
+        {/* Khối chữ: tablet / máy gập co cả khối vừa một màn (useCardFit) */}
+        <div className="info-body">
 
         <img className="info-medallion" src="/assets/medallion-ink.png" alt="" decoding="async" />
 
@@ -259,6 +313,7 @@ export default function WeddingInfo({ config, siteText = {} }) {
             </svg>
             {config.phone}
           </a>
+        </div>
         </div>
       </div>
     </section>

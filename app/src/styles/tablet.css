@@ -214,12 +214,24 @@
     }
   }
 
-  /* ════════ 3b · THIỆP MỜI (màn ngang) ════════
-     Bỏ logo HM ở đầu thẻ, giống thẻ thiệp mời desktop (chủ thiệp 01/12 trên iPhone Duo ngang).
-     Màn dọc và điện thoại giữ logo. */
-  @media (orientation: landscape) {
-    .info-card .info-medallion { display: none; }
+  /* ════════ 3b · THIỆP MỜI · vừa khít một màn ════════
+     Chủ thiệp 01/12: "Fold, Duo và tablet thì phần thiệp này vừa khít 1 trang".
+     Thẻ cao đúng một màn trừ nav (100svh: lúc thanh Safari còn hiện), chia cho mức zoom của mục
+     (.info zoom = --tab-z dọc / --tabL-z ngang, sections.css). Khối chữ .info-body được
+     WeddingInfo.jsx (useCardFit) co bằng --info-fit cho vừa khoảng giữa bốn góc; màn đủ cao
+     (iPad dọc) thì giữ cỡ gốc, nằm giữa thẻ. Logo HM bỏ ở màn ngang (mobile.css, như desktop). */
+  @media (orientation: portrait) { .info { --iz: var(--tab-z, 1); } }
+  @media (orientation: landscape) { .info { --iz: var(--tabL-z, 1); } }
+  .info-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: calc((100svh - var(--nav-h) - 24px) / var(--iz, 1));
+    min-height: 0;
+    padding-block: 0;
   }
+  .info-card > .info-body { flex: none; zoom: var(--info-fit, 1); }
 
   /* ════════ 4 · HERO · khung đôi góc bậc thang ════════
      HeroFrame.jsx (cùng hình với desktop, desktop.css "2b"). Không có hiệu ứng sáng theo chuột. */

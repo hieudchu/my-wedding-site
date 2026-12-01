@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import MediaImage from './MediaImage';
 import { useMediaSources } from '../hooks/useMedia';
 import FamilyFrame from './FamilyFrame';
-import { useViewport, mqMatches, useMediaQuery, TAB_PORTRAIT_QUERY } from '../hooks/useViewport';
+import { useViewport, mqMatches, useMediaQuery, TAB_FX_QUERY, TAB_LANDSCAPE_QUERY } from '../hooks/useViewport';
 
 /**
  * Giới thiệu hai họ. Dùng chung cho cả nhà trai và nhà gái — prop `side` chọn bên,
@@ -31,7 +31,7 @@ const LIVE = {
 };
 
 /* Đặt video trùng ảnh: khung 3:4, ảnh object-fit cover + khung admin (fit.d: tiêu điểm %, phóng z). */
-// phone = true: tablet / máy gập dọc dùng khung cắt điện thoại (fit.m, như img.has-fit trong sections.css)
+// phone = true: tablet / máy gập (dọc và ngang, vòm 3:4) dùng khung cắt điện thoại (fit.m, như img.has-fit trong sections.css)
 function liveLayout(sources, live, phone = false) {
   if (!sources || sources.v !== live.v) return null;
   const f = (phone && sources.fit?.m) || sources.fit?.d || { x: 50, y: 50, z: 1 };
@@ -103,9 +103,42 @@ export default function Family({ side, config, siteText = {} }) {
   const isGroom = side === 'groom';
   const [members, setMembers] = useState([]);
   const { isPhone } = useViewport();
-  // Tablet / máy gập dọc (bố cục điện thoại, ảnh vòm đúng 3:4): cũng có ảnh sống + khung hoa (styles/tablet.css)
-  const tabPortrait = useMediaQuery(TAB_PORTRAIT_QUERY) && isPhone;
+  // Tablet / máy gập (bố cục điện thoại, ảnh vòm đúng 3:4): cũng có ảnh sống + khung hoa (styles/tablet.css).
+  // Dọc: vòm vốn đã 3:4. Ngang (01/12, iPhone Duo mở): vòm thu về 3:4, cao bằng khối chữ (đo bên dưới).
+  const tabFx = useMediaQuery(TAB_FX_QUERY) && isPhone;
+  const tabLand = useMediaQuery(TAB_LANDSCAPE_QUERY) && tabFx;
   const sectionRef = useRef(null);
+
+  // Tablet / máy gập ngang: bề rộng cột ảnh = 3/4 chiều cao (từ mép trên ảnh tới đáy khối chữ), ghi thành
+  // % bề rộng .family-inner → --fam-pw. Đo bằng getBoundingClientRect cả hai phía nên không phụ thuộc
+  // mức zoom của mục (sections.css --tabL-z). Ảnh hẹp lại → khối chữ rộng ra, thấp đi → đo lại (hội tụ).
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!tabLand || !sec) return undefined;
+    const inner = sec.querySelector('.family-inner');
+    const text = sec.querySelector('.family-text');
+    const photo = sec.querySelector('.family-photo');
+    if (!inner || !text || !photo) return undefined;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const t = text.getBoundingClientRect();
+      const p = photo.getBoundingClientRect();
+      const w = inner.getBoundingClientRect().width;
+      const h = t.bottom - p.top;
+      if (w > 0 && h > 0) {
+        const pct = ((h * 0.75) / w) * 100;
+        const prev = parseFloat(sec.style.getPropertyValue('--fam-pw')) || 0;
+        if (Math.abs(pct - prev) > 0.05) sec.style.setProperty('--fam-pw', `${pct.toFixed(2)}%`);
+      }
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    const ro = new ResizeObserver(queue);
+    ro.observe(text);
+    ro.observe(inner);
+    queue();
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); sec.style.removeProperty('--fam-pw'); };
+  }, [tabLand]);
 
   useEffect(() => {
     supabase
@@ -158,7 +191,7 @@ export default function Family({ side, config, siteText = {} }) {
 
   return (
     <section ref={sectionRef} className={`family ${isGroom ? 'groom' : 'bride'}`} id={isGroom ? 'groom' : 'bride'}>
-      <div className="family-inner">
+      <div className="family-inner" data-sp="">
         {/* data-dv: desktop cho chữ hiện dần khi cuộn tới (DeskMotion gắn data-in) */}
         <div className="family-text rv" data-rv data-dv="">
           <span className="eyebrow" data-sp="">
@@ -194,10 +227,10 @@ export default function Family({ side, config, siteText = {} }) {
               label={photoLabel}
               alt={photoLabel}
             />
-            {(!isPhone || tabPortrait) && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} phone={isPhone} />}
+            {(!isPhone || tabFx) && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} phone={isPhone} />}
           </div>
           {/* Desktop: khung hoa màu nước mọc theo tay cuộn (FamilyFrame) */}
-          {(!isPhone || tabPortrait) && <FamilyFrame side={side} />}
+          {(!isPhone || tabFx) && <FamilyFrame side={side} />}
           {/* <b> bên trong: chuyển động viết tay clip phần tử con (clip chính nó thì IntersectionObserver không thấy) */}
           <span className="family-sig" data-dv="" data-sp=""><b>{isGroom ? 'H' : 'M'}</b></span>
           {/* Desktop: chữ ký H/M nổi trên ảnh (desktop.css). Ẩn ở điện thoại. */}

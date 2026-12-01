@@ -145,22 +145,67 @@
   html[data-dm] .rsvp-fold.open :is(.rsvp-submit, .rsvp-count, .rsvp-wish-again) { --fd: 0.46s; }
   html[data-dm] .rsvp-fold.open :is(.rsvp-submit--ghost, .rsvp-invite, .rsvp-quote) { --fd: 0.53s; }
 
-  /* ════════ 3 · GIA ĐÌNH (màn dọc) ════════
-     Family.jsx dựng FamilyLive + FamilyFrame khi khớp TAB_PORTRAIT_QUERY. */
-  @media (orientation: portrait) {
-    /* Ảnh sống phủ đúng ảnh: theo cùng nhịp phóng / trôi của ảnh khi cuộn (mobile.css "GIA ĐÌNH") */
-    .family-live { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
-    .family-live.on { opacity: 1; }
-    .family-live video { position: absolute; display: block; max-width: none; object-fit: fill; }
-    html[data-sfx] .family-photo-frame[data-sp] .family-live {
-      scale: calc(1.16 - var(--e) * 0.08);
-      translate: 0 calc((var(--sp, 0.5) - 0.5) * -7%);
+  /* ════════ 3 · GIA ĐÌNH ════════
+     Family.jsx dựng FamilyLive + FamilyFrame khi khớp TAB_FX_QUERY (dọc và ngang).
+     Ảnh sống phủ đúng ảnh: theo cùng nhịp phóng / trôi của ảnh khi cuộn (mobile.css "GIA ĐÌNH") */
+  .family-live { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+  .family-live.on { opacity: 1; }
+  .family-live video { position: absolute; display: block; max-width: none; object-fit: fill; }
+  html[data-sfx] .family-photo-frame[data-sp] .family-live {
+    scale: calc(1.16 - var(--e) * 0.08);
+    translate: 0 calc((var(--sp, 0.5) - 0.5) * -7%);
+  }
+  /* Khung hoa quanh ảnh vòm (cùng toạ độ % như desktop). Khung hoa là nhịp "vào" của ảnh →
+     ảnh đứng yên tại chỗ (bỏ thu nhỏ / trượt lên theo cuộn), chỉ còn rõ dần. */
+  .family-frame { position: absolute; left: -18.75%; top: -14.0625%; width: 137.5%; height: 121.875%; overflow: visible; pointer-events: none; z-index: 2; }
+  .family-sig { z-index: 3; }
+  html[data-sfx] .family-photo:has(> .family-frame) > .family-photo-frame[data-sp] { scale: none; translate: none; }
+  /* Chữ ký về góc tranh chừa trống (như desktop .d-sig): H góc dưới trái, M (tranh lật gương) góc dưới phải.
+     Ở góc cũ của điện thoại nó rơi đúng chùm hoa đỏ, gần như không thấy (Duo 01/12). */
+  .family-photo:has(> .family-frame) > .family-sig {
+    bottom: -0.5em;
+    color: var(--red);
+    opacity: 0.55;
+    text-shadow: 0 2px 10px rgba(246, 237, 224, 0.6);
+  }
+  .family.groom .family-photo:has(> .family-frame) > .family-sig { right: auto; left: -0.42em; }
+  .family.bride .family-photo:has(> .family-frame) > .family-sig { left: auto; right: -0.42em; }
+
+  /* Màn ngang (01/12, chủ thiệp xem trên iPhone Duo mở: "không thấy khung hoa", "chữ vào transition sớm,
+     khung không đúng giữa màn khi kéo tới").
+     · Vòm thu về đúng 3:4, vẫn cao từ "Chú rể" tới đáy khối chữ: Family.jsx đo → --fam-pw (% bề rộng
+       .family-inner). Chừa chỗ cho khung hoa (lấn ra 18,75 % bề rộng ảnh mỗi bên): khe giữa hai cột và
+       lề phía mép màn nới theo cùng tỉ lệ (% cũng tính theo bề rộng .family-inner).
+     · Nhịp cuộn tính theo CẢ KHỐI (--fsp từ .family-inner[data-sp]) thay vì từng dòng: chữ + ảnh vào xong
+       cùng lúc khối tới giữa màn (khối giữa màn = 0,5; dòng cuối xong ở 0,48, ảnh 0,46 — như khung hoa), chỉ nhạt đi khi khối đã trôi lên quá đỉnh.
+       Trước đây dòng trên cùng nhạt dần và chữ của bên kia trồi lên ngay lúc ảnh còn đang ở giữa màn. */
+  @media (orientation: landscape) {
+    .family-inner,
+    .family.bride .family-inner { column-gap: calc(var(--fam-pw, 30%) * 0.19 + 18px); }
+    .family-photo {
+      position: relative;
+      flex: 0 0 var(--fam-pw, clamp(210px, 29vw, 260px));
+      margin-right: max(0px, calc(var(--fam-pw, 0%) * 0.19 - 20px));
     }
-    /* Khung hoa quanh ảnh vòm (cùng toạ độ % như desktop). Khung hoa là nhịp "vào" của ảnh →
-       ảnh đứng yên tại chỗ (bỏ thu nhỏ / trượt lên theo cuộn), chỉ còn rõ dần. */
-    .family-frame { position: absolute; left: -18.75%; top: -14.0625%; width: 137.5%; height: 121.875%; overflow: visible; pointer-events: none; z-index: 2; }
-    .family-sig { z-index: 3; }
-    html[data-sfx] .family-photo:has(> .family-frame) > .family-photo-frame[data-sp] { scale: none; translate: none; }
+    .family.bride .family-photo { margin-right: 0; margin-left: max(0px, calc(var(--fam-pw, 0%) * 0.19 - 20px)); }
+
+    html[data-sfx] .family-inner[data-sp] { --fsp: var(--sp, 0.5); }
+    html[data-sfx] .family-text > .eyebrow[data-sp] { --k: 0; }
+    html[data-sfx] .family-text > .family-name[data-sp] { --k: 1; }
+    html[data-sfx] .family-text > .family-bio[data-sp] { --k: 2; }
+    html[data-sfx] .family-text .family-row[data-sp] { --k: calc(2 + var(--r, 0)); }
+    html[data-sfx] .family-text > .eyebrow[data-sp],
+    html[data-sfx] .family-text > .family-name[data-sp],
+    html[data-sfx] .family-text > .family-bio[data-sp],
+    html[data-sfx] .family-text .family-row[data-sp] {
+      --e: clamp(0, calc((var(--fsp, 0.5) - 0.18 - var(--k) * 0.03) / 0.18), 1);
+      --x: clamp(0, calc((var(--fsp, 0.5) - 0.68) / 0.22), 1);
+    }
+    html[data-sfx] .family-photo > .family-photo-frame[data-sp],
+    html[data-sfx] .family-photo > .family-sig[data-sp] {
+      --e: clamp(0, calc((var(--fsp, 0.5) - 0.1) / 0.36), 1);
+      --x: clamp(0, calc((var(--fsp, 0.5) - 0.68) / 0.22), 1);
+    }
   }
 
   /* ════════ 4 · HERO · khung đôi góc bậc thang ════════

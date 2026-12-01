@@ -15,9 +15,11 @@ export const COARSE_QUERY = '(hover: none) and (pointer: coarse)';
 // Tablet / máy gập (2026-12-01): màn lớn vẫn dùng bố cục điện thoại (PHONE_QUERY) — tablet / máy gập dọc
 // rộng từ 600px, và màn cảm ứng rộng từ 600px quay ngang. Điện thoại thật (rộng < 600px dọc, cao ≤ 520px
 // ngang) không thuộc nhóm này. Chuỗi phải khớp TỪNG KÝ TỰ với @media trong styles/tablet.css.
-// TAB_PORTRAIT_QUERY: phần dọc của nhóm (ảnh chân dung đúng khung 3:4 → ảnh sống + khung hoa).
+// TAB_PORTRAIT_QUERY: phần dọc của nhóm (ảnh chân dung đúng khung 3:4).
 export const TAB_FX_QUERY =
   '(min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px)';
+// Ngang trong nhóm tablet / máy gập (dùng kèm TAB_FX_QUERY): Family thu vòm về 3:4 để có khung hoa + ảnh sống.
+export const TAB_LANDSCAPE_QUERY = '(orientation: landscape)';
 export const TAB_PORTRAIT_QUERY =
   '(min-width: 600px) and (max-width: 759.98px) and (min-height: 521px) and (orientation: portrait), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6)';
 

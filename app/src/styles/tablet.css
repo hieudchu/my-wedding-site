@@ -171,6 +171,12 @@
   .family.groom .family-photo:has(> .family-frame) > .family-sig { right: auto; left: -0.42em; }
   .family.bride .family-photo:has(> .family-frame) > .family-sig { left: auto; right: -0.42em; }
 
+  /* Dọc: nhãn CHA / MẸ / QUÊ QUÁN một dòng (điện thoại cố ý cho QUÊ QUÁN xuống 2 dòng vì cột 76px;
+     tablet đủ chỗ — chủ thiệp 01/12 "sửa luôn"). Cột nhãn rộng cố định → tên vẫn thẳng hàng. */
+  @media (orientation: portrait) {
+    .family-role { flex-basis: 104px; white-space: nowrap; letter-spacing: 0.12em; }
+  }
+
   /* Màn ngang (01/12, chủ thiệp xem trên iPhone Duo mở: "không thấy khung hoa", "chữ vào transition sớm,
      khung không đúng giữa màn khi kéo tới").
      · Vòm thu về đúng 3:4, vẫn cao từ "Chú rể" tới đáy khối chữ: Family.jsx đo → --fam-pw (% bề rộng

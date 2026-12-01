@@ -16,135 +16,6 @@
 
 @media (min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px) {
 
-  /* ════════ 1 · CHÂN TRANG ════════
-     Footer.jsx: data-dv="30" → DeskMotion gắn data-in khi chân trang lên quá 30 % màn. */
-  .footer > img { display: none; }
-  .footer .d-seal { display: block; position: relative; width: 96px; aspect-ratio: 1; margin: -6px auto 52px; }
-  .footer .d-seal img {
-    display: block; width: 100%; margin: 0; opacity: 1;
-    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
-  }
-  .footer .d-seal::after {
-    content: ""; position: absolute; inset: -4px; border-radius: 50%;
-    border: 1px solid rgba(232, 200, 140, 0.7); opacity: 0; pointer-events: none;
-  }
-  /* bỏ "chữ trôi lên theo cuộn" của điện thoại: chữ có nhịp viết tay riêng bên dưới */
-  html[data-sfx] .footer[data-sp] > :not(img) { opacity: 1; translate: none; }
-  html[data-dm] .footer[data-dv] .d-seal img { opacity: 0; }
-  html[data-dm] .footer[data-in] .d-seal img { opacity: 1; animation: d-seal-stamp 1.15s cubic-bezier(0.3, 0.6, 0.25, 1) both; }
-  html[data-dm] .footer[data-in] .d-seal::after { animation: d-seal-ring 1.3s ease-out 0.55s both; }
-  html[data-dm] .footer[data-dv] .names :is(.nm, em) {
-    display: inline-block;
-    clip-path: inset(-40% 105% -30% -10%);
-    transition: clip-path 0.6s cubic-bezier(0.6, 0.1, 0.3, 1) 0.6s;
-  }
-  html[data-dm] .footer[data-dv] .names em { transition-duration: 0.25s; transition-delay: 1.1s; }
-  html[data-dm] .footer[data-dv] .names .nm:last-of-type { transition-delay: 1.25s; }
-  html[data-dm] .footer[data-in] .names :is(.nm, em) { clip-path: inset(-40% -10% -30% -10%); }
-  html[data-dm] .footer[data-dv] :is(.meta, .small) {
-    opacity: 0; transform: translateY(10px);
-    transition: opacity 0.9s ease 1.7s, transform 1s var(--ease-rise) 1.7s;
-  }
-  html[data-dm] .footer[data-dv] .small { transition-delay: 1.85s; }
-  html[data-dm] .footer[data-in] :is(.meta, .small) { opacity: 1; transform: none; }
-  @keyframes d-seal-stamp {
-    0% { opacity: 0; transform: translateY(-30px) scale(1.34); filter: drop-shadow(0 34px 22px rgba(0, 0, 0, 0)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0)); }
-    30% { opacity: 1; }
-    52% { transform: translateY(0) scale(0.955); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
-    70% { transform: scale(1.015); }
-    100% { opacity: 1; transform: none; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
-  }
-  @keyframes d-seal-ring { 0% { opacity: 0.75; transform: scale(0.92); } 100% { opacity: 0; transform: scale(1.55); } }
-
-  /* ════════ 2 · XÁC NHẬN THAM DỰ ════════
-     RSVP.jsx: Gild + Fold bật khi khớp TAB_FX_QUERY. Tiêu đề giữ nhịp của điện thoại. */
-
-  /* Mực đỏ loang từ chỗ chạm (--x/--y do RSVP.jsx ghi), mép mềm như mực thấm giấy.
-     max(0px, …): Safari vẽ cả mặt nạ đặc khi điểm màu đầu âm → thẻ đỏ kín khi chưa bấm. */
-  html[data-dm] .pick-card { position: relative; isolation: isolate; overflow: hidden; }
-  html[data-dm] .pick-card.active,
-  html[data-dm] .pick-card.active:hover { background: var(--card); }
-  html[data-dm] .pick-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    z-index: 0;
-    background: radial-gradient(120% 90% at var(--x, 50%) var(--y, 50%), #8A181B, var(--red) 55%, #6A1013);
-    -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
-    mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
-    --ink-r: 0%;
-    transition: --ink-r 0.55s cubic-bezier(0.4, 0, 0.6, 1);
-    pointer-events: none;
-  }
-  html[data-dm] .pick-card.active::before { --ink-r: calc(160% + 26px); transition: --ink-r 0.9s cubic-bezier(0.25, 0.6, 0.25, 1); }
-  html[data-dm] .pick-card > :is(img, .title, .sub) { position: relative; z-index: 2; }
-  html[data-dm] .pick-card :is(.title, .sub) { transition: color 0.45s ease 0.12s, opacity 0.45s; }
-  html[data-dm] .pick-card img { transition: filter 0.45s ease 0.12s; }
-  html[data-dm] .pick-card.active .pick-heart { animation: d-pick-beat 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
-  html[data-dm] .pick-card.active .pick-letter { animation: d-pick-lift 1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
-  @keyframes d-pick-beat {
-    0% { transform: scale(1); }
-    28% { transform: scale(1.16); }
-    46% { transform: scale(0.97); }
-    64% { transform: scale(1.07); }
-    100% { transform: scale(1); }
-  }
-  @keyframes d-pick-lift {
-    0% { transform: none; }
-    40% { transform: translateY(-7px) rotate(-7deg); }
-    100% { transform: none; }
-  }
-
-  /* Viền nhũ tự vẽ quanh hai thẻ khi chúng hiện trên màn (không có chuột để rê) —
-     .rsvp-picks data-dv="20" → DeskMotion gắn data-in */
-  html[data-dm] .d-gild { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .d-gild rect {
-    fill: none;
-    stroke: #A8803C;
-    stroke-width: 0.8;
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    opacity: 0.9;
-    transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s, opacity 0.4s;
-  }
-  .rsvp-picks[data-in] .d-gild rect { stroke-dashoffset: 0; }
-  .rsvp-picks[data-in] .pick-no .d-gild rect { transition-delay: 0.55s, 0s; }
-  .pick-card.active .d-gild rect { stroke: #E3C58A; opacity: 0.75; }
-
-  /* Form mở/khép theo chiều cao (Fold trong RSVP.jsx); các ô hiện lần lượt */
-  .rsvp-picks > .rsvp-fold { order: 2; flex: 1 1 100%; min-width: 0; margin: 4px 0 0; }
-  .rsvp-fold > .rsvp-fold-in > .rsvp-form { margin: 0; max-width: none; }
-  .rsvp-fold:not(.open) { display: none; }
-  html[data-dm] .rsvp-fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    margin-top: -14px;
-    opacity: 0;
-    pointer-events: none;
-    transition: grid-template-rows 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), margin 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.45s ease;
-  }
-  html[data-dm] .rsvp-fold.open { grid-template-rows: 1fr; margin-top: 4px; opacity: 1; pointer-events: auto; }
-  /* đệm + lề âm: chỗ cho bóng của form, không ảnh hưởng bố cục */
-  html[data-dm] .rsvp-fold > .rsvp-fold-in { min-height: 0; overflow: hidden; padding: 0 40px 56px; margin: 0 -40px -56px; }
-  html[data-dm] .rsvp-fold .rsvp-form { animation: none; }
-  html[data-dm] .rsvp-fold :is(.rsvp-field, .rsvp-submit, .rsvp-count, .rsvp-wish-again, .rsvp-invite, .rsvp-quote) {
-    opacity: 0;
-    translate: 0 14px;
-    transition: opacity 0.3s ease, translate 0.3s ease;
-  }
-  html[data-dm] .rsvp-fold.open :is(.rsvp-field, .rsvp-submit, .rsvp-count, .rsvp-wish-again, .rsvp-invite, .rsvp-quote) {
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 0.6s ease var(--fd, 0.2s), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--fd, 0.2s);
-  }
-  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(1) { --fd: 0.18s; }
-  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(2) { --fd: 0.25s; }
-  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(3),
-  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(4) { --fd: 0.32s; }
-  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(5) { --fd: 0.39s; }
-  html[data-dm] .rsvp-fold.open :is(.rsvp-submit, .rsvp-count, .rsvp-wish-again) { --fd: 0.46s; }
-  html[data-dm] .rsvp-fold.open :is(.rsvp-submit--ghost, .rsvp-invite, .rsvp-quote) { --fd: 0.53s; }
-
   /* ════════ 3 · GIA ĐÌNH ════════
      Family.jsx dựng FamilyLive + FamilyFrame khi khớp TAB_FX_QUERY (dọc và ngang).
      Ảnh sống phủ đúng ảnh: theo cùng nhịp phóng / trôi của ảnh khi cuộn (mobile.css "GIA ĐÌNH") */
@@ -301,6 +172,146 @@
     .info-blob-2 { left: max(16px, calc(50% - (29vw + 20vw) / var(--iz, 1))); bottom: calc(8svh / var(--iz, 1)); rotate: -4deg; }
     .info-blob-1 { right: max(16px, calc(50% - (29vw + 20vw) / var(--iz, 1))); top: calc(8svh / var(--iz, 1)); rotate: 4deg; }
   }
+
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   1 · 2 · 4 CŨNG CHO ĐIỆN THOẠI DỌC (2026-12-01, chủ nhà: "làm 1, 2, 3 trước đi")
+   Chân trang (dấu sáp + tên viết tay), xác nhận (mực, form mềm, viền nhũ), hero (khung đôi).
+   Danh sách = TAB_FX + điện thoại dọc (< 600px); phải khớp TỪNG KÝ TỰ với FX_PHONE_QUERY (hooks/useViewport.js).
+   ═══════════════════════════════════════════════════════════ */
+@media (min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px), (max-width: 599.98px) and (orientation: portrait) {
+
+  /* ════════ 1 · CHÂN TRANG ════════
+     Footer.jsx: data-dv="30" → DeskMotion gắn data-in khi chân trang lên quá 30 % màn. */
+  .footer > img { display: none; }
+  .footer .d-seal { display: block; position: relative; width: 96px; aspect-ratio: 1; margin: -6px auto 52px; }
+  .footer .d-seal img {
+    display: block; width: 100%; margin: 0; opacity: 1;
+    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  }
+  .footer .d-seal::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid rgba(232, 200, 140, 0.7); opacity: 0; pointer-events: none;
+  }
+  /* bỏ "chữ trôi lên theo cuộn" của điện thoại: chữ có nhịp viết tay riêng bên dưới */
+  html[data-sfx] .footer[data-sp] > :not(img) { opacity: 1; translate: none; }
+  html[data-dm] .footer[data-dv] .d-seal img { opacity: 0; }
+  html[data-dm] .footer[data-in] .d-seal img { opacity: 1; animation: d-seal-stamp 1.15s cubic-bezier(0.3, 0.6, 0.25, 1) both; }
+  html[data-dm] .footer[data-in] .d-seal::after { animation: d-seal-ring 1.3s ease-out 0.55s both; }
+  html[data-dm] .footer[data-dv] .names :is(.nm, em) {
+    display: inline-block;
+    clip-path: inset(-40% 105% -30% -10%);
+    transition: clip-path 0.6s cubic-bezier(0.6, 0.1, 0.3, 1) 0.6s;
+  }
+  html[data-dm] .footer[data-dv] .names em { transition-duration: 0.25s; transition-delay: 1.1s; }
+  html[data-dm] .footer[data-dv] .names .nm:last-of-type { transition-delay: 1.25s; }
+  html[data-dm] .footer[data-in] .names :is(.nm, em) { clip-path: inset(-40% -10% -30% -10%); }
+  html[data-dm] .footer[data-dv] :is(.meta, .small) {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.9s ease 1.7s, transform 1s var(--ease-rise) 1.7s;
+  }
+  html[data-dm] .footer[data-dv] .small { transition-delay: 1.85s; }
+  html[data-dm] .footer[data-in] :is(.meta, .small) { opacity: 1; transform: none; }
+  @keyframes d-seal-stamp {
+    0% { opacity: 0; transform: translateY(-30px) scale(1.34); filter: drop-shadow(0 34px 22px rgba(0, 0, 0, 0)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0)); }
+    30% { opacity: 1; }
+    52% { transform: translateY(0) scale(0.955); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+    70% { transform: scale(1.015); }
+    100% { opacity: 1; transform: none; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+  }
+  @keyframes d-seal-ring { 0% { opacity: 0.75; transform: scale(0.92); } 100% { opacity: 0; transform: scale(1.55); } }
+
+  /* ════════ 2 · XÁC NHẬN THAM DỰ ════════
+     RSVP.jsx: Gild + Fold bật khi khớp TAB_FX_QUERY. Tiêu đề giữ nhịp của điện thoại. */
+
+  /* Mực đỏ loang từ chỗ chạm (--x/--y do RSVP.jsx ghi), mép mềm như mực thấm giấy.
+     max(0px, …): Safari vẽ cả mặt nạ đặc khi điểm màu đầu âm → thẻ đỏ kín khi chưa bấm. */
+  html[data-dm] .pick-card { position: relative; isolation: isolate; overflow: hidden; }
+  html[data-dm] .pick-card.active,
+  html[data-dm] .pick-card.active:hover { background: var(--card); }
+  html[data-dm] .pick-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: 0;
+    background: radial-gradient(120% 90% at var(--x, 50%) var(--y, 50%), #8A181B, var(--red) 55%, #6A1013);
+    -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
+    mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
+    --ink-r: 0%;
+    transition: --ink-r 0.55s cubic-bezier(0.4, 0, 0.6, 1);
+    pointer-events: none;
+  }
+  html[data-dm] .pick-card.active::before { --ink-r: calc(160% + 26px); transition: --ink-r 0.9s cubic-bezier(0.25, 0.6, 0.25, 1); }
+  html[data-dm] .pick-card > :is(img, .title, .sub) { position: relative; z-index: 2; }
+  html[data-dm] .pick-card :is(.title, .sub) { transition: color 0.45s ease 0.12s, opacity 0.45s; }
+  html[data-dm] .pick-card img { transition: filter 0.45s ease 0.12s; }
+  html[data-dm] .pick-card.active .pick-heart { animation: d-pick-beat 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
+  html[data-dm] .pick-card.active .pick-letter { animation: d-pick-lift 1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
+  @keyframes d-pick-beat {
+    0% { transform: scale(1); }
+    28% { transform: scale(1.16); }
+    46% { transform: scale(0.97); }
+    64% { transform: scale(1.07); }
+    100% { transform: scale(1); }
+  }
+  @keyframes d-pick-lift {
+    0% { transform: none; }
+    40% { transform: translateY(-7px) rotate(-7deg); }
+    100% { transform: none; }
+  }
+
+  /* Viền nhũ tự vẽ quanh hai thẻ khi chúng hiện trên màn (không có chuột để rê) —
+     .rsvp-picks data-dv="20" → DeskMotion gắn data-in */
+  html[data-dm] .d-gild { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .d-gild rect {
+    fill: none;
+    stroke: #A8803C;
+    stroke-width: 0.8;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0.9;
+    transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s, opacity 0.4s;
+  }
+  .rsvp-picks[data-in] .d-gild rect { stroke-dashoffset: 0; }
+  .rsvp-picks[data-in] .pick-no .d-gild rect { transition-delay: 0.55s, 0s; }
+  .pick-card.active .d-gild rect { stroke: #E3C58A; opacity: 0.75; }
+
+  /* Form mở/khép theo chiều cao (Fold trong RSVP.jsx); các ô hiện lần lượt */
+  .rsvp-picks > .rsvp-fold { order: 2; flex: 1 1 100%; min-width: 0; margin: 4px 0 0; }
+  .rsvp-fold > .rsvp-fold-in > .rsvp-form { margin: 0; max-width: none; }
+  .rsvp-fold:not(.open) { display: none; }
+  html[data-dm] .rsvp-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: grid-template-rows 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), margin 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.45s ease;
+  }
+  html[data-dm] .rsvp-fold.open { grid-template-rows: 1fr; margin-top: 4px; opacity: 1; pointer-events: auto; }
+  /* đệm + lề âm: chỗ cho bóng của form, không ảnh hưởng bố cục */
+  html[data-dm] .rsvp-fold > .rsvp-fold-in { min-height: 0; overflow: hidden; padding: 0 40px 56px; margin: 0 -40px -56px; }
+  html[data-dm] .rsvp-fold .rsvp-form { animation: none; }
+  html[data-dm] .rsvp-fold :is(.rsvp-field, .rsvp-submit, .rsvp-count, .rsvp-wish-again, .rsvp-invite, .rsvp-quote) {
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 0.3s ease, translate 0.3s ease;
+  }
+  html[data-dm] .rsvp-fold.open :is(.rsvp-field, .rsvp-submit, .rsvp-count, .rsvp-wish-again, .rsvp-invite, .rsvp-quote) {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.6s ease var(--fd, 0.2s), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--fd, 0.2s);
+  }
+  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(1) { --fd: 0.18s; }
+  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(2) { --fd: 0.25s; }
+  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(3),
+  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(4) { --fd: 0.32s; }
+  html[data-dm] .rsvp-fold.open .rsvp-field:nth-child(5) { --fd: 0.39s; }
+  html[data-dm] .rsvp-fold.open :is(.rsvp-submit, .rsvp-count, .rsvp-wish-again) { --fd: 0.46s; }
+  html[data-dm] .rsvp-fold.open :is(.rsvp-submit--ghost, .rsvp-invite, .rsvp-quote) { --fd: 0.53s; }
+
 
   /* ════════ 4 · HERO · khung đôi góc bậc thang ════════
      HeroFrame.jsx (cùng hình với desktop, desktop.css "2b"). Không có hiệu ứng sáng theo chuột. */

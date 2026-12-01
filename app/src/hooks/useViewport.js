@@ -18,6 +18,9 @@ export const COARSE_QUERY = '(hover: none) and (pointer: coarse)';
 // TAB_PORTRAIT_QUERY: phần dọc của nhóm (ảnh chân dung đúng khung 3:4).
 export const TAB_FX_QUERY =
   '(min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px)';
+// TAB_FX + điện thoại dọc (2026-12-01): chân trang dấu sáp, xác nhận (mực / form mềm / viền nhũ), khung đôi hero.
+// Phải khớp TỪNG KÝ TỰ với khối @media cuối styles/tablet.css.
+export const FX_PHONE_QUERY = TAB_FX_QUERY + ', (max-width: 599.98px) and (orientation: portrait)';
 // Ngang trong nhóm tablet / máy gập (dùng kèm TAB_FX_QUERY): Family thu vòm về 3:4 để có khung hoa + ảnh sống.
 export const TAB_LANDSCAPE_QUERY = '(orientation: landscape)';
 export const TAB_PORTRAIT_QUERY =

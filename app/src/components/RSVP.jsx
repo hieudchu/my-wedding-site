@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { formatDateParts } from '../lib/config';
 import { formatVNPhone, toE164VN, GUEST_OPTIONS, guestLabel } from '../lib/phone';
-import { mqMatches, PHONE_QUERY, TAB_FX_QUERY, useMediaQuery, useViewport } from '../hooks/useViewport';
+import { mqMatches, PHONE_QUERY, FX_PHONE_QUERY, useMediaQuery, useViewport } from '../hooks/useViewport';
 import { newToken, loadLocal, saveLocal, loadCookie, saveCookie } from '../lib/editToken';
 
 const WISH_MAX = 500;
@@ -250,7 +250,7 @@ export default function RSVP({ config, siteText = {} }) {
   const sectionRef = useRef(null);
   const { isPhone } = useViewport();
   // Tablet / máy gập (bố cục điện thoại trên màn lớn): mực loang, form mềm, viền nhũ (styles/tablet.css)
-  const tabFx = useMediaQuery(TAB_FX_QUERY) && isPhone;
+  const tabFx = useMediaQuery(FX_PHONE_QUERY) && isPhone; // tablet / máy gập + điện thoại dọc
   const fx = !isPhone || tabFx;
   useRsvpScrub(sectionRef, !isPhone);
   // Tải sẵn poster của tranh trong thẻ cảm ơn để thẻ hiện đúng ngay khi gửi

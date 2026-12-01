@@ -21,8 +21,6 @@ export const TAB_FX_QUERY =
 // TAB_FX + điện thoại dọc (2026-12-01): chân trang dấu sáp, xác nhận (mực / form mềm / viền nhũ), khung đôi hero.
 // Phải khớp TỪNG KÝ TỰ với khối @media cuối styles/tablet.css.
 export const FX_PHONE_QUERY = TAB_FX_QUERY + ', (max-width: 599.98px) and (orientation: portrait)';
-// Điện thoại dọc (< 600px): khung hoa quanh ảnh vòm, bản B3 (ảnh 300px, hoa thưa). Khớp khối @media cuối styles/tablet.css.
-export const PHONE_PORTRAIT_QUERY = '(max-width: 599.98px) and (orientation: portrait)';
 // Ngang trong nhóm tablet / máy gập (dùng kèm TAB_FX_QUERY): Family thu vòm về 3:4 để có khung hoa + ảnh sống.
 export const TAB_LANDSCAPE_QUERY = '(orientation: landscape)';
 export const TAB_PORTRAIT_QUERY =

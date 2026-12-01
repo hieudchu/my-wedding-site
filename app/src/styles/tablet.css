@@ -347,32 +347,3 @@
   @keyframes d-hf-fade { to { opacity: 1; } }
   @keyframes d-hf-pop { from { opacity: 0; transform: scale(0.2) rotate(-45deg); } to { opacity: 1; transform: none; } }
 }
-
-
-/* ═══════════════════════════════════════════════════════════
-   GIA ĐÌNH · KHUNG HOA TRÊN ĐIỆN THOẠI DỌC (2026-12-01, chủ thiệp chọn B3 của docs/family-frame-phone)
-   Khung hoa lấn ra 18,75 % bề rộng ảnh mỗi bên → ảnh vòm 340 → 300px để hoa chỉ chạm sát mép màn.
-   Bản thưa (FamilyFrame trim): vòng hoa đỉnh vòm + chùm góc dưới phía không có chữ ký; hai bên nhạt dần.
-   Chữ ký H / M hạ xuống góc chừa trống dưới ảnh, nổi trên tranh (z 3): không chồng lên hoa vẽ hay hoa trong ảnh. Chuỗi @media khớp PHONE_PORTRAIT_QUERY (useViewport.js).
-   ═══════════════════════════════════════════════════════════ */
-@media (max-width: 599.98px) and (orientation: portrait) {
-  .family-photo:has(> .family-frame) {
-    position: relative;
-    width: min(300px, calc(100vw - 80px), calc((100svh - var(--nav-h) - 110px) * 0.75));
-    margin-top: 46px;
-    margin-bottom: 30px;
-  }
-  .family-frame { position: absolute; left: -18.75%; top: -14.0625%; width: 137.5%; height: 121.875%; overflow: visible; pointer-events: none; z-index: 2; }
-  .family-photo:has(> .family-frame) > .family-sig {
-    z-index: 3;
-    font-size: 64px;
-    bottom: -0.85em; /* gần hết chữ nằm dưới ảnh, ở góc tranh chừa trống: không chồng lên hoa vẽ lẫn hoa trong ảnh */
-    color: var(--red);
-    opacity: 0.55;
-    text-shadow: 0 2px 10px rgba(246, 237, 224, 0.6);
-  }
-  .family.groom .family-photo:has(> .family-frame) > .family-sig { right: auto; left: -0.42em; }
-  .family.bride .family-photo:has(> .family-frame) > .family-sig { left: auto; right: -0.42em; }
-  /* Khung hoa là nhịp "vào" của ảnh → ảnh đứng yên (bỏ thu nhỏ / trượt lên theo cuộn), chỉ còn rõ dần */
-  html[data-sfx] .family-photo:has(> .family-frame) > .family-photo-frame[data-sp] { scale: none; translate: none; }
-}

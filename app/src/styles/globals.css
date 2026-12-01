@@ -66,6 +66,10 @@ html {
      trang hẹp lại và thẻ hero nhảy sang trái ~7px. Giữ chỗ thì bề ngang trang không đổi; lúc khoá, dải trống đó tô
      theo lớp phủ (lib/scrollLock.js). Thanh cuộn nổi (điện thoại, Mac chỉ có trackpad) không bị ảnh hưởng. */
   scrollbar-gutter: stable;
+  /* Bỏ hộp xanh chữ nhật Chrome Android tô quanh chỗ chạm (01/12, chủ thiệp trên S24 Ultra: "viền xanh hình hộp
+     chữ nhật bao quanh shape"): nó vẽ theo khung chữ nhật của phần tử, không theo hình nút. Các nút đã có nhịp
+     nhấn riêng theo đúng hình (mobile.css: scale 0.97 lúc :active; nhạc, đĩa than…). Kế thừa xuống mọi phần tử. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

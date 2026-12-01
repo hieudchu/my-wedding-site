@@ -254,16 +254,45 @@
      (iPad dọc) thì giữ cỡ gốc, nằm giữa thẻ. Logo HM bỏ ở màn ngang (mobile.css, như desktop). */
   @media (orientation: portrait) { .info { --iz: var(--tab-z, 1); } }
   @media (orientation: landscape) { .info { --iz: var(--tabL-z, 1); } }
+  /* Chủ thiệp 01/12 (lần 2): "mép trên dưới sát thành máy, chữ to lên, hai bên rộng mà trống".
+     → thẻ cao gần kín màn (chừa 6px mỗi đầu; nav tự ẩn khi cuộn xuống), rộng ra hai bên, và
+     useCardFit được phóng chữ tới 1,6× khi còn chỗ. Ngang: hai cột (lời báo tin | ngày, nơi, nút). */
   .info-card {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    height: calc((100svh - var(--nav-h) - 24px) / var(--iz, 1));
+    max-width: none;
+    height: calc((100svh - 12px) / var(--iz, 1));
     min-height: 0;
     padding-block: 0;
   }
   .info-card > .info-body { flex: none; zoom: var(--info-fit, 1); }
+  @media (orientation: portrait) {
+    .info { padding-left: 16px; padding-right: 16px; }
+  }
+  @media (orientation: landscape) {
+    .info { padding-left: max(16px, calc(50% - 600px)); padding-right: max(16px, calc(50% - 600px)); }
+    .info-body { display: flex; flex-wrap: wrap; align-items: center; }
+    .info-col { flex: 1 1 0; min-width: 0; }
+    /* Hai nút: hàng riêng dưới hai cột, giữa thẻ (trong cột phải thì bị ép, mất icon) */
+    .info-body > .info-actions { flex: 1 1 100%; flex-direction: row; flex-wrap: nowrap; justify-content: center; }
+    .info-body > .info-actions .btn { flex: none; }
+    .info-col-a { padding-right: 5%; }
+    .info-col-a > .orn-divider { display: none; }
+    .info-col-b .info-address { text-wrap: balance; }
+    .info-col-b { position: relative; padding-left: 5%; }
+    /* Vạch vàng dọc giữa hai cột, mờ hai đầu (thay vạch ❖ ngang giữa tên và ngày) */
+    .info-col-b::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6%;
+      bottom: 6%;
+      width: 1px;
+      background: linear-gradient(transparent, rgba(168, 128, 60, 0.6) 20%, rgba(168, 128, 60, 0.6) 80%, transparent);
+    }
+  }
 
   /* ════════ 4 · HERO · khung đôi góc bậc thang ════════
      HeroFrame.jsx (cùng hình với desktop, desktop.css "2b"). Không có hiệu ứng sáng theo chuột. */

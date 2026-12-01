@@ -192,45 +192,80 @@ function DeskInfo({ config, siteText = {} }) {
  * Tablet / máy gập (01/12, chủ thiệp: "phần thiệp này vừa khít 1 trang"): thẻ cao đúng một màn
  * (tablet.css: 100svh trừ nav, chia lại cho mức zoom của mục), còn khối chữ .info-body co lại vừa
  * khoảng giữa bốn góc bằng --info-fit (zoom). Đo bằng getBoundingClientRect cả hai phía nên không
- * phụ thuộc mức zoom; zoom chỉ đặt trên khối chữ nên bề ngang thẻ giữ nguyên. Không phóng to quá 1.
+ * phụ thuộc mức zoom; zoom chỉ đặt trên khối chữ nên bề ngang thẻ giữ nguyên. Thẻ còn chỗ thì phóng to (≤ FIT_MAX).
  */
+const FIT_MAX = 1.6; // chủ thiệp 01/12: chữ to lên cho dễ đọc → cho phóng tới 1,6× khi thẻ còn chỗ
+// Những dòng phải nằm trên MỘT dòng (địa chỉ được xuống dòng); nút không được tràn chữ
+const ONE_LINE = '.info-heading, .info-couple, .date-row .month, .date-row .weekday, .info-venue';
+
+// Số dòng của phần chữ: hai mảnh cùng dòng nếu chồng nhau theo chiều dọc quá nửa mảnh thấp hơn
+// (dấu ế / ệ vẽ riêng trong ScriptName lệch đáy vài px nhưng vẫn cùng dòng)
+function lineCount(range, el) {
+  range.selectNodeContents(el);
+  const lines = [];
+  for (const r of range.getClientRects()) {
+    if (r.width < 1 || r.height < 1) continue;
+    const same = lines.find((l) => Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top) > Math.min(l.bottom - l.top, r.height) * 0.5);
+    if (same) { same.top = Math.min(same.top, r.top); same.bottom = Math.max(same.bottom, r.bottom); } else lines.push({ top: r.top, bottom: r.bottom });
+  }
+  return lines.length;
+}
+
 function useCardFit(cardRef, on) {
   useEffect(() => {
     const card = cardRef.current;
     const body = card?.querySelector('.info-body');
     if (!on || !card || !body) return undefined;
+    const range = document.createRange();
     let raf = 0;
     let runs = 0;
+    let cap = FIT_MAX; // trần học được: mức phóng làm tràn ngang thì không vượt nữa (tới khi đổi cỡ màn)
+    const overflows = () => {
+      for (const el of body.querySelectorAll('.info-actions, .info-actions .btn')) if (el.scrollWidth > el.clientWidth + 1) return true;
+      for (const el of body.querySelectorAll(ONE_LINE)) if (lineCount(range, el) > 1) return true;
+      return false;
+    };
     const measure = () => {
       raf = 0;
       const cur = parseFloat(card.style.getPropertyValue('--info-fit')) || 1;
+      if (overflows()) cap = Math.min(cap, cur * 0.95);
       const c = card.getBoundingClientRect();
       const b = body.getBoundingClientRect();
-      // Góc trên / dưới: nếu hàng nút trải tới bề ngang của góc (màn dọc, nút rộng gần hết thẻ) thì chừa
-      // trọn chiều cao góc + 6px; nút hẹp nằm giữa (màn ngang) thì chỉ cần ~3/4 góc.
+      // Góc trên / dưới: chữ hay nút nào lấn vào bề ngang của góc (trái hoặc phải) thì chừa trọn chiều
+      // cao góc + 6px; không lấn (chữ hẹp nằm giữa) thì chỉ cần ~3/4 góc. Đo phần chữ thật (Range),
+      // không đo khối: đoạn chữ là khối rộng hết cột dù chữ nằm giữa; nút thì đo cả khung nút.
       const corner = card.querySelector('.corner');
       const kr = corner ? corner.getBoundingClientRect() : null;
       const k = kr ? kr.height : 0;
-      const btn = body.querySelector('.info-actions .btn');
-      const wide = kr && btn && btn.getBoundingClientRect().left < kr.right + 4;
+      let wide = false;
+      if (kr) {
+        const lo = kr.right + 4; const hi = c.right - (kr.right - c.left) - 4;
+        body.querySelectorAll('.info-col > :not(.orn-divider), .info-actions .btn').forEach((el) => {
+          let r;
+          if (el.classList.contains('btn')) r = el.getBoundingClientRect();
+          else { range.selectNodeContents(el); r = range.getBoundingClientRect(); }
+          if (r.width && (r.left < lo || r.right > hi)) wide = true;
+        });
+      }
       const avail = c.height - 2 * (wide ? k + 6 : k * 0.72);
       if (!(avail > 0) || !(b.height > 0)) return;
-      const next = Math.min(1, (cur * avail) / b.height);
-      if (Math.abs(next - cur) > 0.004 && runs < 6) {
+      const next = Math.min(cap, (cur * avail) / b.height);
+      if (Math.abs(next - cur) > 0.004 && runs < 24) {
         runs += 1;
         card.style.setProperty('--info-fit', next.toFixed(4));
         raf = requestAnimationFrame(measure);
       }
     };
     const queue = () => { runs = 0; if (!raf) raf = requestAnimationFrame(measure); };
+    const onResize = () => { cap = FIT_MAX; queue(); };
     const ro = new ResizeObserver(queue);
     ro.observe(card);
-    window.addEventListener('resize', queue);
+    window.addEventListener('resize', onResize);
     document.fonts?.ready?.then(queue);
     queue();
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', queue);
+      window.removeEventListener('resize', onResize);
       cancelAnimationFrame(raf);
       card.style.removeProperty('--info-fit');
     };
@@ -267,6 +302,8 @@ export default function WeddingInfo({ config, siteText = {} }) {
 
         <img className="info-medallion" src="/assets/medallion-ink.png" alt="" decoding="async" />
 
+        {/* Hai nhóm chữ: điện thoại xếp chồng như cũ; tablet / máy gập ngang thành hai cột (tablet.css) */}
+        <div className="info-col info-col-a">
         <p className="info-announce">{siteText.info_announce || 'Trân trọng báo tin'}</p>
 
         <h2 className="info-heading">{siteText.info_heading || 'Lễ thành hôn'}</h2>
@@ -278,6 +315,9 @@ export default function WeddingInfo({ config, siteText = {} }) {
           <span className="rule" /><span className="mark">❖</span><span className="rule" />
         </div>
 
+        </div>
+
+        <div className="info-col info-col-b">
         <div className="date-row">
           <span className="num">{parts.dd}</span>
           <span className="mid">
@@ -298,6 +338,7 @@ export default function WeddingInfo({ config, siteText = {} }) {
           {siteText.info_venue_prefix || 'Tại'} · {config.venueName}
         </p>
         <p className="info-address">{config.venueAddress}</p>
+        </div>
 
         <div className="info-actions">
           <a href={config.mapUrl} target="_blank" rel="noreferrer" className="btn btn-primary">

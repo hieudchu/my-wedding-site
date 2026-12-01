@@ -97,13 +97,13 @@ async function getCachedFolder(folder) {
  */
 function buildPublicUrl(path, version) {
   if (!path || !supabaseConfigured) return null;
-  try {
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-    if (!data?.publicUrl) return null;
-    return version ? `${data.publicUrl}?v=${version}` : data.publicUrl;
-  } catch {
-    return null;
-  }
+  // Qua CDN của Vercel, không tải thẳng từ Supabase (12/2026): gói Free của Supabase chỉ cho
+  // 5 GB/tháng dữ liệu kho gửi tới khách (kể cả qua CDN của Supabase), và ảnh + nhạc nền đã
+  // vượt mức đó. vercel.json chuyển /media/* sang kho Supabase và giữ bản sao 1 năm (đường
+  // dẫn đổi `?v=` mỗi khi thay file, nên giữ lâu vẫn đúng), nên Supabase chỉ gửi mỗi file
+  // vài lần; khách tải từ Vercel (100 GB/tháng). vite.config.js làm việc tương tự khi chạy máy.
+  const url = `/media/${path.split('/').map(encodeURIComponent).join('/')}`;
+  return version ? `${url}?v=${version}` : url;
 }
 
 /**

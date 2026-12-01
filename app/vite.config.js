@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /* Trang /adult (thiệp bố mẹ) cần thẻ xem trước riêng khi gửi link qua Zalo / Messenger: bot
@@ -43,10 +44,26 @@ function adultHtml() {
   };
 }
 
-export default defineConfig({
+/* Ảnh và nhạc của khách tải qua /media/* (lib/storage.js). Trên Vercel, vercel.json chuyển
+   đường đó sang kho Supabase và giữ bản sao ở CDN; khi chạy máy thì vite chuyển giúp. */
+function mediaProxy(mode) {
+  const url = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_SUPABASE_URL;
+  if (!url) return undefined;
+  return {
+    '/media/': {
+      target: url,
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/media\//, '/storage/v1/object/public/media/'),
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  server: { proxy: mediaProxy(mode) },
+  preview: { proxy: mediaProxy(mode) },
   plugins: [react(), adultHtml()],
   test: {
     environment: 'node',
     include: ['src/**/*.test.js'],
   },
-})
+}))

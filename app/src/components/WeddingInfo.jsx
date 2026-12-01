@@ -194,7 +194,7 @@ function DeskInfo({ config, siteText = {} }) {
  * khoảng giữa bốn góc bằng --info-fit (zoom). Đo bằng getBoundingClientRect cả hai phía nên không
  * phụ thuộc mức zoom; zoom chỉ đặt trên khối chữ nên bề ngang thẻ giữ nguyên. Thẻ còn chỗ thì phóng to (≤ FIT_MAX).
  */
-const FIT_MAX = 1.6; // chủ thiệp 01/12: chữ to lên cho dễ đọc → cho phóng tới 1,6× khi thẻ còn chỗ
+const FIT_MAX = 1.8; // chủ thiệp 01/12: chữ to, khoảng cách rộng rãi → cho phóng tới 1,8× khi thẻ còn chỗ
 // Những dòng phải nằm trên MỘT dòng (địa chỉ được xuống dòng); nút không được tràn chữ
 const ONE_LINE = '.info-heading, .info-couple, .date-row .month, .date-row .weekday, .info-venue';
 
@@ -223,6 +223,12 @@ function useCardFit(cardRef, on) {
     const overflows = () => {
       for (const el of body.querySelectorAll('.info-actions, .info-actions .btn')) if (el.scrollWidth > el.clientWidth + 1) return true;
       for (const el of body.querySelectorAll(ONE_LINE)) if (lineCount(range, el) > 1) return true;
+      // hàng nút đang xếp ngang (màn ngang) mà rớt thành hai dòng → cũng là tràn
+      const act = body.querySelector('.info-actions');
+      if (act && getComputedStyle(act).flexDirection === 'row') {
+        const tops = [...act.children].map((el) => el.getBoundingClientRect().top);
+        if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 4) return true;
+      }
       return false;
     };
     const measure = () => {
@@ -257,15 +263,20 @@ function useCardFit(cardRef, on) {
       }
     };
     const queue = () => { runs = 0; if (!raf) raf = requestAnimationFrame(measure); };
-    const onResize = () => { cap = FIT_MAX; queue(); };
+    // Trần học được có thể sai khi font thật chưa tải (font thay thế rộng hơn → nút rớt dòng): đặt lại khi
+    // đổi cỡ màn, khi font tải xong và mỗi lần thẻ hiện vào màn
+    const reset = () => { cap = FIT_MAX; queue(); };
     const ro = new ResizeObserver(queue);
     ro.observe(card);
-    window.addEventListener('resize', onResize);
-    document.fonts?.ready?.then(queue);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) reset(); });
+    io.observe(card);
+    window.addEventListener('resize', reset);
+    document.fonts?.ready?.then(reset);
     queue();
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', onResize);
+      io.disconnect();
+      window.removeEventListener('resize', reset);
       cancelAnimationFrame(raf);
       card.style.removeProperty('--info-fit');
     };

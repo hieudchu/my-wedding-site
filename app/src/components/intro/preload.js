@@ -26,12 +26,30 @@ export function gateFiles(reveal, wide) {
   return {
     idle: wide ? `${A}idle-${name}-w.webp${GV}` : `${A}idle-${name}.jpg${GV}`,
     clip: wide ? `${A}open-${name}-${APPLE ? 'wa.mp4' : 'w.webm'}${GV}` : `${A}open-${name}.mp4${GV}`,
+    // dấu sáp cắt riêng từ ảnh chờ (seal_cutout.py): lúc clip đang tải nó "ấm dần" theo tiến độ (IntroGate .ig-warm)
+    seal: `${A}seal-${name}${wide ? '-w' : ''}.webp${GV}`,
   };
 }
 
-const CLIP_WAIT_MS = 8000; // mạng quá chậm: thôi chờ, phát thẳng từ mạng như trước
+// mạng quá chậm: thôi chờ, phát thẳng từ mạng như trước. 15 s (không phải 8): phong bì + dấu sáp ấm dần đã hiện sẵn,
+// cắt giữa chừng thì bỏ phí phần đã tải và clip phát từ mạng sẽ khựng
+const CLIP_WAIT_MS = 15000;
 
 let clipP = null; // Promise<string|null>: blob: URL của clip, null = phát từ mạng
+// Tiến độ tải clip 0–1 (đọc luồng theo Content-Length; không có độ dài → ước theo thời gian, dừng ở 0,9)
+let prog = 0;
+const progSubs = new Set();
+const setProg = (v) => {
+  if (v <= prog) return;
+  prog = Math.min(1, v);
+  progSubs.forEach((f) => f(prog));
+};
+/** Nghe tiến độ tải clip (0–1); trả hàm huỷ. Gọi ngay một lần với giá trị hiện tại. */
+export function onIntroProgress(f) {
+  progSubs.add(f);
+  f(prog);
+  return () => progSubs.delete(f);
+}
 let idleDone = false;
 const idleSubs = new Set();
 function release() {
@@ -49,13 +67,44 @@ export function startIntroPreload() {
     release();
     return;
   }
-  const { idle, clip } = gateFiles(p.pageReveal, p.kind !== 'portrait');
-  try { const im = new Image(); im.fetchPriority = 'high'; im.src = idle; } catch { /* IntroGate tự tải */ }
+  const { idle, clip, seal } = gateFiles(p.pageReveal, p.kind !== 'portrait');
+  try {
+    const im = new Image(); im.fetchPriority = 'high'; im.src = idle;
+    const sl = new Image(); sl.fetchPriority = 'high'; sl.src = seal;
+  } catch { /* IntroGate tự tải */ }
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t0 = performance.now();
+  let guess = 0;
+  const tick = () => { // không đọc được độ dài: tiến độ ước theo thời gian (~63 % sau 2 s), không vượt 0,9
+    if (guess < 0) return;
+    setProg(0.9 * (1 - Math.exp(-(performance.now() - t0) / 2000)));
+    guess = requestAnimationFrame(tick);
+  };
+  const read = async (r) => {
+    if (!r.ok) return null;
+    const total = +r.headers.get('content-length') || 0;
+    if (!total || !r.body || !r.body.getReader) {
+      guess = requestAnimationFrame(tick);
+      const b = await r.blob();
+      return b;
+    }
+    const rd = r.body.getReader();
+    const parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value);
+      got += value.byteLength;
+      setProg(got / total);
+    }
+    return new Blob(parts, { type: r.headers.get('content-type') || '' });
+  };
   const load = fetch(clip, { priority: 'high', signal: ctl?.signal })
-    .then((r) => (r.ok ? r.blob() : null))
+    .then(read)
     .then((b) => (b && b.size ? URL.createObjectURL(b) : null))
-    .catch(() => null);
+    .catch(() => null)
+    .finally(() => { cancelAnimationFrame(guess); guess = -1; setProg(1); });
   const cap = new Promise((res) => setTimeout(() => { ctl?.abort(); res(null); }, CLIP_WAIT_MS));
   clipP = Promise.race([load, cap]);
   clipP.then(release, release);

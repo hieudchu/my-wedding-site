@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gateFiles, useIntroClip } from './preload';
+import { gateFiles, useIntroClip, onIntroProgress } from './preload';
 
 /**
  * Phong bì mở thiệp — màn đầu của IntroVideo. Phong bì đỏ rượu vang, ren đục lỗ, hoa dập nổi, dấu sáp vàng logo HM.
@@ -69,6 +69,11 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
   const [imgReady, setImgReady] = useState(false);
   const [clipReady, setClipReady] = useState(false);
   const ready = imgReady && clipReady && !!rect;
+  // 01/12 (chủ thiệp chọn B "Dấu sáp ấm dần", docs/gate-loading): phong bì hiện ngay khi ảnh chờ giải mã xong; trong lúc
+  // clip còn tải, dấu sáp tối như đồng hun và sáng dần thành vàng theo tiến độ, vòng chỉ vàng quanh dấu khép lại (--ld)
+  const shown = imgReady && !!rect;
+  const gateRef = useRef(null);
+  useEffect(() => onIntroProgress((v) => gateRef.current?.style.setProperty('--ld', v.toFixed(3))), []);
   const clipRef = useRef(null);
   const stillRef = useRef(null);
   const timers = useRef([]);
@@ -186,13 +191,21 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
       backgroundPosition: `${box.left - (cx - d / 2)}px ${box.top - (cy - d / 2)}px`,
     };
   })() : null;
+  // Lớp dấu sáp "ấm dần" (seal_cutout.py cắt ô vuông cạnh 2 × 0,14 × cạnh ngắn, cùng tâm với .ig-seal)
+  const warm = box ? (() => {
+    const h = Math.min(box.width, box.height) * 0.14;
+    const cx = box.left + box.width * (wide ? 0.5015 : 0.4995);
+    const cy = box.top + box.height * (wide ? 0.498 : 0.495);
+    return { left: cx - h, top: cy - h, width: 2 * h, height: 2 * h };
+  })() : null;
   // "Trân trọng kính mời": trên phong bì nếu còn chỗ (dọc, máy tính); điện thoại ngang thì dưới nút như cũ
   // Khổ ngang mà dưới phong bì hết chỗ: nút "Chạm để mở thiệp" chiếm khoảng trống phía trên (ctaPlace) → bỏ dòng mời
   const ctaUp = wide && !!rect && window.innerHeight - rect.y - rect.h < CTA_H + 16 && rect.y >= PILL_H + 20;
   const inviteAbove = !!rect && rect.y >= 78 && !ctaUp;
   return (
     <div
-      className={`intro-gate step-${step} ${ready ? 'ready' : ''}`}
+      ref={gateRef}
+      className={`intro-gate step-${step} ${shown ? 'shown' : ''} ${ready ? 'ready' : ''}`}
       role="button"
       tabIndex={0}
       aria-label="Chạm để mở thiệp"
@@ -217,12 +230,22 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
       />
       {step === 'hold' && <canvas ref={stillRef} className="ig-clip" style={place} aria-hidden="true" />}
       {seal && <div className="ig-seal" style={seal} aria-hidden="true" />}
+      {warm && (
+        <div className="ig-warm" style={warm} aria-hidden="true">
+          <img src={files.seal} alt="" decoding="async" />
+          <svg viewBox="0 0 100 100">
+            <circle className="halo" cx="50" cy="50" r="46" />
+            <circle className="arc" cx="50" cy="50" r="46" pathLength="1" />
+          </svg>
+        </div>
+      )}
       {inviteAbove && (
         <div className="ig-invite" style={{ top: Math.round(rect.y - 34) }} aria-hidden="true">
           <i /><b>Trân trọng kính mời</b><i />
         </div>
       )}
       <div className={`ig-cta ${wide && rect && window.innerHeight - rect.y - rect.h < CTA_H + 16 ? 'on-flap' : ''}`} style={ctaPlace(rect, wide)}>
+        <em className="ig-wait">Đang chuẩn bị thiệp</em>
         <span>Chạm để mở thiệp</span>
         {!inviteAbove && <small>Trân trọng kính mời</small>}
       </div>

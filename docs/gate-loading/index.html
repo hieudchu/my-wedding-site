@@ -1,0 +1,260 @@
+<meta charset="utf-8">
+<title>Phong bì chờ tải</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'TAN Whistling';src:url(tan.woff2) format('woff2');font-display:swap}
+:root{
+  --paper:#FBF5EC;--paper-2:#F6EDE0;--card:#FFFCF5;--ink:#33231F;--ink-soft:#6B564F;--red:#7E1416;--gold:#A8803C;--gold-soft:#D8B778;--gold-hi:#F1DCA8;
+  --line-red:rgba(126,20,22,.14);--bezel:#1d1416;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:Inter,-apple-system,system-ui,sans-serif;--script:'TAN Whistling','Cormorant Garamond',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper-2);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--paper)}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(251,245,236,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-red);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.bar h1{margin:0 auto 0 0;font:italic 500 22px/1.1 var(--serif);color:var(--red)}
+.seg{display:inline-flex;border:1px solid rgba(168,128,60,.45);border-radius:999px;padding:3px;background:var(--card)}
+.seg button,.btn{border:0;background:none;border-radius:999px;padding:7px 12px;font:600 12px/1 var(--sans);letter-spacing:.05em;color:var(--ink-soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#FBF1DF}
+.btn{border:1px solid rgba(168,128,60,.55);background:var(--card);color:var(--red);text-transform:uppercase;letter-spacing:.1em}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.lead{max-width:1500px;margin:14px auto 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));color:var(--ink-soft);font-size:14px}
+.lead p{margin:0;max-width:78ch}
+.lead b{color:var(--ink);font-weight:600}
+
+.phones{max-width:1500px;margin:18px auto 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 20px}
+.ph{min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ph-cap{text-align:center;max-width:290px}
+.ph-cap b{display:block;font:500 25px/1.1 var(--serif);color:var(--red)}
+.ph-cap span{font-size:13px;color:var(--ink-soft)}
+.ph.base .ph-cap b{color:var(--ink-soft)}
+.ph.pick .ph-cap b::after{content:" · em chọn";font:italic 400 15px var(--serif);color:var(--gold)}
+.device{width:100%;max-width:290px;padding:8px;border-radius:42px;background:var(--bezel);box-shadow:0 30px 60px -30px rgba(51,35,31,.55),inset 0 0 0 1.5px #3a2a2c}
+.screen{position:relative;aspect-ratio:390/844;border-radius:34px;overflow:hidden;container-type:inline-size;background:url(floral.jpg) center/cover,#32000C;background-blend-mode:overlay,normal;cursor:pointer}
+.notch{position:absolute;z-index:9;top:8px;left:50%;translate:-50% 0;width:30%;height:20px;border-radius:20px;background:#000;pointer-events:none}
+.time{position:absolute;z-index:9;left:9%;top:9px;font:600 11px/1 var(--sans);color:#f4e7d6}
+
+/* Một đơn vị --k = 1px của màn 390 × 844. Ảnh chờ (clip 1072×1928) phủ theo chiều cao: rộng 469,3, lệch −39,65. */
+.c{--k:calc(100cqw / 390);position:absolute;inset:0}
+.env{position:absolute;left:calc(-39.65*var(--k));top:0;width:calc(469.3*var(--k));height:calc(844*var(--k));background:url(idle.jpg) center/100% 100% no-repeat;opacity:0;transition:opacity .5s ease}
+.shown .env{opacity:1}
+/* thẻ trong ảnh chờ: x 44,4 · y 196,1 · 300,8 × 451,8 — dấu sáp tâm (194,8 ; 417,8) */
+.invite{position:absolute;left:0;right:0;top:calc(160*var(--k));display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));opacity:0;transition:opacity .5s ease}
+.shown .invite{opacity:1}
+.invite i{width:calc(26*var(--k));height:1px;background:linear-gradient(90deg,rgba(216,183,120,0),rgba(216,183,120,.75))}
+.invite i:last-child{transform:scaleX(-1)}
+.invite b,.caps{font:600 calc(10.5*var(--k))/1 var(--serif);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:var(--gold-soft);text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap}
+
+.cta{position:absolute;left:50%;top:calc(700*var(--k));transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pill{padding:calc(11*var(--k)) calc(18*var(--k));border:1px solid rgba(216,183,120,.45);border-radius:999px;background:rgba(40,6,14,.55);color:#F6E9D2;font:500 calc(13*var(--k))/1 var(--sans);letter-spacing:.08em;white-space:nowrap;opacity:0;transition:opacity .6s ease,transform .6s ease}
+.ready .pill{opacity:1;animation:pulse 2.4s ease-in-out .6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(216,180,106,.35)}50%{box-shadow:0 0 0 calc(9*var(--k)) rgba(216,180,106,0)}}
+
+/* ánh kim trên dấu sáp lúc sẵn sàng (như trang thật) */
+.seal{position:absolute;left:calc((194.8 - 61)*var(--k));top:calc((417.8 - 61)*var(--k));width:calc(122*var(--k));height:calc(122*var(--k));border-radius:50%;background:url(idle.jpg) no-repeat;background-size:calc(469.3*var(--k)) calc(844*var(--k));background-position:calc((-39.65 - 194.8 + 61)*var(--k)) calc((-417.8 + 61)*var(--k));-webkit-mask-image:radial-gradient(circle,#000 64%,transparent 71%);mask-image:radial-gradient(circle,#000 64%,transparent 71%);opacity:0;transition:opacity .5s ease}
+.shown .seal{opacity:1}
+.seal::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,240,205,.55) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;mix-blend-mode:soft-light}
+.ready .seal::after{animation:sheen 4.8s ease-in-out infinite}
+@keyframes sheen{0%{background-position:130% 0}35%,100%{background-position:-30% 0}}
+
+/* ── 0 · HIỆN TẠI: nền trống tới khi tải xong ── */
+.v0 .env,.v0 .invite,.v0 .seal{transition-duration:.5s}
+.v0:not(.ready) :is(.env,.invite,.seal){opacity:0}
+
+/* ── A · CHỈ VÀNG THÊU: hai sợi chỉ vàng chạy từ giữa đáy quanh mép thiệp, gặp nhau ở đỉnh ── */
+.thread{position:absolute;left:calc(36*var(--k));top:calc(188*var(--k));width:calc(318*var(--k));height:calc(468*var(--k));overflow:visible;opacity:0;transition:opacity .5s ease}
+.shown .thread{opacity:1}
+.thread path{fill:none;stroke:var(--gold-soft);stroke-width:1.1;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--p));filter:drop-shadow(0 0 2px rgba(241,220,168,.6))}
+.thread .gem{fill:var(--gold-hi);transform-box:fill-box;transform-origin:center;scale:0;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
+.ready .thread .gem{scale:1}
+.ready .thread path{animation:glint 2.6s ease-in-out .2s 1}
+@keyframes glint{50%{stroke:#FFF3D2;filter:drop-shadow(0 0 4px rgba(255,236,190,.9))}}
+.vA .caps.wait,.vB .caps.wait{position:absolute;opacity:0;transition:opacity .4s ease;font-size:calc(9.5*var(--k))}
+.vA.shown:not(.ready) .caps.wait,.vB.shown:not(.ready) .caps.wait{opacity:.85}
+
+/* ── B · DẤU SÁP ẤM DẦN: dấu nguội màu, vòng vàng quanh dấu khép dần, đủ thì toả một vòng sáng ── */
+.vB .seal{filter:saturate(calc(.85 + .15 * var(--p))) brightness(calc(.5 + .5 * var(--p))) sepia(calc(.25 - .25 * var(--p)))}
+.vB .seal{-webkit-mask-image:radial-gradient(circle,#000 66%,transparent 69%);mask-image:radial-gradient(circle,#000 66%,transparent 69%)}
+.ring{position:absolute;left:calc((194.8 - 52)*var(--k));top:calc((417.8 - 52)*var(--k));width:calc(104*var(--k));height:calc(104*var(--k));overflow:visible;opacity:0;transition:opacity .5s ease}
+.shown .ring{opacity:1}
+.ring circle{fill:none;stroke:var(--gold-hi);stroke-width:.9;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--p));transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 2px rgba(241,220,168,.7))}
+.ring .halo{stroke:rgba(241,220,168,.25);stroke-dasharray:none}
+.ready .ring{animation:ringOut 1.4s ease-out forwards}
+@keyframes ringOut{0%{opacity:1;scale:1}100%{opacity:0;scale:1.55}}
+
+/* ── C · CHỮ KÝ VIẾT TAY: "Hiếu & Minh" viết dần bằng mực nhũ, viết xong thì nút hiện bên dưới ── */
+.sig{position:absolute;left:0;right:0;top:calc(676*var(--k));text-align:center;font:400 calc(36*var(--k))/1 var(--script);color:var(--gold-soft);text-shadow:0 1px 8px rgba(0,0,0,.45);opacity:0;transition:opacity .4s ease,top .7s cubic-bezier(.3,.7,.2,1),font-size .7s cubic-bezier(.3,.7,.2,1)}
+.sig span{display:inline-block;padding:0 .3em;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) * 115% - 15%),transparent calc(var(--p) * 115%));mask-image:linear-gradient(90deg,#000 calc(var(--p) * 115% - 15%),transparent calc(var(--p) * 115%))}
+.vC.shown .sig{opacity:1}
+.vC.ready .sig{top:calc(650*var(--k));font-size:calc(28*var(--k))}
+.vC .cta{top:calc(722*var(--k))}
+.vC .pill{transform:translateY(calc(8*var(--k)))}
+.vC.ready .pill{transform:none;transition-delay:.35s}
+
+/* ── D · NHŨ VÀNG TỤ LẠI: viền nút tự thêu bằng nhũ, hạt nhũ bay lên quanh nút ── */
+.vD .pill{opacity:1;background:rgba(40,6,14,.35);border-color:rgba(216,183,120,.12);color:rgba(246,233,210,0);position:relative;transition:background .6s ease,border-color .6s ease,color .6s ease}
+.vD:not(.shown) .pill{opacity:0}
+.vD.ready .pill{background:rgba(40,6,14,.55);border-color:rgba(216,183,120,.45);color:#F6E9D2}
+.vD .pill em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 500 calc(14*var(--k))/1 var(--serif);letter-spacing:.06em;color:rgba(241,220,168,.85);transition:opacity .5s ease}
+.vD.ready .pill em{opacity:0}
+.outline{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none}
+.outline path{fill:none;stroke:var(--gold-hi);stroke-width:1;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--p));filter:drop-shadow(0 0 2px rgba(241,220,168,.8))}
+.vD.ready .outline{opacity:0;transition:opacity .9s ease .3s}
+.dust{position:absolute;left:calc(70*var(--k));width:calc(250*var(--k));top:calc(590*var(--k));height:calc(140*var(--k));pointer-events:none;opacity:0;transition:opacity .6s ease}
+.vD.shown .dust{opacity:calc(.25 + .75 * var(--p))}
+.vD.ready .dust{opacity:0;transition-duration:1.6s}
+.dust i{position:absolute;bottom:0;width:calc(2.2*var(--k));height:calc(2.2*var(--k));border-radius:50%;background:radial-gradient(circle,#FFF4D6,rgba(216,183,120,.0) 70%);box-shadow:0 0 calc(4*var(--k)) rgba(241,220,168,.9);animation:rise var(--d,3s) linear var(--w,0s) infinite;opacity:0}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--x,0),calc(-130*var(--k)));opacity:0}}
+
+/* ── E · DẢI LỤA: dải lụa đỏ thẫm có chỉ vàng chạy ngang dưới phong bì, ánh nhũ lướt theo tiến độ ── */
+.silk{position:absolute;left:calc(66*var(--k));right:calc(66*var(--k));top:calc(700*var(--k));height:1px;background:linear-gradient(90deg,rgba(216,183,120,0),rgba(216,183,120,.35) 15%,rgba(216,183,120,.35) 85%,rgba(216,183,120,0));opacity:0;transition:opacity .5s ease}
+.silk::before{content:"";position:absolute;left:0;top:-.5px;height:2px;width:calc(var(--p) * 100%);background:linear-gradient(90deg,rgba(241,220,168,0),var(--gold-hi));box-shadow:0 0 calc(6*var(--k)) rgba(241,220,168,.8)}
+.silk::after{content:"❖";position:absolute;top:50%;left:calc(var(--p) * 100%);translate:-50% -52%;font-size:calc(10*var(--k));color:var(--gold-hi);text-shadow:0 0 calc(6*var(--k)) rgba(241,220,168,.9)}
+.vE.shown:not(.ready) .silk{opacity:1}
+.vE .caps.wait{position:absolute;top:calc(676*var(--k));left:0;right:0;text-align:center;opacity:0;transition:opacity .4s ease;font-size:calc(9.5*var(--k))}
+.vE.shown:not(.ready) .caps.wait{opacity:.85}
+
+.replay{position:absolute;z-index:8;right:7%;bottom:2.4%;font:600 10px/1 var(--sans);letter-spacing:.12em;color:rgba(244,231,214,.55);text-transform:uppercase;pointer-events:none}
+
+@media (prefers-reduced-motion: reduce){.ready .pill,.ready .seal::after,.dust i{animation:none}}
+@media (max-width:560px){.bar h1{font-size:20px}.device{max-width:320px}}
+</style>
+
+<header class="bar"><div class="bar-in">
+  <h1>Phong bì chờ tải · 5 kiểu</h1>
+  <div class="seg" role="group" aria-label="Tốc độ mạng">
+    <button type="button" data-net="fast" aria-pressed="false">5G tốt · ~1 s</button>
+    <button type="button" data-net="slow" aria-pressed="true">Mạng chậm · ~4 s</button>
+  </div>
+  <button type="button" class="btn" id="again">Phát lại</button>
+</div></header>
+
+<div class="lead"><p>Mỗi máy tự chạy lại: <b>nền trống</b> (ảnh phong bì đang tải, ~0,4 s) → <b>phong bì hiện + kiểu chờ</b> trong lúc clip tải → <b>sẵn sàng</b>: nút “Chạm để mở thiệp” và ánh kim trên dấu sáp như trang thật. Chạm vào một máy để xem lại riêng máy đó. Kiểu chờ chạy theo đúng tiến độ tải, mạng tốt thì chỉ thoáng qua.</p></div>
+
+<main class="phones" id="phones"></main>
+
+<template id="tpl">
+  <div class="ph">
+    <div class="device"><div class="screen"><div class="notch"></div><span class="time">19:42</span>
+      <div class="c">
+        <div class="env"></div>
+        <div class="seal"></div>
+        <div class="invite"><i></i><b>Trân trọng kính mời</b><i></i></div>
+        <div class="slot"></div>
+        <div class="cta"><span class="pill">Chạm để mở thiệp</span></div>
+      </div>
+      <span class="replay">chạm để xem lại</span>
+    </div></div>
+    <div class="ph-cap"><b></b><span></span></div>
+  </div>
+</template>
+
+<script>
+const V = [
+  { k: 'v0', base: true, t: 'Hiện tại', d: 'Nền đỏ trống cho tới khi clip tải xong, rồi phong bì và nút cùng hiện. Mạng chậm là 3–4 s nhìn như trang bị treo.' },
+  { k: 'vA', pick: true, t: 'A · Chỉ vàng thêu', d: 'Phong bì hiện ngay. Hai sợi chỉ vàng thêu quanh mép thiệp từ giữa đáy, gặp nhau ở đỉnh thành hạt nhũ ❖, rồi nút hiện.' },
+  { k: 'vB', t: 'B · Dấu sáp ấm dần', d: 'Dấu sáp nhạt màu như sáp nguội, vòng chỉ vàng quanh dấu khép dần; đủ thì dấu rực vàng và vòng toả ra.' },
+  { k: 'vC', t: 'C · Chữ ký viết tay', d: '“Hiếu & Minh” tự viết bằng mực nhũ dưới phong bì; viết xong chữ nhỏ lại, nút hiện ngay bên dưới.' },
+  { k: 'vD', t: 'D · Nhũ vàng tụ lại', d: 'Nút có sẵn, viền tự thêu bằng nhũ, hạt nhũ li ti bay lên quanh nút; đủ thì chữ “Chạm để mở thiệp” sáng lên.' },
+  { k: 'vE', t: 'E · Đường chỉ ngang', d: 'Một đường chỉ vàng mảnh dưới phong bì, hạt ❖ chạy theo tiến độ tải; xong thì đường chỉ tan, nút hiện.' },
+];
+const host = document.getElementById('phones');
+const tpl = document.getElementById('tpl');
+const NS = 'http://www.w3.org/2000/svg';
+const fits = [];
+const svg = (w, h, inner) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'none'); s.innerHTML = inner; return s; };
+
+const phones = V.map((v, i) => {
+  const n = tpl.content.firstElementChild.cloneNode(true);
+  n.classList.toggle('base', !!v.base); n.classList.toggle('pick', !!v.pick);
+  n.querySelector('.ph-cap b').textContent = v.t;
+  n.querySelector('.ph-cap span').textContent = v.d;
+  const c = n.querySelector('.c'); c.classList.add(v.k);
+  const slot = n.querySelector('.slot');
+  if (v.k === 'vA') {
+    // khung quanh thẻ (318 × 468, cách mép thẻ ~8): hai nửa từ giữa đáy lên giữa đỉnh
+    const W = 318, H = 468, r = 3;
+    const left = `M ${W / 2} ${H} L ${r} ${H} Q 0 ${H} 0 ${H - r} L 0 ${r} Q 0 0 ${r} 0 L ${W / 2} 0`;
+    const right = `M ${W / 2} ${H} L ${W - r} ${H} Q ${W} ${H} ${W} ${H - r} L ${W} ${r} Q ${W} 0 ${W - r} 0 L ${W / 2} 0`;
+    const s = svg(W, H, `<path pathLength="1" d="${left}" vector-effect="non-scaling-stroke"/><path pathLength="1" d="${right}" vector-effect="non-scaling-stroke"/><path class="gem" d="M ${W / 2} -6 L ${W / 2 + 6} 0 L ${W / 2} 6 L ${W / 2 - 6} 0 Z"/><path class="gem" d="M ${W / 2} ${H - 4} L ${W / 2 + 4} ${H} L ${W / 2} ${H + 4} L ${W / 2 - 4} ${H} Z"/>`);
+    s.classList.add('thread'); slot.append(s);
+  }
+  if (v.k === 'vB') {
+    const s = svg(104, 104, '<circle class="halo" cx="52" cy="52" r="51" vector-effect="non-scaling-stroke"/><circle pathLength="1" cx="52" cy="52" r="51" vector-effect="non-scaling-stroke"/>');
+    s.classList.add('ring'); slot.append(s);
+  }
+  if (v.k === 'vA' || v.k === 'vB' || v.k === 'vE') {
+    const w = document.createElement('span'); w.className = 'caps wait'; w.textContent = 'Đang chuẩn bị thiệp';
+    if (v.k === 'vE') slot.append(w); else n.querySelector('.cta').prepend(w);
+  }
+  if (v.k === 'vC') {
+    const s = document.createElement('div'); s.className = 'sig'; s.innerHTML = '<span>Hiếu &amp; Minh</span>'; slot.append(s);
+  }
+  if (v.k === 'vD') {
+    const pill = n.querySelector('.pill');
+    pill.innerHTML = 'Chạm để mở thiệp<em>đang chuẩn bị thiệp…</em>';
+    const o = document.createElementNS(NS, 'svg'); o.classList.add('outline'); pill.append(o);
+    // viền đo đúng cỡ nút (khung kéo giãn làm méo góc bo): nửa trái + nửa phải từ giữa đáy lên giữa đỉnh
+    const fit = () => {
+      const w = pill.offsetWidth + 2, h = pill.offsetHeight + 2, r = h / 2;
+      if (!w || !h) return;
+      o.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const L = `M ${w / 2} ${h - .5} L ${r} ${h - .5} A ${r - .5} ${r - .5} 0 0 1 ${r} .5 L ${w / 2} .5`;
+      const R = `M ${w / 2} ${h - .5} L ${w - r} ${h - .5} A ${r - .5} ${r - .5} 0 0 0 ${w - r} .5 L ${w / 2} .5`;
+      o.innerHTML = `<path pathLength="1" d="${L}"/><path pathLength="1" d="${R}"/>`;
+    };
+    fits.push(fit);
+    const d = document.createElement('div'); d.className = 'dust';
+    for (let j = 0; j < 22; j++) {
+      const i2 = document.createElement('i');
+      i2.style.left = `${8 + Math.random() * 84}%`;
+      i2.style.setProperty('--d', `${2.2 + Math.random() * 2.2}s`);
+      i2.style.setProperty('--w', `${-Math.random() * 4}s`);
+      i2.style.setProperty('--x', `calc(${(Math.random() - 0.5) * 40} * var(--k))`);
+      d.append(i2);
+    }
+    slot.append(d);
+  }
+  if (v.k === 'vE') { const s = document.createElement('div'); s.className = 'silk'; slot.append(s); }
+  host.append(n);
+  const st = { c, t0: 0 };
+  n.querySelector('.screen').addEventListener('click', () => { st.t0 = performance.now(); });
+  return st;
+});
+
+const refit = () => fits.forEach((f) => f());
+document.fonts.ready.then(refit); addEventListener('resize', refit); refit();
+let net = 'slow';
+const LOAD = { fast: 1000, slow: 3800 };
+const SHOW_AT = 400, HOLD = 3600;
+// tiến độ tải giả lập: không đều như mạng thật (nhanh đầu, chững giữa, về đích)
+const prog = (x) => { x = Math.min(1, Math.max(0, x)); return Math.min(1, 0.55 * (1 - Math.pow(1 - Math.min(1, x / 0.45), 2)) + (x > 0.55 ? 0.45 * Math.pow((x - 0.55) / 0.45, 1.3) : 0)); };
+const restart = () => { const now = performance.now(); phones.forEach((s, i) => { s.t0 = now + i * 120; }); };
+restart();
+function tick(now) {
+  const L = LOAD[net];
+  for (const s of phones) {
+    let t = now - s.t0;
+    const cycle = SHOW_AT + L + HOLD + 700;
+    if (t > cycle) { s.t0 = now; t = 0; }
+    const p = t < SHOW_AT ? 0 : prog((t - SHOW_AT) / L);
+    s.c.style.setProperty('--p', p.toFixed(4));
+    s.c.classList.toggle('shown', t >= SHOW_AT && t < SHOW_AT + L + HOLD);
+    s.c.classList.toggle('ready', t >= SHOW_AT + L && t < SHOW_AT + L + HOLD);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+document.querySelectorAll('[data-net]').forEach((b) => b.addEventListener('click', () => {
+  net = b.dataset.net;
+  document.querySelectorAll('[data-net]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  restart();
+}));
+document.getElementById('again').addEventListener('click', restart);
+</script>

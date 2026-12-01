@@ -59,7 +59,8 @@
   /* ════════ 2 · XÁC NHẬN THAM DỰ ════════
      RSVP.jsx: Gild + Fold bật khi khớp TAB_FX_QUERY. Tiêu đề giữ nhịp của điện thoại. */
 
-  /* Mực đỏ loang từ chỗ chạm (--x/--y do RSVP.jsx ghi), mép mềm như mực thấm giấy */
+  /* Mực đỏ loang từ chỗ chạm (--x/--y do RSVP.jsx ghi), mép mềm như mực thấm giấy.
+     max(0px, …): Safari vẽ cả mặt nạ đặc khi điểm màu đầu âm → thẻ đỏ kín khi chưa bấm. */
   html[data-dm] .pick-card { position: relative; isolation: isolate; overflow: hidden; }
   html[data-dm] .pick-card.active,
   html[data-dm] .pick-card.active:hover { background: var(--card); }
@@ -69,8 +70,8 @@
     inset: -2px;
     z-index: 0;
     background: radial-gradient(120% 90% at var(--x, 50%) var(--y, 50%), #8A181B, var(--red) 55%, #6A1013);
-    -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 calc(var(--ink-r) - 26px), transparent var(--ink-r));
-    mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 calc(var(--ink-r) - 26px), transparent var(--ink-r));
+    -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
+    mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 max(0px, calc(var(--ink-r) - 26px)), transparent var(--ink-r));
     --ink-r: 0%;
     transition: --ink-r 0.55s cubic-bezier(0.4, 0, 0.6, 1);
     pointer-events: none;

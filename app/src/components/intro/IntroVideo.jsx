@@ -167,12 +167,8 @@ export default function IntroVideo({ ready, enabled, music }) {
     leave();
   };
 
-  // Tải lại khổ dọc: thẻ đỏ là khung cuối của clip phong bì, có viền vàng mảnh vẽ sẵn → giữ viền mảnh đó (.thin),
-  // thẻ hero cũng hiện viền mảnh rồi khung đôi tự vẽ khi chữ hiện (như không có intro). Đổi thẳng sang khung đôi
-  // lúc phong bì tan thì thấy rõ một cú nhảy viền (chủ thiệp 01/12 trên điện thoại, giống lỗi desktop 30/11).
-  const thinCard = !!p && p.pageReveal && !wide;
   // Intro đã hiện thẻ đỏ (có khung đôi desktop) → thẻ hero hiện sẵn khung, không vẽ lại (desktop.css "2b")
-  useEffect(() => { if (card && !thinCard) document.documentElement.setAttribute('data-intro-card', ''); }, [card, thinCard]);
+  useEffect(() => { if (card) document.documentElement.setAttribute('data-intro-card', ''); }, [card]);
 
   // Thành thẻ xong: giữ một nhịp, rồi vào trang (chờ trang sẵn sàng tối đa LOOP_CAP_MS)
   useEffect(() => {
@@ -481,7 +477,7 @@ export default function IntroVideo({ ready, enabled, music }) {
       aria-hidden={phase === 'gate' ? undefined : 'true'}
     >
       <div
-        className={`intro-frame ${hidden ? 'empty' : ''} ${inCard ? 'in-card' : ''} ${card ? 'card' : ''} ${frameMode === 'widened' ? 'widen' : ''} ${thinCard ? 'thin' : ''}`}
+        className={`intro-frame ${hidden ? 'empty' : ''} ${inCard ? 'in-card' : ''} ${card ? 'card' : ''} ${frameMode === 'widened' ? 'widen' : ''}`}
         style={{
           ...(fbox ? { left: fbox.x, top: fbox.y, width: fbox.w, height: fbox.h } : null),
           ...(inCard && box ? { '--card-inset': `${box.inset}px` } : null),

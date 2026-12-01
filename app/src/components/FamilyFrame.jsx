@@ -53,7 +53,11 @@ const PATHS = [revealPath(-1), revealPath(1)];
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const easeIO = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
 
-export default function FamilyFrame({ side }) {
+// Bản thưa cho điện thoại dọc (B3, 01/12): giữ vòng hoa đỉnh vòm + chùm hoa góc dưới phía không có chữ ký,
+// hai bên làm mờ dần. Toạ độ đơn vị khung; cô dâu lật gương nên chùm góc dưới đổi bên.
+const TRIM = { top: [250, 420], corner: { x: 560, y: 720, r: 250 } };
+
+export default function FamilyFrame({ side, trim = false }) {
   const svgRef = useRef(null);
   const [near, setNear] = useState(false);
   const curRef = useRef(0); // tiến độ hiện tại, giữ qua lần chạy lại effect khi tranh vừa tải
@@ -120,7 +124,22 @@ export default function FamilyFrame({ side }) {
             ))}
           </g>
         </mask>
+        {trim && (
+          <>
+            <linearGradient id={`${id}-tt`} gradientUnits="userSpaceOnUse" x1="0" y1={TRIM.top[0]} x2="0" y2={TRIM.top[1]}>
+              <stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" />
+            </linearGradient>
+            <radialGradient id={`${id}-tc`} gradientUnits="userSpaceOnUse" cx={side === 'bride' ? VW - TRIM.corner.x : TRIM.corner.x} cy={TRIM.corner.y} r={TRIM.corner.r}>
+              <stop offset="0.5" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </radialGradient>
+            <mask id={`${id}-t`} maskUnits="userSpaceOnUse" x="-300" y="-300" width="1300" height="1400">
+              <rect x="-300" y="-300" width="1300" height="1400" fill={`url(#${id}-tt)`} />
+              <rect x="-300" y="-300" width="1300" height="1400" fill={`url(#${id}-tc)`} />
+            </mask>
+          </>
+        )}
       </defs>
+      <g mask={trim ? `url(#${id}-t)` : undefined}>
       {near && (
         <image
           href="/assets/family/frame.webp"
@@ -134,6 +153,7 @@ export default function FamilyFrame({ side }) {
           transform={side === 'bride' ? `translate(${VW} 0) scale(-1 1)` : undefined}
         />
       )}
+      </g>
     </svg>
   );
 }

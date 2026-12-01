@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import MediaImage from './MediaImage';
 import { useMediaSources } from '../hooks/useMedia';
 import FamilyFrame from './FamilyFrame';
-import { useViewport, mqMatches, useMediaQuery, TAB_FX_QUERY, TAB_LANDSCAPE_QUERY } from '../hooks/useViewport';
+import { useViewport, mqMatches, useMediaQuery, TAB_FX_QUERY, TAB_LANDSCAPE_QUERY, PHONE_PORTRAIT_QUERY } from '../hooks/useViewport';
 
 /**
  * Giới thiệu hai họ. Dùng chung cho cả nhà trai và nhà gái — prop `side` chọn bên,
@@ -107,6 +107,8 @@ export default function Family({ side, config, siteText = {} }) {
   // Dọc: vòm vốn đã 3:4. Ngang (01/12, iPhone Duo mở): vòm thu về 3:4, cao bằng khối chữ (đo bên dưới).
   const tabFx = useMediaQuery(TAB_FX_QUERY) && isPhone;
   const tabLand = useMediaQuery(TAB_LANDSCAPE_QUERY) && tabFx;
+  // Điện thoại dọc (01/12, chủ thiệp chọn B3 trong docs/family-frame-phone): khung hoa thưa (trim), ảnh vòm 300px
+  const phonePortrait = useMediaQuery(PHONE_PORTRAIT_QUERY) && isPhone && !tabFx;
   const sectionRef = useRef(null);
 
   // Tablet / máy gập ngang: bề rộng cột ảnh = 3/4 chiều cao (từ mép trên ảnh tới đáy khối chữ), ghi thành
@@ -230,7 +232,7 @@ export default function Family({ side, config, siteText = {} }) {
             {(!isPhone || tabFx) && liveAllowed() && <FamilyLive side={side} storagePath={storagePath} phone={isPhone} />}
           </div>
           {/* Desktop: khung hoa màu nước mọc theo tay cuộn (FamilyFrame) */}
-          {(!isPhone || tabFx) && <FamilyFrame side={side} />}
+          {(!isPhone || tabFx || phonePortrait) && <FamilyFrame side={side} trim={phonePortrait} />}
           {/* <b> bên trong: chuyển động viết tay clip phần tử con (clip chính nó thì IntersectionObserver không thấy) */}
           <span className="family-sig" data-dv="" data-sp=""><b>{isGroom ? 'H' : 'M'}</b></span>
           {/* Desktop: chữ ký H/M nổi trên ảnh (desktop.css). Ẩn ở điện thoại. */}

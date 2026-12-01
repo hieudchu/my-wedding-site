@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { gateFiles, useIntroClip } from './preload';
 
 /**
  * Phong bì mở thiệp — màn đầu của IntroVideo. Phong bì đỏ rượu vang, ren đục lỗ, hoa dập nổi, dấu sáp vàng logo HM.
@@ -10,8 +11,6 @@ import { useEffect, useRef, useState } from 'react';
  * Ảnh chờ = khung đầu của đúng clip sẽ phát → lúc chạm không nháy. Nguồn dựng: ~/Downloads/wedding-video/envelope/v2/.
  */
 
-const A = '/assets/intro/envelope/';
-const GV = '?v=20261201e'; // 01/12 e: open-video.mp4 (dọc, lần đầu) — hết mảng sáng mép răng cưa cạnh mũi vạt trên (bake_video2.py lấp bóng liền), idle-video.jpg lấy lại từ khung đầu của clip (bản cũ còn vệt xám trên dấu sáp). b: open-card-w.{webm,mp4} — thẻ trong suốt, thẻ đỏ thật của trang lộ ra (alpha_w.py HOLE). a: open-card.mp4 (tải lại khổ dọc) mang khung đôi của thẻ hero thay viền mảnh (bake_card_frame.py). 25/11: open-video*.{mp4,webm} — vạt dưới hết bạc trắng (flap_fix.py); b: dấu sáp dọc không còn thấu ảnh; c: vạt trên hết nháy xám; d: bản ngang — vạt tối không còn trong suốt (alpha_w)
 // Thẻ trong khung hình clip (tỉ lệ theo rộng/cao clip), đo ở khung cuối: khổ dọc / xoay ngang
 const CLIP_CARD = { x: 0.1791, y: 0.2324, w: 0.6409, h: 0.5353 };
 const CLIP_CARD_W = { x: 0.2324, y: 0.1791, w: 0.5353, h: 0.6409 };
@@ -21,9 +20,6 @@ const GATE_FADE_MS = 900; // = .intro-gate transition; review 25/11: 0,65 s nhì
 export const GATE_LEAD_S = GATE_CUT_S; // chạm → video chạy (IntroVideo canh nhạc)
 // Giữa thẻ (chỗ dấu HM) hết bị vạt che: đo trên open-card.mp4 / open-card-w.webm, vùng dấu lộ ≥ 95% từ 1,30–1,32 s
 const GATE_REVEAL_S = 1.3;
-// Clip nền trong suốt: Safari / iPhone / iPad đọc HEVC có alpha; trình duyệt khác WebM VP9 có alpha
-const APPLE = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent)
-  || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)));
 
 /** Khung clip (toạ độ màn hình) sao cho thẻ trong clip trùng `rect` của thẻ thật. */
 function clipBox(rect, wide) {
@@ -87,16 +83,22 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
     const img = e?.currentTarget;
     if (e?.type === 'load' && img?.decode) img.decode().then(done, done); else done();
   };
-  // Clip chưa tải đủ thì chưa cho chạm (không thì clip khựng lúc đầu); quá 1,5 s vẫn cho
+  // Clip chưa nằm trọn trong máy thì chưa cho chạm (01/12: trước đây chờ canplaythrough hoặc 1,5 s → trên 5G chạm lúc
+  // clip mới tải ~0–35 % là khựng). preload.js tải cả clip thành blob; quá 8 s thì phát từ mạng như cũ.
+  const blobUrl = useIntroClip();
+  const [netSrc, setNetSrc] = useState(false); // blob không phát được (trình duyệt lạ) → quay về URL mạng
   useEffect(() => {
+    if (blobUrl === undefined) return undefined;
+    if (blobUrl && !netSrc) { setClipReady(true); return undefined; }
+    // phát từ mạng: chờ trình duyệt báo đủ, tối đa 1,5 s như trước
     const v = clipRef.current;
     const ok = () => setClipReady(true);
     if (!v || v.readyState >= 4) { ok(); return undefined; }
     v.addEventListener('canplaythrough', ok);
     v.addEventListener('error', ok);
-    const t = setTimeout(ok, 1500); // Safari iPhone không tải trước clip khi chưa chạm → không đợi lâu (ảnh chờ vẫn giữ tới khung đầu)
+    const t = setTimeout(ok, 1500);
     return () => { v.removeEventListener('canplaythrough', ok); v.removeEventListener('error', ok); clearTimeout(t); };
-  }, []);
+  }, [blobUrl, netSrc]);
 
   // Tải lại khổ dọc: chép khung cuối của clip ra <canvas> đè lên. Safari không chụp <video> vào ảnh của View
   // Transition → vạt phong bì (và thẻ đỏ có sẵn trong clip) biến mất một nhịp lúc lớp phủ rời đi (chủ thiệp 27/11).
@@ -166,9 +168,10 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
   };
 
   const box = clipBox(rect, wide);
-  const name = reveal ? 'card' : 'video';
-  const idleSrc = wide ? `${A}idle-${name}-w.webp${GV}` : `${A}idle-${name}.jpg${GV}`;
-  const clipSrc = wide ? `${A}open-${name}-${APPLE ? 'wa.mp4' : 'w.webm'}${GV}` : `${A}open-${name}.mp4${GV}`;
+  const files = gateFiles(reveal, wide);
+  const idleSrc = files.idle;
+  // undefined = còn đang tải blob: chưa gắn src (gắn URL mạng lúc này là tải clip hai lần)
+  const clipSrc = blobUrl === undefined ? undefined : (blobUrl && !netSrc ? blobUrl : files.clip);
   const place = box ? { left: box.left, top: box.top, width: box.width, height: box.height } : undefined;
   // Vệt ánh kim trên dấu sáp (gợi ý chạm): lớp tròn cắt đúng chỗ dấu trên ảnh chờ (tâm ~giữa clip, Ø ≈ 23% bề ngắn).
   // Chỉ khi còn chờ chạm; chạm là gỡ (clip mở có dấu sáp riêng).
@@ -207,7 +210,10 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
         preload="auto"
         disablePictureInPicture
         onEnded={toVideo}
-        onError={() => { if (step !== 'idle') toVideo(); }}
+        onError={() => {
+          if (blobUrl && !netSrc) { setClipReady(false); setNetSrc(true); return; } // blob hỏng → thử URL mạng
+          if (step !== 'idle') toVideo();
+        }}
       />
       {step === 'hold' && <canvas ref={stillRef} className="ig-clip" style={place} aria-hidden="true" />}
       {seal && <div className="ig-seal" style={seal} aria-hidden="true" />}

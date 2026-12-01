@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { mqMatches } from '../../hooks/useViewport';
 import { lockScroll, unlockScroll } from '../../lib/scrollLock';
 import IntroGate, { GATE_LEAD_S } from './IntroGate';
+import { useIntroIdle, releaseIntroAssets } from './preload';
 import IntroDebug, { DEBUG } from './IntroDebug';
 import { plan, writeSeen } from './plan';
 import { cardRect, fit32, frameBox, settleTransform } from './geometry';
@@ -53,6 +54,9 @@ const SEAL_IN_CARD_MS = 250; // khổ dọc / máy tính: hình đã tan gần n
  */
 export default function IntroVideo({ ready, enabled, music }) {
   const [p] = useState(plan);
+  // 01/12: video cưới (11,7 MB) chỉ bắt đầu tải khi clip phong bì đã nằm trọn trong máy (preload.js) — trước đây hai bên
+  // chia băng thông, clip phong bì khựng trên 5G
+  const heavyOk = useIntroIdle();
   const [phase, setPhase] = useState(() => (p ? 'wait' : 'done'));
   const wide = !!p && p.kind !== 'portrait';
   const mainRef = useRef(null);
@@ -140,6 +144,7 @@ export default function IntroVideo({ ready, enabled, music }) {
   // còn chạy lúc View Transition kết thúc thì Safari chạy lại từ đầu. Không hỗ trợ / giảm chuyển động: mờ dần.
   const leavingRef = useRef(false);
   const leave = () => {
+    releaseIntroAssets();
     if (leavingRef.current) return;
     leavingRef.current = true;
     document.documentElement.dataset.heroQuick = ''; // chữ thẻ hero trồi nhanh hơn (chưa .ready nên chưa đổi gì lúc chụp)
@@ -218,7 +223,8 @@ export default function IntroVideo({ ready, enabled, music }) {
     if (enabled === false) { leave(); return; }
     writeSeen();
     if (!p.still) {
-      musicRef.current = createMusic(music?.url || MUSIC_DEFAULT, SFX_URL);
+      // Tải lại: chỉ tiếng giấy (onGateOpen) — không tải nhạc mở đầu (417 KB) giành băng thông với clip phong bì
+      musicRef.current = createMusic(p.pageReveal ? null : (music?.url || MUSIC_DEFAULT), SFX_URL);
       if (import.meta.env.DEV) window.__introMusic = musicRef.current; // chỉ để kiểm tra khi phát triển
     }
     setPhase(p.still ? 'still' : 'gate');
@@ -494,7 +500,7 @@ export default function IntroVideo({ ready, enabled, music }) {
             <video
               ref={loopRef}
               className={`intro-media ${phase === 'loop' ? '' : 'hidden'}`}
-              src={p.loop}
+              src={heavyOk ? p.loop : undefined}
               muted
               playsInline
               loop
@@ -503,7 +509,7 @@ export default function IntroVideo({ ready, enabled, music }) {
             <video
               ref={mainRef}
               className={`intro-media ${phase === 'loop' ? 'hidden' : ''}`}
-              src={p.main}
+              src={heavyOk ? p.main : undefined}
               poster={p.poster}
               muted
               playsInline

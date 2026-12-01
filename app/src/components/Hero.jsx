@@ -8,6 +8,7 @@ import { useLightbox } from './Lightbox';
 import ScriptName from './ScriptName';
 import Tagline from './Tagline';
 import HeroFrame from './HeroFrame';
+import { useIntroIdle } from './intro/preload';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -501,7 +502,9 @@ function HeroPhoto({ p, high, onLoad }) {
   const [useOriginal, setUseOriginal] = useState(false);
   const variants = Boolean(p.srcSet) && !useOriginal;
   const [ref, sizes] = useFrameSizes(p.aspect, variants);
-  const wait = variants && !sizes;
+  // 01/12: có phong bì mở đầu → chờ clip phong bì tải xong mới tải ảnh (intro/preload.js)
+  const introIdle = useIntroIdle();
+  const wait = (variants && !sizes) || !introIdle;
   return (
     <img
       ref={ref}

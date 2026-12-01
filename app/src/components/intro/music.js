@@ -15,7 +15,7 @@ export function createMusic(url, sfxUrl) {
   const a = new Audio();
   a.preload = 'auto';
   a.crossOrigin = 'anonymous';
-  a.src = url;
+  if (url) a.src = url; // null: chỉ cần tiếng giấy (tải lại)
   let ctx = null;
   let gain = null;
   try {

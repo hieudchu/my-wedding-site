@@ -8,6 +8,7 @@ import './styles/mobile.css';
 import './styles/tablet.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import App from './App.jsx';
+import { startIntroPreload } from './components/intro/preload';
 // Trang admin chỉ một người dùng — tách thành bundle riêng để 600 khách không
 // phải tải code quản trị (MediaManager, bảng RSVP…) mà họ không bao giờ thấy.
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
@@ -17,6 +18,9 @@ const AdultApp = lazy(() => import('./adult/AdultApp.jsx'));
 // Trình phát nhạc kiểu "đĩa than" trên điện thoại/tablet.
 // CSS khoá theo html[data-player="dia"]; desktop vẫn dùng giao diện cũ.
 document.documentElement.setAttribute('data-player', 'dia');
+
+// Phong bì mở đầu: tải clip ngay, trước khi dựng trang (intro/preload.js)
+startIntroPreload();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

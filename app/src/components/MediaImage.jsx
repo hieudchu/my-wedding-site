@@ -3,6 +3,7 @@ import { useMediaSources } from '../hooks/useMedia';
 import { useLightbox } from './Lightbox';
 import { fitProps } from '../lib/fit';
 import { useFrameSizes } from '../hooks/useFrameSizes';
+import { useIntroIdle } from './intro/preload';
 
 /**
  * Ảnh lấy từ Supabase Storage.
@@ -34,7 +35,9 @@ export default function MediaImage({
   const src = stage === 2 ? null : (useOriginal ? (sources?.original || sources?.url) : sources?.url);
   // Bản nén: chờ đo khung xong mới gắn src/srcset (xem useFrameSizes). Ảnh gốc: gắn ngay.
   const [frameRef, sizes] = useFrameSizes(sources?.aspect, Boolean(src) && !useOriginal);
-  const waiting = !useOriginal && !sizes;
+  // 01/12: đang có phong bì mở đầu → ảnh các mục chờ clip phong bì tải xong (không giành băng thông, xem intro/preload.js)
+  const introIdle = useIntroIdle();
+  const waiting = (!useOriginal && !sizes) || !introIdle;
   const handleClick = clickable && openLightbox ? () => openLightbox(sources?.full || src, label, sources?.original) : undefined;
   const interactive = handleClick
     ? { onClick: handleClick, role: 'button', tabIndex: 0 }

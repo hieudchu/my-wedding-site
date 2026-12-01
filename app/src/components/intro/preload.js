@@ -10,14 +10,15 @@ import { plan } from './plan';
  */
 
 export const A = '/assets/intro/envelope/';
-// Đổi khi thay tệp trong envelope/. 01/12 f: bản ngang (open-*-w.webm, -wa.mp4, idle-*-w.webp, seal-*-w.webp) — dấu sáp vẽ lại
+// Đổi khi thay tệp trong envelope/. 01/12 g: open-card-w.{webm,mp4} — hết "vệt ố" trên thẻ hero lúc mở (tải lại, máy tính):
+// điểm thẻ trong bóng thành trong suốt + bóng đen thay vì điểm Kling đặc (alpha_w.py). f: bản ngang (open-*-w.webm, -wa.mp4, idle-*-w.webp, seal-*-w.webp) — dấu sáp vẽ lại
 // từ start.png (nét hơn) với mép mượt, dấu cũ bị xoá trước khi dán (hết vệt tối lởm chởm quanh dấu; seal_fix.py). e: open-video.mp4 (dọc, lần đầu) — hết mảng sáng mép răng cưa cạnh mũi vạt
 // trên (bake_video2.py lấp bóng liền), idle-video.jpg lấy lại từ khung đầu của clip (bản cũ còn vệt xám trên dấu sáp).
 // b: open-card-w.{webm,mp4} — thẻ trong suốt, thẻ đỏ thật của trang lộ ra (alpha_w.py HOLE). a: open-card.mp4 (tải lại
 // khổ dọc) mang khung đôi của thẻ hero thay viền mảnh (bake_card_frame.py). 25/11: open-video*.{mp4,webm} — vạt dưới
 // hết bạc trắng (flap_fix.py); b: dấu sáp dọc không còn thấu ảnh; c: vạt trên hết nháy xám; d: bản ngang — vạt tối
 // không còn trong suốt (alpha_w)
-export const GV = '?v=20261201f';
+export const GV = '?v=20261201g';
 // Clip nền trong suốt: Safari / iPhone / iPad đọc HEVC có alpha; trình duyệt khác WebM VP9 có alpha
 export const APPLE = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent)
   || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)));

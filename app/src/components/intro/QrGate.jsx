@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import IntroGate from './IntroGate';
 import { cardRect, fit32 } from './geometry';
-import { qrPlan, releaseIntroAssets } from './preload';
+import { qrPlan, releaseIntroAssets, useIntroClip } from './preload';
 import { createMusic, SFX_URL } from './music';
 
 const FADE_MS = 700; // = .qr-gate transition
@@ -27,14 +27,37 @@ export default function QrGate({ enabled }) {
   const [rect, setRect] = useState(null);
   const sfx = useRef(null);
   const endRef = useRef(null);
+  const endOnRef = useRef(false);
   const [endOn, setEndOn] = useState(false);
   const wide = !!p && p.kind !== 'portrait';
+  // Đoạn kết tải vào bộ nhớ (blob) sau khi clip phong bì đã về: Safari iPhone không tải trước video đang ẩn (preload
+  // "auto" bị bỏ qua: readyState 1, buffered 0 lúc vạt nằm yên → trước đây bỏ qua đoạn kết, chỉ thấy ảnh đứng im).
+  const clipUrl = useIntroClip();
+  const [endSrc, setEndSrc] = useState(null);
+  const endBlob = useRef(null);
+  useEffect(() => {
+    if (!p || clipUrl === undefined || endSrc) return undefined;
+    const url = wide ? END_SRC.wide : END_SRC.portrait;
+    let live = true;
+    fetch(url)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => {
+        const u = URL.createObjectURL(b);
+        if (!live) { URL.revokeObjectURL(u); return; }
+        endBlob.current = u;
+        setEndSrc(u);
+      })
+      .catch(() => { if (live) setEndSrc(url); });
+    return () => { live = false; };
+  }, [clipUrl]);
   const overlayRef = useRef(null);
 
   const MUSIC_AFTER_MS = 1500; // nhạc nền vào nhẹ (to dần) sau khi phong bì tan — khách đã thấy form
   const finish = () => {
     delete document.documentElement.dataset.qrGate;
     releaseIntroAssets();
+    const b = endBlob.current;
+    if (b) setTimeout(() => URL.revokeObjectURL(b), 1000);
     window.dispatchEvent(new Event('hm-qr-done'));
     setTimeout(() => window.dispatchEvent(new CustomEvent('hm-intro-end', { detail: { soft: true } })), MUSIC_AFTER_MS);
   };
@@ -67,7 +90,22 @@ export default function QrGate({ enabled }) {
 
   if (!p || phase === 'none') return null;
 
+  // Chạm (cử chỉ người dùng): mồi đoạn kết — phát rồi dừng ngay ở khung đầu, để Safari giải mã sẵn trước khi vạt nằm yên
+  const primeEnd = () => {
+    const v = endRef.current;
+    if (!v || !v.getAttribute('src')) return;
+    // Safari bỏ qua pause() gọi ngay lúc vừa chạy (vẫn chạy tiếp tới hết): dừng lại mỗi khi thấy nó còn chạy
+    const stop = () => {
+      if (endOnRef.current) { v.removeEventListener('timeupdate', stop); return; }
+      if (!v.paused || v.currentTime > 0.05) { v.pause(); v.currentTime = 0; }
+    };
+    v.addEventListener('playing', stop, { once: true });
+    v.addEventListener('timeupdate', stop);
+    const r = v.play();
+    if (r && r.then) r.then(stop).catch(() => {});
+  };
   const onOpen = () => {
+    primeEnd();
     try {
       if (!sfx.current) sfx.current = createMusic(null, SFX_URL);
       sfx.current.sfx();
@@ -82,11 +120,27 @@ export default function QrGate({ enabled }) {
   const onCut = () => {
     if (phase !== 'gate' || endOn) return;
     const v = endRef.current;
-    if (!v || v.readyState < 2) { leaveNow(); return; }
-    setEndOn(true);
-    v.onended = leaveNow;
-    v.play().catch(leaveNow);
-    setTimeout(() => { if (!v.ended) leaveNow(); }, 4000); // dự phòng: video đứng hình
+    if (!v || !v.getAttribute('src')) { leaveNow(); return; }
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      endOnRef.current = true;
+      setEndOn(true);
+      v.onended = leaveNow;
+      setTimeout(() => { if (!v.ended) leaveNow(); }, 4000); // dự phòng: video đứng hình
+    };
+    endOnRef.current = true; // việc mồi lúc chạm không được dừng nó nữa
+    const go = () => {
+      if (v.readyState >= 2) start();
+      else v.addEventListener('playing', start, { once: true });
+      v.play().catch(() => { if (!started) leaveNow(); });
+    };
+    // còn lệch khỏi khung đầu (mồi chưa kịp dừng): tua về 0 xong mới hiện, kẻo loé khung cuối
+    if (v.currentTime > 0.05 || v.ended) { v.pause(); v.addEventListener('seeked', go, { once: true }); v.currentTime = 0; }
+    else go();
+    // chưa chạy được sau 0,7 s (vạt đang mờ 0,9 s): thôi, tan vào phần Xác nhận như trước
+    setTimeout(() => { if (!started) { v.pause(); leaveNow(); } }, 700);
   };
   const onGateDone = () => { if (!endOn && phase === 'gate') leaveNow(); };
 
@@ -105,7 +159,7 @@ export default function QrGate({ enabled }) {
                 style={wide
                   ? { width: r.w / END_KEEP, height: r.h, left: -(r.w / END_KEEP - r.w) / 2, top: 0 }
                   : { width: r.w, height: r.h / END_KEEP, left: 0, top: -(r.h / END_KEEP - r.h) / 2 }}
-                src={wide ? END_SRC.wide : END_SRC.portrait}
+                src={endSrc || undefined}
                 muted
                 playsInline
                 preload="auto"

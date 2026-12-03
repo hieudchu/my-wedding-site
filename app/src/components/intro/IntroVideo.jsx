@@ -45,6 +45,7 @@ const WIDEN_MS = 900; // tải lại khổ ngang: thẻ đỏ 3:2 giãn ra thẻ
 // trong ~0,5 s, xong trước khi chữ thẻ thật trồi lên (chủ thiệp 27/11: dấu còn hiện mờ lúc chữ lên → ẩn sớm hơn).
 // Lớp phủ chỉ rời đi khi dấu đã hiện xong.
 const SEAL_MS = 650;
+const SEAL_QR_MS = 420; // khách QR quay lại: dấu hiện nhanh hơn (= html[data-qr-back] .intro-seal)
 const SEAL_IN_CARD_MS = 250; // khổ dọc / máy tính: hình đã tan gần nửa thành đỏ thì dấu hiện (0,55 s, .in-card.card)
 
 /**
@@ -285,7 +286,7 @@ export default function IntroVideo({ ready, enabled, music }) {
       setRevealCut(true);
       startSeal(0);
       // Rời lớp phủ một nhịp sau khi vạt nằm yên (như trước khi có dấu), nhưng không trước khi dấu hiện xong
-      setTimeout(leave, Math.max(200, sealAtRef.current + SEAL_MS - performance.now()));
+      setTimeout(leave, Math.max(p.qrReturn ? 80 : 200, sealAtRef.current + (p.qrReturn ? SEAL_QR_MS : SEAL_MS) - performance.now()));
       return;
     }
     setPhase((ph) => (ph === 'gate' ? 'play' : ph));
@@ -295,7 +296,7 @@ export default function IntroVideo({ ready, enabled, music }) {
     if (!wide) return;
     if (p.pageReveal) {
       setFrameMode('widened');
-      setTimeout(leave, WIDEN_MS + 250);
+      setTimeout(leave, p.qrReturn ? 500 + 100 : WIDEN_MS + 250); // 500 = html[data-qr-back] .widen
       return;
     }
     if (cardRef.current) return;
@@ -543,7 +544,7 @@ export default function IntroVideo({ ready, enabled, music }) {
       </div>
       {DEBUG && <IntroDebug phase={phase} needTap={needTap} musicRef={musicRef} mainRef={mainRef} />}
       {p.gate && !gateGone && phase !== 'wait' && (
-        <IntroGate rect={wide ? fit32(box) : box} reveal={p.pageReveal} wide={wide} onOpen={onGateOpen} onReveal={onGateReveal} onCut={onGateCut} onDone={onGateDone} />
+        <IntroGate rect={wide ? fit32(box) : box} reveal={p.pageReveal} wide={wide} fast={!!p.qrReturn} onOpen={onGateOpen} onReveal={onGateReveal} onCut={onGateCut} onDone={onGateDone} />
       )}
       {/* Dấu HM trên thẻ đỏ — trên cả phong bì (khổ dọc tải lại: thẻ đỏ nằm trong khung cuối của clip phong bì) */}
       {seal != null && card && box && (

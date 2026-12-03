@@ -987,6 +987,15 @@ html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-meta { an
   transform: translateX(-100%);
   animation: sealSweep 0.56s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--seal-delay, 0ms) + 60ms);
 }
+/* Khách quét QR quay lại (plan qrReturn, IntroGate fast, IntroVideo SEAL_QR_MS): phong bì tan, thẻ đỏ giãn, dấu HM và
+   chuyển cảnh vào trang đều nhanh hơn */
+html[data-qr-back] .intro-gate { transition-duration: 0.5s, 0.35s; }
+html[data-qr-back] .intro-video.page-reveal .intro-frame.card.widen { transition-duration: 0.5s; }
+html[data-qr-back] .intro-seal .mk { animation-duration: 0.36s; }
+html[data-qr-back] .intro-seal .gl,
+html[data-qr-back] .intro-seal .gl b { animation-duration: 0.36s; }
+html[data-qr-back]::view-transition-old(root),
+html[data-qr-back]::view-transition-new(root) { animation-duration: 320ms; }
 @keyframes sealIn {
   from { opacity: 0; transform: translate(-38.1%, -50%) scale(1.07); }
   to { opacity: 0.42; transform: translate(-38.1%, -50%); }

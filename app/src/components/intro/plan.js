@@ -86,7 +86,8 @@ function makePlan() {
   const gate = !still;
   if (qrReturn) {
     document.documentElement.dataset.qr = '';
-    if (!gate) { endQrReturn(); return null; } // không phong bì: tới thẳng phần Xác nhận (useHashLanding)
+    if (!gate) { endQrReturn(); return null; }
+    document.documentElement.dataset.qrBack = ''; // phong bì / dấu HM / chuyển cảnh nhanh hơn (globals.css, IntroGate fast) // không phong bì: tới thẳng phần Xác nhận (useHashLanding)
     // Bỏ #rsvp khỏi URL suốt lượt này: trình duyệt không tự nhảy tới neo, trang đứng ở hero dưới phong bì
     try { window.sessionStorage.setItem(QR_RETURN_KEY, '1'); } catch { /* thôi */ }
     if (window.location.hash) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`);

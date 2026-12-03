@@ -20,6 +20,10 @@ const GATE_FADE_MS = 900; // = .intro-gate transition; review 25/11: 0,65 s nhì
 export const GATE_LEAD_S = GATE_CUT_S; // chạm → video chạy (IntroVideo canh nhạc)
 // Giữa thẻ (chỗ dấu HM) hết bị vạt che: đo trên open-card.mp4 / open-card-w.webm, vùng dấu lộ ≥ 95% từ 1,30–1,32 s
 const GATE_REVEAL_S = 1.3;
+// Khách quét QR quay lại (plan qrReturn, chủ thiệp 12/2026 "rút ngắn cả đoạn phong bì"): clip mở nhanh hơn,
+// vạt nằm yên sau ~1 s thay vì 1,77 s; phong bì tan 0,5 s (= html[data-qr-back] .intro-gate)
+const FAST_RATE = 1.7;
+const FAST_FADE_MS = 500;
 
 /** Khung clip (toạ độ màn hình) sao cho thẻ trong clip trùng `rect` của thẻ thật. */
 function clipBox(rect, wide) {
@@ -58,10 +62,11 @@ function ctaPlace(rect, wide) {
  * @param wide    khổ ngang / máy tính: clip xoay ngang, nền trong suốt
  * @param onOpen  gọi trong cú chạm (đồng bộ) — nhạc + tiếng giấy, làm nóng video
  * @param onReveal giữa thẻ vừa lộ ra (GATE_REVEAL_S) — tải lại: dấu HM hiện cùng lúc thẻ lộ ra
+ * @param fast    khách QR quay lại: clip mở nhanh FAST_RATE×, phong bì tan nhanh
  * @param onCut   vạt nằm yên (GATE_CUT_S)
  * @param onDone  clip đã mờ hết: gỡ phong bì
  */
-export default function IntroGate({ rect, reveal, wide, qr = false, onOpen, onReveal, onCut, onDone }) {
+export default function IntroGate({ rect, reveal, wide, qr = false, fast = false, onOpen, onReveal, onCut, onDone }) {
   // Khổ ngang tải lại: thẻ trong phong bì là 3:2, thẻ trang rộng hơn → phong bì cũng mờ đi (như lần đầu) để
   // IntroVideo giãn thẻ đỏ ra đúng thẻ trang; khổ dọc giữ khung cuối rồi rời lớp phủ.
   const hold = reveal && !wide;
@@ -135,7 +140,7 @@ export default function IntroGate({ rect, reveal, wide, qr = false, onOpen, onRe
     }
     onCut?.();
     setStep('fade');
-    later(() => onDone?.(), GATE_FADE_MS + 50);
+    later(() => onDone?.(), (fast ? FAST_FADE_MS : GATE_FADE_MS) + 50);
   };
 
   const open = () => {
@@ -160,6 +165,7 @@ export default function IntroGate({ rect, reveal, wide, qr = false, onOpen, onRe
     onOpen?.(); // đồng bộ, trong cú chạm (trừ khi vừa chờ toàn màn ở trên)
     const v = clipRef.current;
     if (!v) { toVideo(); return; }
+    if (fast) { v.defaultPlaybackRate = FAST_RATE; v.playbackRate = FAST_RATE; }
     let shown = false;
     const show = () => { if (!shown) { shown = true; setStep('vid'); } };
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show);

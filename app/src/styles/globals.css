@@ -1268,20 +1268,38 @@ html[data-qr-back]::view-transition-new(root) { animation-duration: 320ms; }
 .rsvp-qr-head .s { font: 400 clamp(34px, 9vw, 46px)/1.05 var(--script); color: var(--red); }
 .rsvp-qr-head .s em { font-style: normal; font-family: var(--serif); font-size: 0.6em; color: var(--gold); padding: 0 0.1em; }
 .rsvp-qr-head .d { font: 600 11px/1 var(--sans); letter-spacing: 0.28em; margin-right: -0.28em; color: var(--gold); }
-/* Thẻ cảm ơn: mời mở thiệp đầy đủ */
-.rsvp-open-card {
-  display: block;
-  width: fit-content;
-  text-decoration: none;
-  margin: 16px auto 4px;
-  padding: 13px 26px;
-  border: 0;
+/* Thẻ cảm ơn: hai nút cùng một hàng, bằng nhau (chủ thiệp chọn kiểu A, 12/2026):
+   "Sửa…" viền đỏ nền trong, "Mở thiệp cưới" đỏ đặc có vòng sáng. Chữ cùng font với thẻ (inherit). */
+.rsvp-thanks-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  max-width: 420px;
+  margin: 18px auto 4px;
+}
+.rsvp-thanks-actions > :is(.rsvp-edit, .rsvp-open-card) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 10px;
   border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rsvp-thanks-actions > .rsvp-edit { border: 1px solid var(--red); background: transparent; color: var(--red); }
+.rsvp-thanks-actions > .rsvp-edit:hover { background: var(--paper-2); }
+.rsvp-open-card {
+  border: 0;
   background: linear-gradient(180deg, #8a1a1c, var(--red-deep));
   color: #FBF1DF;
-  font: 600 14px/1 var(--sans);
-  letter-spacing: 0.04em;
-  cursor: pointer;
   animation: qrPulse 2.4s ease-in-out infinite;
 }
 @keyframes qrPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(168, 128, 60, 0.45); } 50% { box-shadow: 0 0 0 9px rgba(168, 128, 60, 0); } }

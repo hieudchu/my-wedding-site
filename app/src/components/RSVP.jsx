@@ -386,6 +386,13 @@ export default function RSVP({ config, siteText = {} }) {
     </p>
   );
 
+  // Nút sửa: khách QR thì đứng cạnh "Mở thiệp cưới", khách khác đứng một mình như cũ
+  const editBtn = (
+    <button type="button" className="rsvp-edit" onClick={() => { releaseHeight(); setSent(false); }}>
+      {mode === 'no' ? 'Sửa lời chúc' : 'Sửa lại xác nhận'}
+    </button>
+  );
+
   // Thẻ cảm ơn: hiện ngay dưới nút mà khách đã chọn.
   const thanksCard = (
     <div className="rsvp-thanks">
@@ -408,15 +415,15 @@ export default function RSVP({ config, siteText = {} }) {
         <CoupleLoop alt={`Tranh minh hoạ ${config.groomShort} và ${config.brideShort} bên bờ biển`} />
       </figure>
       {/* Khách quét QR (12/2026): điền xong mời mở thiệp đầy đủ ở TAB MỚI, trang gốc như khách mới (phong bì + video
-          mở đầu + nhạc); tab này giữ nguyên phần Xác nhận */}
-      {qr && (
-        <a className="rsvp-open-card" href="/" target="_blank" rel="noopener" onClick={forceFullIntro}>
-          Mở thiệp cưới <span aria-hidden="true">▸</span>
-        </a>
-      )}
-      <button type="button" className="rsvp-edit" onClick={() => { releaseHeight(); setSent(false); }}>
-        {mode === 'no' ? 'Sửa lời chúc' : 'Sửa lại xác nhận'}
-      </button>
+          mở đầu + nhạc); tab này giữ nguyên phần Xác nhận. Hai nút cùng một hàng, bằng nhau (chủ thiệp chọn kiểu A) */}
+      {qr ? (
+        <div className="rsvp-thanks-actions">
+          {editBtn}
+          <a className="rsvp-open-card" href="/" target="_blank" rel="noopener" onClick={forceFullIntro}>
+            Xem trọn thiệp <span aria-hidden="true">▸</span>
+          </a>
+        </div>
+      ) : editBtn}
     </div>
   );
 

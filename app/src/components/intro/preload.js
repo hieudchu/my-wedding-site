@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { plan, pickKind } from './plan';
+import { plan, pickKind, qrSeen } from './plan';
 import { mqMatches } from '../../hooks/useViewport';
 
 /**
@@ -55,6 +55,7 @@ export function qrPlan() {
   if (typeof window === 'undefined' || window.location.pathname !== '/') return null;
   if (decodeURIComponent(window.location.hash.slice(1)) !== 'rsvp') return null;
   document.documentElement.dataset.qr = ''; // khách QR, kể cả khi không có phong bì (giảm chuyển động, mạng 2G)
+  if (qrSeen()) return null; // đã xem phong bì QR trên máy này: lần sau đi đường của plan() (qrReturn)
   if (mqMatches('(prefers-reduced-motion: reduce)')) return null;
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return null;

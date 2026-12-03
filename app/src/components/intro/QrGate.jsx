@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import IntroGate from './IntroGate';
 import { cardRect, fit32 } from './geometry';
 import { qrPlan, releaseIntroAssets, useIntroClip } from './preload';
+import { writeQrSeen } from './plan';
 import { createMusic, SFX_URL } from './music';
 
 const FADE_MS = 700; // = .qr-gate transition
@@ -55,6 +56,7 @@ export default function QrGate({ enabled }) {
   const MUSIC_AFTER_MS = 1500; // nhạc nền vào nhẹ (to dần) sau khi phong bì tan — khách đã thấy form
   const finish = () => {
     delete document.documentElement.dataset.qrGate;
+    writeQrSeen(); // lần sau (tải lại, quét lại) không video: intro như tải lại rồi tự lướt xuống (plan qrReturn)
     releaseIntroAssets();
     const b = endBlob.current;
     if (b) setTimeout(() => URL.revokeObjectURL(b), 1000);

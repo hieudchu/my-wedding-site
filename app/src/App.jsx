@@ -4,6 +4,7 @@ import { useViewport } from './hooks/useViewport';
 import { usePhoneReveal } from './hooks/usePhoneReveal';
 import { usePhoneScrollFx } from './hooks/usePhoneScrollFx';
 import { useLandscapeFullscreen } from './hooks/useLandscapeFullscreen';
+import { useQrReturn } from './hooks/useQrReturn';
 import { useHashLanding } from './hooks/useHashLanding';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
@@ -49,6 +50,7 @@ export default function App() {
   usePhoneScrollFx(isPhone); // chuyển động theo cuộn (điện thoại)
   useLandscapeFullscreen(isPhone); // quay ngang → toàn màn hình (Android, iPad)
   useHashLanding(); // …/#rsvp (mã QR) → mở thẳng phần Xác nhận
+  useQrReturn(); // …/#rsvp lần thứ hai trở đi: intro như tải lại rồi tự lướt xuống phần Xác nhận
 
   useEffect(() => {
     const parts = config.weddingDate?.split('-') || [];

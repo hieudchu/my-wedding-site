@@ -23,16 +23,36 @@ function readSeen() {
   try { return window.localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
 }
 const FORCE_KEY = 'hm-intro-force';
-/** Lần tải tới xem intro như khách mới (một lần). */
+/** Lần tải "/" tới (kể cả ở tab mới — localStorage dùng chung giữa các tab) xem intro như khách mới, một lần. */
 export function forceFullIntro() {
-  try { window.sessionStorage.setItem(FORCE_KEY, '1'); } catch { /* chế độ riêng tư: thôi */ }
+  try { window.localStorage.setItem(FORCE_KEY, '1'); } catch { /* chế độ riêng tư: thôi */ }
 }
 function takeForce() {
   try {
-    const on = window.sessionStorage.getItem(FORCE_KEY) === '1';
-    if (on) window.sessionStorage.removeItem(FORCE_KEY);
+    const on = window.localStorage.getItem(FORCE_KEY) === '1';
+    if (on) window.localStorage.removeItem(FORCE_KEY);
     return on;
   } catch { return false; }
+}
+
+// Khách quét QR (12/2026, chủ thiệp: "khách sẽ là trải nghiệm 1-time"): lần đầu trên máy này = phong bì QR + cảnh ôm
+// nhau (QrGate). Từ lần sau (tải lại, quét lại) KHÔNG video: đi như trang gốc lúc tải lại — phong bì mở ra thẻ đỏ,
+// hero, chữ hero — rồi tự lướt thẳng xuống phần Xác nhận (useQrReturn).
+const QR_SEEN_KEY = 'hm-qr-seen';
+const QR_RETURN_KEY = 'hm-qr-return'; // sessionStorage: đang giữa lượt "quay lại" (đã bỏ #rsvp khỏi URL) — tải lại vẫn vậy
+export function qrSeen() {
+  try { return window.localStorage.getItem(QR_SEEN_KEY) === '1'; } catch { return false; }
+}
+export function writeQrSeen() {
+  try { window.localStorage.setItem(QR_SEEN_KEY, '1'); } catch { /* chế độ riêng tư: lần sau vẫn như lần đầu */ }
+}
+/** Lượt quay lại đã tới phần Xác nhận: trả #rsvp về URL (tải lại → lại đi đường này). */
+export function endQrReturn() {
+  try { window.sessionStorage.removeItem(QR_RETURN_KEY); } catch { /* thôi */ }
+  if (window.location.hash !== '#rsvp') history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#rsvp`);
+}
+function qrReturnPending() {
+  try { return window.sessionStorage.getItem(QR_RETURN_KEY) === '1'; } catch { return false; }
 }
 
 export function writeSeen() {
@@ -56,20 +76,30 @@ function makePlan() {
   if (window.location.pathname !== '/') return null;
   // Link có neo (mã QR …/#rsvp): không chiếu, khách tới thẳng mục cần
   const hash = decodeURIComponent(window.location.hash.slice(1));
-  if (SECTIONS.includes(hash)) return null;
+  // …/#rsvp lần thứ hai trở đi trên máy này (hoặc tải lại giữa lượt đó): intro như tải lại rồi tự lướt xuống
+  const qrReturn = (hash === 'rsvp' && qrSeen()) || (hash === '' && qrReturnPending());
+  if (SECTIONS.includes(hash) && !qrReturn) return null;
 
   const kind = pickKind();
   // Giảm chuyển động / tiết kiệm dữ liệu: không phong bì, không video — ảnh thẻ đỏ rồi vào trang
   const still = mqMatches('(prefers-reduced-motion: reduce)') || slowNetwork();
   const gate = !still;
+  if (qrReturn) {
+    document.documentElement.dataset.qr = '';
+    if (!gate) { endQrReturn(); return null; } // không phong bì: tới thẳng phần Xác nhận (useHashLanding)
+    // Bỏ #rsvp khỏi URL suốt lượt này: trình duyệt không tự nhảy tới neo, trang đứng ở hero dưới phong bì
+    try { window.sessionStorage.setItem(QR_RETURN_KEY, '1'); } catch { /* thôi */ }
+    if (window.location.hash) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
   // Khổ ngang dùng video máy tính (16:9): một bộ clip phong bì cho cả hai khổ ngang
   const media = gate && kind === 'landscape' ? 'desktop' : kind;
   // Tải lại (chủ thiệp: chỉ một video): phong bì mở thẳng vào trang, không chiếu lại video
   // VITE_INTRO_ALWAYS=1 (chỉ bản build xem thử trên simulator, không bao giờ trên Vercel): tải lại vẫn như khách mới
   // Khách quét QR bấm "Mở thiệp cưới" ở thẻ cảm ơn (QrGate / RSVP, 12/2026): xem lại như khách mới — phong bì + video
-  const forced = takeForce();
-  const seen = readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
-    && !import.meta.env.VITE_INTRO_ALWAYS;
+  const forced = !qrReturn && takeForce();
+  const seen = qrReturn || (readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
+    && !import.meta.env.VITE_INTRO_ALWAYS);
   if (seen && !gate) return null;
   // Nhạc nền của trang (Nav) chờ intro xong. Đặt ngay lúc quyết định, trước mọi effect.
   document.documentElement.dataset.intro = 'on';
@@ -84,6 +114,7 @@ function makePlan() {
     still,
     gate,
     pageReveal: gate && seen,
+    qrReturn,
     join: JOIN_S,
     dur: DUR_S,
     // Giây bắt đầu ghi thẳng vào URL (#t=): Safari iPhone bỏ qua lệnh tua bằng code khi video chưa tải

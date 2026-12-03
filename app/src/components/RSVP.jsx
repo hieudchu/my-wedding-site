@@ -326,6 +326,7 @@ export default function RSVP({ config, siteText = {} }) {
     setLimited(false);
     holdHeight();
     setSent(true);
+    window.dispatchEvent(new Event('hm-rsvp-sent')); // QrChip: hiện nút "Xem thiệp cưới"
   };
 
   const sendWish = async (text, isPreset = false) => {
@@ -347,6 +348,7 @@ export default function RSVP({ config, siteText = {} }) {
     setLimited(false);
     holdHeight();
     setSent(true);
+    window.dispatchEvent(new Event('hm-rsvp-sent')); // QrChip: hiện nút "Xem thiệp cưới"
   };
 
   const headingText = siteText.rsvp_heading || 'Trân trọng cảm ơn Quý khách!';
@@ -407,12 +409,12 @@ export default function RSVP({ config, siteText = {} }) {
       <figure className="rsvp-thanks-art">
         <CoupleLoop alt={`Tranh minh hoạ ${config.groomShort} và ${config.brideShort} bên bờ biển`} />
       </figure>
-      {/* Khách quét QR (12/2026, docs/qr-rsvp ý 3): điền xong mời mở thiệp đầy đủ — tải lại trang ở đầu, như khách mới
-          (phong bì + video mở đầu + nhạc) */}
+      {/* Khách quét QR (12/2026): điền xong mời mở thiệp đầy đủ ở TAB MỚI, trang gốc như khách mới (phong bì + video
+          mở đầu + nhạc); tab này giữ nguyên phần Xác nhận */}
       {qr && (
-        <button type="button" className="rsvp-open-card" onClick={() => { forceFullIntro(); window.location.assign('/'); }}>
+        <a className="rsvp-open-card" href="/" target="_blank" rel="noopener" onClick={forceFullIntro}>
           Mở thiệp cưới <span aria-hidden="true">▸</span>
-        </button>
+        </a>
       )}
       <button type="button" className="rsvp-edit" onClick={() => { releaseHeight(); setSent(false); }}>
         {mode === 'no' ? 'Sửa lời chúc' : 'Sửa lại xác nhận'}

@@ -1,67 +1,52 @@
 import { useEffect, useState } from 'react';
 import { cameFromQr } from './intro/preload';
+import { forceFullIntro } from './intro/plan';
+import { loadLocal, loadCookie } from '../lib/editToken';
 
 /**
- * Nút nổi cho khách quét QR (12/2026, docs/qr-rsvp ý 4): đang ở phần Xác nhận → "Xem thiệp cưới" đưa lên đầu thiệp;
- * đã lên phía trên → "Quay lại xác nhận" đưa về đúng chỗ đang điền (form không bị dựng lại nên phần đã điền vẫn còn).
- * Chỉ hiện sau khi phong bì QR đã tan.
+ * Nút nổi "✦ Xem thiệp cưới" cho khách quét QR (12/2026, chủ thiệp: khách là trải nghiệm "1-time").
+ * Chỉ hiện khi khách đã gửi xong (xác nhận tham dự hoặc lời chúc — lần này, hoặc từ trước trên máy này), và chỉ sau khi
+ * phong bì / lượt tự lướt đã xong. Bấm: mở TAB MỚI ở trang gốc "/" (không #rsvp), xem trọn thiệp như khách mới
+ * (forceFullIntro); tab này giữ nguyên phần Xác nhận.
  */
 export default function QrChip() {
   const [qr] = useState(cameFromQr);
-  const [shown, setShown] = useState(false);
-  const [above, setAbove] = useState(false); // đang ở phía trên phần Xác nhận
-  const [note, setNote] = useState(false);
+  const [sent, setSent] = useState(() => Boolean(loadLocal('hm-rsvp') || loadCookie('hm_wish')));
+  const [ready, setReady] = useState(false); // phong bì / intro / lượt lướt đã xong
 
   useEffect(() => {
     if (!qr) return undefined;
-    const show = () => setShown(true);
-    if (document.documentElement.dataset.qrGate === undefined) setTimeout(show, 400);
-    window.addEventListener('hm-qr-done', show);
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const el = document.getElementById('rsvp');
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      setAbove(r.top > window.innerHeight * 0.55);
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const root = document.documentElement;
+    const busy = () => root.dataset.qrGate !== undefined || root.dataset.intro !== undefined || root.dataset.qrGlide !== undefined;
+    let t = 0;
+    const check = () => { clearTimeout(t); t = setTimeout(() => { if (!busy()) setReady(true); else check(); }, 400); };
     check();
+    const onSent = () => setSent(true);
+    window.addEventListener('hm-rsvp-sent', onSent);
+    window.addEventListener('hm-qr-done', check);
+    window.addEventListener('hm-qr-arrived', check);
     return () => {
-      window.removeEventListener('hm-qr-done', show);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      window.removeEventListener('hm-rsvp-sent', onSent);
+      window.removeEventListener('hm-qr-done', check);
+      window.removeEventListener('hm-qr-arrived', check);
     };
   }, []);
 
   if (!qr) return null;
-
-  const go = () => {
-    const nav = document.querySelector('.nav')?.offsetHeight || 70;
-    if (above) {
-      const el = document.getElementById('rsvp');
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - nav, behavior: 'smooth' });
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setNote(true);
-    setTimeout(() => setNote(false), 2200);
-  };
-
+  const on = ready && sent;
   return (
-    <>
-      <button
-        type="button"
-        className={`qr-chip ${shown ? 'on' : ''}`}
-        onClick={go}
-        aria-label={above ? 'Quay lại phần xác nhận tham dự' : 'Xem thiệp cưới từ đầu'}
-      >
-        {above ? <><span aria-hidden="true">↓</span> Quay lại xác nhận</> : <><span aria-hidden="true">✦</span> Xem thiệp cưới</>}
-      </button>
-      <div className={`qr-note ${note ? 'on' : ''}`} role="status">Phần Quý khách đang điền vẫn được giữ nguyên</div>
-    </>
+    <a
+      className={`qr-chip ${on ? 'on' : ''}`}
+      href="/"
+      target="_blank"
+      rel="noopener"
+      onClick={forceFullIntro}
+      aria-hidden={on ? undefined : 'true'}
+      tabIndex={on ? undefined : -1}
+      aria-label="Xem thiệp cưới đầy đủ (mở tab mới)"
+    >
+      <span aria-hidden="true">✦</span> Xem thiệp cưới
+    </a>
   );
 }

@@ -21,7 +21,8 @@ export const A = '/assets/intro/envelope/';
 // không còn trong suốt (alpha_w)
 // 03/12: open-video-w.webm / -wa.mp4 — lòng thẻ bù màu để khớp video chính lúc phong bì mờ đi (Chrome vẽ webm
 // không qua chuyển gamma bt709 như video h264 → thẻ tối hơn ~9 mức; scratch fitlut, dựng lại rot_clip + alpha_w)
-export const GV = '?v=20261203a';
+// 03/12 b: open-video.mp4 (dọc) — mặt chú rể ở các khung đầu là ảnh thật, không còn mặt Kling vẽ méo (bake_video2.py)
+export const GV = '?v=20261203b';
 // Clip nền trong suốt: Safari / iPhone / iPad đọc HEVC có alpha; trình duyệt khác WebM VP9 có alpha
 export const APPLE = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent)
   || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)));

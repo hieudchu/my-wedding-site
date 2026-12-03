@@ -840,6 +840,14 @@ html[data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-kicker { animation
 html[data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-names { animation-delay: 0.14s; }
 html[data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-tagline { animation-delay: 0.32s; }
 html[data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-meta { animation-delay: 0.46s; }
+/* Khách quét QR quay lại (useQrReturn, chủ thiệp 12/2026 "riêng phần rsvp làm nhanh phần hero lên"): chữ thẻ trồi
+   nhanh hơn nữa, xong ở ~0,9 s rồi tự lướt xuống phần Xác nhận */
+html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready :is(.hero-kicker, .hero-names, .hero-tagline, .hero-meta) {
+  animation-duration: 0.65s;
+}
+html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-names { animation-delay: 0.07s; }
+html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-tagline { animation-delay: 0.16s; }
+html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-meta { animation-delay: 0.24s; }
 /* Kết tự nhiên: khung co cho thẻ đỏ trùng thẻ hero thật (JS tính transform), mờ trễ một nhịp */
 .intro-video.settle { transition-delay: var(--intro-settle, 250ms); }
 .intro-frame {

@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { plan, endQrReturn } from '../components/intro/plan';
 import { mqMatches } from './useViewport';
 
-// Chữ thẻ hero trồi lên sau khi lớp phủ intro rời đi: bản nhanh (html[data-hero-quick], globals.css) xong ở
-// 0,46 + 1,1 s; bản thường (admin tắt intro) chậm hơn. Lướt ngay sau đó, thêm một nhịp ngắn.
-const AFTER_TEXT_MS = 1700;
+// Chữ thẻ hero trồi lên sau khi lớp phủ intro rời đi: bản QR (html[data-qr][data-hero-quick], globals.css) xong ở
+// 0,24 + 0,65 s; bản thường (admin tắt intro) chậm hơn. Lướt ngay sau đó.
+const AFTER_TEXT_MS = 950;
 const AFTER_TEXT_SLOW_MS = 2600;
 const GLIDE_MS = 1200; // chủ thiệp: "kéo bằng 60fps và thật nhanh"
 

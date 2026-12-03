@@ -435,7 +435,7 @@ export default function RSVP({ config, siteText = {} }) {
           </>
         )}
         <div className="rv" data-rv>
-          {/* Khách quét QR (docs/qr-rsvp ý 1): vừa mở phong bì là thấy ngay tên hai người + ngày cưới trên phần Xác nhận */}
+          {/* Khách quét QR (docs/qr-rsvp ý 1): tới phần Xác nhận là thấy ngay tên hai người + ngày cưới */}
           {qr && (
             <div className="rsvp-qr-head">
               <span className="s"><ScriptName short={config.groomShort} /> <em>&amp;</em> <ScriptName short={config.brideShort} /></span>

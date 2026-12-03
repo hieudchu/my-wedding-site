@@ -14,7 +14,7 @@ const SECTIONS = ['groom', 'bride', 'details', 'timeline', 'rsvp'];
 export const DUR_S = 12.9;
 export const JOIN_S = 1.2;
 
-export function pickKind() {
+function pickKind() {
   if (!mqMatches(PHONE_QUERY)) return 'desktop';
   return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
 }
@@ -39,7 +39,7 @@ function takeForce() {
 // cả lần đầu — đi như trang gốc lúc tải lại (phong bì mở ra thẻ đỏ, hero, chữ hero) rồi tự lướt thẳng xuống phần Xác
 // nhận (useQrReturn). Intro đầy đủ chỉ khi khách bấm "Xem thiệp cưới" (tab mới "/", forceFullIntro).
 const QR_RETURN_KEY = 'hm-qr-return'; // sessionStorage: đang giữa lượt QR (đã bỏ #rsvp khỏi URL) — tải lại vẫn vậy
-/** Lượt quay lại đã tới phần Xác nhận: trả #rsvp về URL (tải lại → lại đi đường này). */
+/** Lượt QR đã tới phần Xác nhận: trả #rsvp về URL (tải lại → lại đi đường này). */
 export function endQrReturn() {
   try { window.sessionStorage.removeItem(QR_RETURN_KEY); } catch { /* thôi */ }
   if (window.location.hash !== '#rsvp') history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#rsvp`);
@@ -67,7 +67,7 @@ export function plan() {
 function makePlan() {
   if (typeof window === 'undefined') return null;
   if (window.location.pathname !== '/') return null;
-  // Link có neo (mã QR …/#rsvp): không chiếu, khách tới thẳng mục cần
+  // Link có neo (…/#details…): không intro, khách tới thẳng mục cần (useHashLanding). Riêng …/#rsvp (mã QR) xem dưới.
   const hash = decodeURIComponent(window.location.hash.slice(1));
   // …/#rsvp (hoặc tải lại giữa lượt đó): intro như tải lại rồi tự lướt xuống
   const qrReturn = hash === 'rsvp' || (hash === '' && qrReturnPending());
@@ -79,8 +79,8 @@ function makePlan() {
   const gate = !still;
   if (qrReturn) {
     document.documentElement.dataset.qr = '';
-    if (!gate) { endQrReturn(); return null; }
-    document.documentElement.dataset.qrBack = ''; // phong bì / dấu HM / chuyển cảnh nhanh hơn (globals.css, IntroGate fast) // không phong bì: tới thẳng phần Xác nhận (useHashLanding)
+    if (!gate) { endQrReturn(); return null; } // không phong bì: tới thẳng phần Xác nhận (useHashLanding)
+    document.documentElement.dataset.qrBack = ''; // phong bì / dấu HM / chuyển cảnh nhanh hơn (globals.css, IntroGate fast)
     // Bỏ #rsvp khỏi URL suốt lượt này: trình duyệt không tự nhảy tới neo, trang đứng ở hero dưới phong bì
     try { window.sessionStorage.setItem(QR_RETURN_KEY, '1'); } catch { /* thôi */ }
     if (window.location.hash) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`);

@@ -48,8 +48,8 @@ export default function App() {
   usePhoneReveal(isPhone);
   usePhoneScrollFx(isPhone); // chuyển động theo cuộn (điện thoại)
   useLandscapeFullscreen(isPhone); // quay ngang → toàn màn hình (Android, iPad)
-  useHashLanding(); // …/#rsvp (mã QR) → mở thẳng phần Xác nhận
-  useQrReturn(); // …/#rsvp lần thứ hai trở đi: intro như tải lại rồi tự lướt xuống phần Xác nhận
+  useHashLanding(); // …/#<mục> → mở thẳng mục đó
+  useQrReturn(); // …/#rsvp (mã QR): intro như tải lại rồi tự lướt xuống phần Xác nhận
 
   useEffect(() => {
     const parts = config.weddingDate?.split('-') || [];
@@ -83,7 +83,6 @@ export default function App() {
         enabled={loading ? null : siteText.intro_video !== 'off'}
         music={introMusic(siteText)}
       />
-      {/* Khách quét QR (…/#rsvp): phong bì mở thẳng vào phần Xác nhận, nút nổi "Xem thiệp cưới" (docs/qr-rsvp 1 + 3 + 4) */}
       <Nav config={config} siteText={siteText} visible={entered} />
       <Hero config={config} siteText={siteText} visible={entered} />
       <ScrollHint enabled={isPhone} />
@@ -93,6 +92,7 @@ export default function App() {
       <Timeline config={config} siteText={siteText} />
       <RSVP config={config} siteText={siteText} />
       <Footer config={config} siteText={siteText} />
+      {/* Khách quét QR, đã gửi xong: "Xem thiệp cưới" mở tab mới */}
       <QrChip />
     </LightboxProvider>
   );

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { plan } from './plan';
-import { mqMatches } from '../../hooks/useViewport';
 
 /**
  * Tải trước clip phong bì (01/12, chủ thiệp: "lúc chạy video bị khựng do load chậm", điện thoại 5G).
@@ -25,16 +24,11 @@ export const GV = '?v=20261202h';
 export const APPLE = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent)
   || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)));
 
-// Khách quét QR (qr = true): phong bì giống hệt lần đầu nhưng trong lòng in sẵn cảnh hai người ôm nhau (khung 8,75 s,
-// open-qr.*), để đoạn kết qr-end chạy tiếp liền mạch. Ảnh chờ và dấu sáp dùng chung với 'video' (vạt còn đóng).
-const QV = '?v=20261203r';
-export function gateFiles(reveal, wide, qr = false) {
+export function gateFiles(reveal, wide) {
   const name = reveal ? 'card' : 'video';
-  const clipName = qr ? 'qr' : name;
-  const cv = qr ? QV : GV;
   return {
     idle: wide ? `${A}idle-${name}-w.webp${GV}` : `${A}idle-${name}.jpg${GV}`,
-    clip: wide ? `${A}open-${clipName}-${APPLE ? 'wa.mp4' : 'w.webm'}${cv}` : `${A}open-${clipName}.mp4${cv}`,
+    clip: wide ? `${A}open-${name}-${APPLE ? 'wa.mp4' : 'w.webm'}${GV}` : `${A}open-${name}.mp4${GV}`,
     // dấu sáp cắt riêng từ ảnh chờ (seal_cutout.py): lúc clip đang tải nó "ấm dần" theo tiến độ (IntroGate .ig-warm)
     seal: `${A}seal-${name}${wide ? '-w' : ''}.webp${GV}`,
   };
@@ -44,7 +38,7 @@ export function gateFiles(reveal, wide, qr = false) {
 // cắt giữa chừng thì bỏ phí phần đã tải và clip phát từ mạng sẽ khựng
 const CLIP_WAIT_MS = 15000;
 
-/** Đã quét QR vào trang này (giữ suốt lượt xem: dòng tên + ngày trên phần Xác nhận, nút nổi, nút mở thiệp). */
+/** Mở bằng mã QR …/#rsvp (html[data-qr], plan.js; giữ suốt lượt xem: tên + ngày trên phần Xác nhận, nút mở thiệp). */
 export function cameFromQr() {
   return typeof window !== 'undefined' && document.documentElement.dataset.qr !== undefined;
 }
@@ -81,7 +75,7 @@ export function startIntroPreload() {
     release();
     return;
   }
-  const { idle, clip, seal } = gateFiles(p.pageReveal, p.kind !== 'portrait', !!p.qr);
+  const { idle, clip, seal } = gateFiles(p.pageReveal, p.kind !== 'portrait');
   try {
     const im = new Image(); im.fetchPriority = 'high'; im.src = idle;
     const sl = new Image(); sl.fetchPriority = 'high'; sl.src = seal;

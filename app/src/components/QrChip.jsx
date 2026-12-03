@@ -6,13 +6,13 @@ import { loadLocal, loadCookie } from '../lib/editToken';
 /**
  * Nút nổi "✦ Xem thiệp cưới" cho khách quét QR (12/2026, chủ thiệp: khách là trải nghiệm "1-time").
  * Chỉ hiện khi khách đã gửi xong (xác nhận tham dự hoặc lời chúc — lần này, hoặc từ trước trên máy này), và chỉ sau khi
- * phong bì / lượt tự lướt đã xong. Bấm: mở TAB MỚI ở trang gốc "/" (không #rsvp), xem trọn thiệp như khách mới
+ * intro / lượt tự lướt đã xong. Bấm: mở TAB MỚI ở trang gốc "/" (không #rsvp), xem trọn thiệp như khách mới
  * (forceFullIntro); tab này giữ nguyên phần Xác nhận.
  */
 export default function QrChip() {
   const [qr] = useState(cameFromQr);
   const [sent, setSent] = useState(() => Boolean(loadLocal('hm-rsvp') || loadCookie('hm_wish')));
-  const [ready, setReady] = useState(false); // phong bì / intro / lượt lướt đã xong
+  const [ready, setReady] = useState(false); // intro / lượt lướt đã xong
 
   useEffect(() => {
     if (!qr) return undefined;

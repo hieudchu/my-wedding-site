@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { plan, endQrReturn } from '../components/intro/plan';
-import { mqMatches } from './useViewport';
 
 // Chữ thẻ hero trồi lên sau khi lớp phủ intro rời đi: bản QR (html[data-qr][data-hero-quick], globals.css) xong ở
 // 0,24 + 0,65 s; bản thường (admin tắt intro) chậm hơn. Lướt ngay sau đó.
@@ -11,8 +10,8 @@ const GLIDE_MS = 1200; // chủ thiệp: "kéo bằng 60fps và thật nhanh"
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // vào êm, ra êm
 
 /**
- * Khách quét QR lần thứ hai trở đi (plan().qrReturn, 12/2026): intro như tải lại trang gốc — phong bì, thẻ đỏ, hero,
- * chữ hero — rồi tự lướt thẳng xuống phần Xác nhận. Lướt bằng requestAnimationFrame (mỗi khung một lần scrollTo,
+ * Khách quét QR …/#rsvp (plan().qrReturn, 12/2026): intro như tải lại trang gốc — phong bì, thẻ đỏ, hero, chữ hero —
+ * rồi tự lướt thẳng xuống phần Xác nhận (giảm chuyển động / mạng chậm: plan null, useHashLanding nhảy thẳng tới). Lướt bằng requestAnimationFrame (mỗi khung một lần scrollTo,
  * 60 fps), khách chạm / cuộn / bấm phím trong lúc lướt đều bị giữ lại. Tới nơi: #rsvp trở lại URL, báo 'hm-qr-arrived'.
  */
 export function useQrReturn() {
@@ -46,11 +45,6 @@ export function useQrReturn() {
       if (!alive) return;
       const y0 = window.scrollY;
       if (targetY() == null) { arrive(); return; }
-      if (mqMatches('(prefers-reduced-motion: reduce)')) {
-        window.scrollTo({ top: targetY(), behavior: 'instant' });
-        arrive();
-        return;
-      }
       root.dataset.qrGlide = '';
       // nav không trốn (usePhoneScrollFx), gợi ý cuộn không tính là khách tự cuộn (ScrollHint)
       root.setAttribute('data-nav-pin', String(Date.now() + GLIDE_MS + 600));

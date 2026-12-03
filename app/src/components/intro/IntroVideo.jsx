@@ -46,7 +46,7 @@ const WIDEN_MS = 900; // tải lại khổ ngang: thẻ đỏ 3:2 giãn ra thẻ
 // trong ~0,5 s, xong trước khi chữ thẻ thật trồi lên (chủ thiệp 27/11: dấu còn hiện mờ lúc chữ lên → ẩn sớm hơn).
 // Lớp phủ chỉ rời đi khi dấu đã hiện xong.
 const SEAL_MS = 650;
-const SEAL_QR_MS = 420; // khách QR quay lại: dấu hiện nhanh hơn (= html[data-qr-back] .intro-seal)
+const SEAL_QR_MS = 420; // khách quét QR: dấu hiện nhanh hơn (= html[data-qr-back] .intro-seal)
 const SEAL_IN_CARD_MS = 250; // khổ dọc / máy tính: hình đã tan gần nửa thành đỏ thì dấu hiện (0,55 s, .in-card.card)
 
 /**

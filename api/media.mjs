@@ -40,8 +40,9 @@ async function serve(request, method) {
 
   const headers = new Headers({
     'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
-    // Trình duyệt: giữ như kho đặt (bản nén 1 năm, nhạc 1 giờ). CDN của Vercel: 1 năm.
-    'Cache-Control': upstream.headers.get('cache-control') || 'public, max-age=3600',
+    // Có `?v=` (đổi mỗi khi thay file) thì trình duyệt cũng giữ 1 năm: khách quay lại không tải
+    // lại ảnh/nhạc. Không có thì theo kho đặt. CDN của Vercel: 1 năm.
+    'Cache-Control': v ? `public, max-age=${YEAR}, immutable` : (upstream.headers.get('cache-control') || 'public, max-age=3600'),
     'CDN-Cache-Control': `public, max-age=${YEAR}`,
     'Accept-Ranges': 'bytes',
     'Access-Control-Allow-Origin': '*',

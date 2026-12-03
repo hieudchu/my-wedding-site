@@ -3,6 +3,9 @@
   "outputDirectory": "app/dist",
   "installCommand": "cd app && npm install",
   "framework": "vite",
+  "regions": [
+    "sin1"
+  ],
   "rewrites": [
     {
       "source": "/adult",

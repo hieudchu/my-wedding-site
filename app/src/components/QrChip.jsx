@@ -8,11 +8,13 @@ import { loadLocal, loadCookie } from '../lib/editToken';
  * Chỉ hiện khi khách đã gửi xong (xác nhận tham dự hoặc lời chúc — lần này, hoặc từ trước trên máy này), và chỉ sau khi
  * intro / lượt tự lướt đã xong. Bấm: mở TAB MỚI ở trang gốc "/" (không #rsvp), xem trọn thiệp như khách mới
  * (forceFullIntro); tab này giữ nguyên phần Xác nhận.
+ * Thẻ cảm ơn đã có nút "Mở thiệp cưới ▸" cùng việc: nút đó đang nằm trên màn hình thì nút nổi ẩn đi, khỏi hai nút một lúc.
  */
 export default function QrChip() {
   const [qr] = useState(cameFromQr);
   const [sent, setSent] = useState(() => Boolean(loadLocal('hm-rsvp') || loadCookie('hm_wish')));
   const [ready, setReady] = useState(false); // intro / lượt lướt đã xong
+  const [cardBtn, setCardBtn] = useState(false); // nút "Mở thiệp cưới" trong thẻ cảm ơn đang hiện trên màn hình
 
   useEffect(() => {
     if (!qr) return undefined;
@@ -31,8 +33,29 @@ export default function QrChip() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!qr || !ready || !sent) return undefined;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const r = document.querySelector('.rsvp-open-card')?.getBoundingClientRect();
+      setCardBtn(Boolean(r && r.height && r.bottom > 0 && r.top < window.innerHeight));
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const poll = setInterval(queue, 500); // thẻ cảm ơn hiện ra / đổi sang khung sửa mà không cuộn
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(poll);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, [qr, ready, sent]);
+
   if (!qr) return null;
-  const on = ready && sent;
+  const on = ready && sent && !cardBtn;
   return (
     <a
       className={`qr-chip ${on ? 'on' : ''}`}

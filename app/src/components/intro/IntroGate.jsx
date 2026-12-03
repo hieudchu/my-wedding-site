@@ -77,6 +77,17 @@ export default function IntroGate({ rect, reveal, wide, fast = false, onOpen, on
   // 01/12 (chủ thiệp chọn B "Dấu sáp ấm dần", docs/gate-loading): phong bì hiện ngay khi ảnh chờ giải mã xong; trong lúc
   // clip còn tải, dấu sáp tối như đồng hun và sáng dần thành vàng theo tiến độ, vòng chỉ vàng quanh dấu khép lại (--ld)
   const shown = imgReady && !!rect;
+  // 03/12: dòng "Trân trọng kính mời" chỉ hiện khi đã có Cormorant 600, không thì trình duyệt vẽ tạm Georgia Bold
+  // (đậm, rộng hơn) rồi đổi font trước mắt khách. Mạng quá chậm thì sau 4 s cứ hiện bằng font dự phòng.
+  const [fontOk, setFontOk] = useState(() => !document.fonts || document.fonts.check('600 13px "Cormorant Garamond"', 'TRÂN TRỌNG KÍNH MỜI'));
+  useEffect(() => {
+    if (fontOk) return undefined;
+    let live = true;
+    const ok = () => { if (live) setFontOk(true); };
+    document.fonts.load('600 13px "Cormorant Garamond"', 'TRÂN TRỌNG KÍNH MỜI').then(ok, ok);
+    const t = setTimeout(ok, 4000);
+    return () => { live = false; clearTimeout(t); };
+  }, [fontOk]);
   const gateRef = useRef(null);
   useEffect(() => onIntroProgress((v) => gateRef.current?.style.setProperty('--ld', v.toFixed(3))), []);
   const clipRef = useRef(null);
@@ -211,7 +222,7 @@ export default function IntroGate({ rect, reveal, wide, fast = false, onOpen, on
   return (
     <div
       ref={gateRef}
-      className={`intro-gate step-${step} ${shown ? 'shown' : ''} ${ready ? 'ready' : ''}`}
+      className={`intro-gate step-${step} ${shown ? 'shown' : ''} ${ready ? 'ready' : ''} ${fontOk ? 'font-ok' : ''}`}
       role="button"
       tabIndex={0}
       aria-label="Chạm để mở thiệp"

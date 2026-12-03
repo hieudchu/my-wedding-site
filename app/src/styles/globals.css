@@ -1235,7 +1235,8 @@ html[data-qr-back]::view-transition-new(root) { animation-duration: 320ms; }
   color: #D8B778;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
-.ig-cta small { font-size: 9.5px; opacity: 0.9; }
+.ig-cta small { font-size: 9.5px; opacity: 0.9; transition: opacity 0.3s ease; }
+.intro-gate:not(.font-ok) :is(.ig-invite, .ig-cta small) { opacity: 0; } /* chờ Cormorant 600 (IntroGate fontOk) */
 .intro-gate:not(.shown) .ig-invite,
 .intro-gate:not(.step-idle) .ig-invite { opacity: 0; }
 /* Vệt ánh kim lướt qua dấu sáp (gợi ý chạm; chủ thiệp 25/11 bỏ nhịp "thở"). Lớp cắt tròn từ chính ảnh chờ, mép mềm. */

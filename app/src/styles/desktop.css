@@ -1016,6 +1016,7 @@
   #rsvp h2,
   #rsvp p,
   #rsvp button,
+  #rsvp .rsvp-open-card, /* 03/12: "Xem trọn thiệp" là <a> — cùng chữ với nút "Sửa lời chúc" */
   #rsvp input,
   #rsvp select,
   #rsvp textarea,

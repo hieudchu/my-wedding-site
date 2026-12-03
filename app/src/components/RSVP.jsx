@@ -420,7 +420,7 @@ export default function RSVP({ config, siteText = {} }) {
         <div className="rsvp-thanks-actions">
           {editBtn}
           <a className="rsvp-open-card" href="/" target="_blank" rel="noopener" onClick={forceFullIntro}>
-            Xem trọn thiệp <span aria-hidden="true">▸</span>
+            Xem trọn thiệp
           </a>
         </div>
       ) : editBtn}

@@ -333,11 +333,22 @@ export default function IntroVideo({ ready, enabled, music }) {
     if (phase !== 'done' || !p) return undefined;
     const m = musicRef.current;
     const shown = mode.current !== 'none'; // intro đã thực sự chiếu (không phải bị tắt ở admin)
-    const t = setTimeout(() => {
+    let fired = false;
+    const end = () => {
+      if (fired) return;
+      fired = true;
       m?.destroy();
       delete document.documentElement.dataset.intro;
       window.dispatchEvent(new CustomEvent('hm-intro-end', { detail: { soft: shown } })); // soft: nhạc nền to dần
-    }, shown ? Math.max(0, (musicOn.current ? MUSIC_FADE_S * 1000 : 0) - FADE_MS) + MUSIC_GAP_MS : 0);
+    };
+    // Khách QR quay lại (chủ thiệp 12/2026 "bật khi vào tới rsvp"): nhạc nền vào đúng lúc tự lướt tới phần Xác nhận
+    // (useQrReturn 'hm-qr-arrived'); dự phòng 8 s nếu lướt không xảy ra
+    if (p.qrReturn && shown) {
+      window.addEventListener('hm-qr-arrived', end, { once: true });
+      const cap = setTimeout(end, 8000);
+      return () => { clearTimeout(cap); window.removeEventListener('hm-qr-arrived', end); };
+    }
+    const t = setTimeout(end, shown ? Math.max(0, (musicOn.current ? MUSIC_FADE_S * 1000 : 0) - FADE_MS) + MUSIC_GAP_MS : 0);
     return () => clearTimeout(t);
   }, [phase]);
 

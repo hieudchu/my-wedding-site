@@ -64,6 +64,8 @@ export default function Nav({ config, siteText = {}, visible }) {
   const [loop, setLoop] = useState(true);
   const [cur, setCur] = useState(0);
   const [dur, setDur] = useState(0);
+  // Đang chờ dữ liệu nhạc (sự kiện `waiting`), không phải lúc tạm dừng
+  const [buffering, setBuffering] = useState(false);
   const { isPhone } = useViewport();
   // Nhạc LUÔN BẬT (2026-11-17, chủ thiệp chọn — thay quy tắc "không tự phát" cũ).
   // Trình duyệt chặn phát có tiếng khi khách chưa chạm trang, nên: thử phát ngay; bị chặn
@@ -217,6 +219,7 @@ export default function Nav({ config, siteText = {}, visible }) {
     setTrackIdx((i) => (i + step + tracks.length) % tracks.length);
     setCur(0);
     setDur(0);
+    setBuffering(false);
   };
 
   // Đổi bài giữa chừng thì phát tiếp bài mới, không bắt bấm lại
@@ -335,10 +338,17 @@ export default function Nav({ config, siteText = {}, visible }) {
               <div className="slider-knob" style={{ left: progress }} />
             </div>
           </div>
-          <div className="time-row">
-            <span>{fmt(cur)}</span>
-            <span>{fmt(dur)}</span>
-          </div>
+          {/* Chưa biết độ dài bài (đang tải) hoặc đang chờ dữ liệu giữa chừng: vòng xoay thay cho "0:00" */}
+          {hasMusic && (!dur || (playing && buffering)) ? (
+            <div className="time-row is-loading" role="status" aria-label="Đang tải nhạc">
+              <span className="time-spin" aria-hidden="true" />
+            </div>
+          ) : (
+            <div className="time-row">
+              <span>{fmt(cur)}</span>
+              <span>{fmt(dur)}</span>
+            </div>
+          )}
 
           <div className="vol-row">
             <button className="vol-btn" onClick={toggleMute} aria-label="Tắt tiếng">
@@ -407,6 +417,10 @@ export default function Nav({ config, siteText = {}, visible }) {
         onLoadedMetadata={onMeta}
         onDurationChange={onMeta}
         onEnded={handleEnded}
+        onWaiting={() => setBuffering(true)}
+        onPlaying={() => setBuffering(false)}
+        onCanPlay={() => setBuffering(false)}
+        onEmptied={() => setBuffering(false)}
       />
 
       <a href="#hero" className="nav-brand" onClick={scrollTo('hero')}>

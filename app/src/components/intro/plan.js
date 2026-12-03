@@ -92,7 +92,7 @@ function makePlan() {
   const media = gate && kind === 'landscape' ? 'desktop' : kind;
   // Tải lại (chủ thiệp: chỉ một video): phong bì mở thẳng vào trang, không chiếu lại video
   // VITE_INTRO_ALWAYS=1 (chỉ bản build xem thử trên simulator, không bao giờ trên Vercel): tải lại vẫn như khách mới
-  // Khách quét QR bấm "Xem thiệp cưới" / "Mở thiệp cưới" (QrChip / RSVP, 12/2026, mở tab mới): xem lại như khách mới — phong bì + video
+  // Khách quét QR bấm "Mở thiệp cưới" trong thẻ cảm ơn (RSVP, 12/2026, mở tab mới): xem lại như khách mới — phong bì + video
   const forced = !qrReturn && takeForce();
   const seen = qrReturn || (readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
     && !import.meta.env.VITE_INTRO_ALWAYS);

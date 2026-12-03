@@ -326,7 +326,6 @@ export default function RSVP({ config, siteText = {} }) {
     setLimited(false);
     holdHeight();
     setSent(true);
-    window.dispatchEvent(new Event('hm-rsvp-sent')); // QrChip: hiện nút "Xem thiệp cưới"
   };
 
   const sendWish = async (text, isPreset = false) => {
@@ -348,7 +347,6 @@ export default function RSVP({ config, siteText = {} }) {
     setLimited(false);
     holdHeight();
     setSent(true);
-    window.dispatchEvent(new Event('hm-rsvp-sent')); // QrChip: hiện nút "Xem thiệp cưới"
   };
 
   const headingText = siteText.rsvp_heading || 'Trân trọng cảm ơn Quý khách!';

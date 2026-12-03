@@ -16,7 +16,6 @@ import Footer from './components/Footer';
 import DeskMotion from './components/DeskMotion';
 import ScrollHint from './components/ScrollHint';
 import IntroVideo from './components/intro/IntroVideo';
-import QrChip from './components/QrChip';
 import { LightboxProvider } from './components/Lightbox';
 import { setManifest } from './lib/storage';
 import { supabase } from './lib/supabase';
@@ -92,8 +91,6 @@ export default function App() {
       <Timeline config={config} siteText={siteText} />
       <RSVP config={config} siteText={siteText} />
       <Footer config={config} siteText={siteText} />
-      {/* Khách quét QR, đã gửi xong: "Xem thiệp cưới" mở tab mới */}
-      <QrChip />
     </LightboxProvider>
   );
 }

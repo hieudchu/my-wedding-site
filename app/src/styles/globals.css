@@ -1285,34 +1285,5 @@ html[data-qr-back]::view-transition-new(root) { animation-duration: 320ms; }
   animation: qrPulse 2.4s ease-in-out infinite;
 }
 @keyframes qrPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(168, 128, 60, 0.45); } 50% { box-shadow: 0 0 0 9px rgba(168, 128, 60, 0); } }
-/* Nút nổi */
-.qr-chip {
-  position: fixed;
-  z-index: 150;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 12px 18px;
-  border: 1px solid rgba(216, 183, 120, 0.6);
-  border-radius: 999px;
-  background: rgba(74, 0, 11, 0.92);
-  color: #F6E9D2;
-  font: 600 13px/1 var(--sans);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transform: translate(-50%, 16px);
-  pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.qr-chip.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.qr-chip span { color: var(--gold-soft); }
 @media (prefers-reduced-motion: reduce) { .rsvp-open-card { animation: none; } }
 

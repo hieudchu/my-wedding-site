@@ -254,24 +254,26 @@ admin "Quét lại kho" (rescan) never picks them up as photos.
     before anything is uploaded; picking several uploads them centred.
 - Variant URLs carry `?v=` and are cached for a year (`max-age=31536000`), so a new
   upload is a new URL.
-- **Guests load photos and music from `/media/<path>?v=…` on the site's own domain, served by
-  Vercel's CDN** (12/2026, `buildPublicUrl` in `lib/storage.js`). Supabase Free allows 5 GB/month
-  of storage egress, *cached egress counts too*, and photos + the ~5 MB background tracks went
-  over it (Supabase warned that the Fair Use Policy applies from 2026-12-31). `vercel.json`
-  rewrites `/media/:path*` to the function **`api/media.mjs`**, which fetches the file from the
-  bucket and returns it with `CDN-Cache-Control` 1 year; the CDN then serves it and Supabase
-  sends each file only on a CDN miss. A plain external rewrite to Supabase does NOT work: every
-  Storage response has `set-cookie: __cf_bm` (Cloudflare) and Vercel never caches a response that
-  sets a cookie (measured: always `MISS`). The function always answers 200 with the whole file
-  (a 206 cannot be cached); later Range requests get 206 slices from the CDN copy, and Safari
-  plays music fine even from the 200. Missing files → 404 `no-store`. `vite.config.js` proxies
-  `/media` to Supabase for dev and `vite preview`. The **admin does not use `lib/storage.js`** and
-  keeps reading/writing Supabase directly. Do not point guest URLs back at Supabase.
-  `vercel.json` `regions: ["sin1"]` keeps functions next to the Supabase project (Singapore):
-  in the default iad1 every CDN miss went SG → US → HK edge (photo 1.3 s, track 2.6 s from
-  Vietnam). With sin1 a miss is ≈ a direct Supabase fetch, a hit ≈ 40–70 ms. On a low-traffic
-  site Vercel evicts often, so misses are common. Versioned `/media` URLs also get a 1-year
-  `immutable` browser cache.
+- **Guest music loads from `/media/<path>?v=…` on the site's own domain, served by Vercel's CDN;
+  guest photos load straight from Supabase** (12/2026, `buildPublicUrl` in `lib/storage.js`).
+  Supabase Free allows 5 GB/month of storage egress, *cached egress counts too*, and photos + the
+  3–5 MB background tracks went over it (Supabase warned that the Fair Use Policy applies from
+  2026-12-31). Music is most of it, so only `music/*` goes through Vercel: `vercel.json` rewrites
+  `/media/:path*` to the function **`api/media.mjs`**, which fetches the file from the bucket and
+  returns it with `CDN-Cache-Control` 1 year (+ 1-year `immutable` browser cache for `?v=` URLs).
+  A plain external rewrite to Supabase does NOT work: every Storage response has
+  `set-cookie: __cf_bm` (Cloudflare) and Vercel never caches a response that sets a cookie
+  (measured: always `MISS`). The function always answers 200 with the whole file (a 206 cannot be
+  cached); later Range requests get 206 slices from the CDN copy, and Safari plays music fine even
+  from the 200. Missing files → 404 `no-store`. `vercel.json` `regions: ["sin1"]` keeps the
+  function next to the Supabase project (in the default iad1 a miss went SG → US → HK: 2.6 s per
+  track). Photos went through `/media` too from 01 to 03/12 and were slower on the FIRST visit —
+  which is the only visit most guests make: on this low-traffic site Vercel evicts often (a new
+  visitor got `MISS` on every photo), while Supabase's Cloudflare has a Hanoi PoP. Photos are only
+  ~1–2.3 MB a visit (~2,300–3,700 visits per 5 GB). Music starts on its first bytes (cold Vercel
+  0.16–0.48 s, like Supabase). `vite.config.js` proxies `/media` for dev and `vite preview`. The
+  **admin does not use `lib/storage.js`** and reads/writes Supabase directly. Do not move music
+  back to Supabase; check Supabase Usage before moving photos to Vercel again.
 - Admin uploads shrink the stored original to **3000px** long edge (`compressImage`,
   `rotateFile`). It was 1600px until 11/2026: a portrait became 1067px wide, and a frame
   zoomed 1.6–1.7× in the framer then had too few pixels → guests saw blurry photos.

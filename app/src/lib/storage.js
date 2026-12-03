@@ -97,13 +97,28 @@ async function getCachedFolder(folder) {
  */
 function buildPublicUrl(path, version) {
   if (!path || !supabaseConfigured) return null;
-  // Qua CDN của Vercel, không tải thẳng từ Supabase (12/2026): gói Free của Supabase chỉ cho
-  // 5 GB/tháng dữ liệu kho gửi tới khách (kể cả qua CDN của Supabase), và ảnh + nhạc nền đã
-  // vượt mức đó. vercel.json chuyển /media/* sang kho Supabase và giữ bản sao 1 năm (đường
-  // dẫn đổi `?v=` mỗi khi thay file, nên giữ lâu vẫn đúng), nên Supabase chỉ gửi mỗi file
-  // vài lần; khách tải từ Vercel (100 GB/tháng). vite.config.js làm việc tương tự khi chạy máy.
-  const url = `/media/${path.split('/').map(encodeURIComponent).join('/')}`;
-  return version ? `${url}?v=${version}` : url;
+  // NHẠC qua CDN của Vercel, ẢNH thẳng từ Supabase (12/2026).
+  //
+  // Gói Free của Supabase chỉ cho 5 GB/tháng dữ liệu kho gửi tới khách (kể cả qua CDN của
+  // Supabase) và đã vượt — phần lớn là nhạc nền (3–5 MB mỗi bài, gần như lượt nào cũng phát).
+  // Nhạc đi /media/* → vercel.json → api/media.mjs, CDN Vercel giữ bản sao (100 GB/tháng).
+  //
+  // Ảnh từng đi đường đó (01–03/12) và chậm hơn ở lần mở ĐẦU TIÊN — mà khách gần như chỉ mở
+  // một lần: trang ít người vào nên CDN Vercel hay dọn bản sao (đo: mọi ảnh MISS với người mới),
+  // trong khi Cloudflare của Supabase có máy chủ tại Hà Nội và giữ bản sao tốt hơn. Ảnh chỉ
+  // ~1–2,3 MB/lượt → 5 GB đủ ~2.300–3.700 lượt/tháng. Nhạc phát ngay từ byte đầu (đo: byte đầu
+  // qua Vercel lúc MISS 0,16–0,48 s, ngang Supabase) nên chậm thêm chút không ai thấy.
+  if (path.startsWith('music/')) {
+    const url = `/media/${path.split('/').map(encodeURIComponent).join('/')}`;
+    return version ? `${url}?v=${version}` : url;
+  }
+  try {
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    if (!data?.publicUrl) return null;
+    return version ? `${data.publicUrl}?v=${version}` : data.publicUrl;
+  } catch {
+    return null;
+  }
 }
 
 /**

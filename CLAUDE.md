@@ -267,6 +267,11 @@ admin "Quét lại kho" (rescan) never picks them up as photos.
   plays music fine even from the 200. Missing files → 404 `no-store`. `vite.config.js` proxies
   `/media` to Supabase for dev and `vite preview`. The **admin does not use `lib/storage.js`** and
   keeps reading/writing Supabase directly. Do not point guest URLs back at Supabase.
+  `vercel.json` `regions: ["sin1"]` keeps functions next to the Supabase project (Singapore):
+  in the default iad1 every CDN miss went SG → US → HK edge (photo 1.3 s, track 2.6 s from
+  Vietnam). With sin1 a miss is ≈ a direct Supabase fetch, a hit ≈ 40–70 ms. On a low-traffic
+  site Vercel evicts often, so misses are common. Versioned `/media` URLs also get a 1-year
+  `immutable` browser cache.
 - Admin uploads shrink the stored original to **3000px** long edge (`compressImage`,
   `rotateFile`). It was 1600px until 11/2026: a portrait became 1067px wide, and a frame
   zoomed 1.6–1.7× in the framer then had too few pixels → guests saw blurry photos.

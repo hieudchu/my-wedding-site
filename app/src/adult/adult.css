@@ -1375,3 +1375,42 @@
 @media (prefers-reduced-motion: reduce) {
   .a-btn, .a-opt, .a-opt-ico, .a-field input, .a-field textarea, .a-nav, .a-burger i { transition: none; }
 }
+
+/* ═══ Hero chung với trang chính (03/12, chủ thiệp: "lấy y nguyên của hero main") ═══
+   Trang chính để hero bắt đầu ở mép trên màn, nằm dưới nav cố định và tự chừa var(--nav-h) — còn .a-page đã chừa
+   chỗ cho nav → kéo hero lên đúng bằng nav và cho hero chừa theo chiều cao nav của trang này. */
+.a-hero-main { margin-top: calc(-1 * var(--a-nav-h)); --nav-h: var(--a-nav-h); }
+/* nhũ vàng rơi nằm dưới chữ của thẻ đỏ */
+.a-hero-main .hero-title-card .a-flecks { z-index: 0; }
+.a-hero-main .hero-title-card .hero-title-body { position: relative; z-index: 1; }
+
+/* ── Chân trang = .footer của trang chính (03/12, chủ thiệp: "footer giống trang main nhưng không ghi tên cô dâu chú rể").
+   Footer.jsx names={false}: chỉ dấu + "ngày — nơi tiệc" + dòng cuối. Chuyển động của trang chính gắn trên
+   html[data-sfx] / html[data-dm] (usePhoneScrollFx, DeskMotion: không chạy ở /adult) → chép lại, khoá trong
+   .a-page[data-sfx]; data-in do AdultApp gắn khi chân trang lên quá 30 % màn. ── */
+.a-page .footer { padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 80px)); } /* chừa chỗ bong bóng Xác nhận */
+.a-page .footer[data-nonames] .meta { margin-top: 0; }
+/* Điện thoại: huy hiệu xoay vào chỗ, chữ trôi lên khi cuộn tới cuối (như mobile.css) */
+@media (max-width: 759.98px), (max-height: 520px), (max-width: 1199.98px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (max-width: 1439.98px) {
+  .a-page[data-sfx] .footer[data-sp] > img {
+    rotate: calc((1 - var(--sf, 1)) * -100deg);
+    scale: calc(0.7 + var(--sf, 1) * 0.3);
+    opacity: calc(var(--sf, 1) * 1.3 - 0.1);
+  }
+  .a-page[data-sfx] .footer[data-sp] > :not(img) {
+    opacity: calc(var(--sf, 1) * 1.6 - 0.45);
+    translate: 0 calc((1 - var(--sf, 1)) * 28px);
+  }
+}
+/* Tablet / fold / desktop: dấu sáp ấn xuống + vòng sáng, rồi ngày — nơi tiệc và dòng cuối hiện theo (desktop.css 8b, tablet.css) */
+@media (min-width: 760px) and (min-height: 521px) and (min-aspect-ratio: 5001/6000), (min-width: 1200px) and (min-height: 521px), (min-width: 600px) and (max-width: 759.98px) and (min-height: 521px), (min-width: 760px) and (max-width: 1199.98px) and (min-height: 521px) and (max-aspect-ratio: 5/6), (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 1439.98px) and (min-height: 521px) {
+  .a-page[data-sfx] .footer[data-sp] > :not(img) { opacity: 1; translate: none; }
+  .a-page[data-sfx] .footer[data-dv] .d-seal img { opacity: 0; }
+  .a-page[data-sfx] .footer[data-in] .d-seal img { opacity: 1; animation: d-seal-stamp 1.15s cubic-bezier(0.3, 0.6, 0.25, 1) both; }
+  .a-page[data-sfx] .footer[data-in] .d-seal::after { animation: d-seal-ring 1.3s ease-out 0.55s both; }
+  .a-page[data-sfx] .footer[data-dv] :is(.meta, .small) {
+    transition: opacity 0.9s ease 0.95s, transform 1s var(--ease-rise) 0.95s, letter-spacing 1.4s var(--ease-rise) 0.95s;
+  }
+  .a-page[data-sfx] .footer[data-dv] .small { transition-delay: 1.1s; }
+  .a-page[data-sfx] .footer[data-sp][data-dv]:not([data-in]) :is(.meta, .small) { opacity: 0; transform: translateY(10px); }
+}

@@ -5,8 +5,8 @@ import { formatDateParts } from '../lib/config';
 import { setManifest } from '../lib/storage';
 import { LightboxProvider } from '../components/Lightbox';
 import MediaImage from '../components/MediaImage';
-import ScriptName from '../components/ScriptName';
-import Tagline from '../components/Tagline';
+import Hero from '../components/Hero';
+import Footer from '../components/Footer';
 import AdultRSVP from './AdultRSVP';
 import { AFrame, ASeal, ARule } from './AdultDecor';
 import { adultScrollTo, useAdultScrollFx } from './useAdultScrollFx';
@@ -91,7 +91,7 @@ export default function AdultApp() {
   const pageRef = useRef(null);
   const [menu, setMenu] = useState(false);
   const [rsvpIn, setRsvpIn] = useState(false); // mục xác nhận đang trên màn → bong bóng lui đi
-  const [cueIn, setCueIn] = useState(true); // nút "Mời xem thiệp" ở hero đang trên màn → bong bóng chờ
+  const [cueIn, setCueIn] = useState(true); // thẻ đỏ hero còn chiếm đáy màn → bong bóng chờ
   useAdultScrollFx(pageRef);
 
   // Bong bóng "Xác nhận tham dự": nổi ở góc dưới suốt trang, trừ hai lúc:
@@ -113,6 +113,10 @@ export default function AdultApp() {
       const r = rsvp ? rsvp.getBoundingClientRect() : null;
       setCueIn(!!h && h.bottom > vh - 80);
       setRsvpIn(!!r && r.top < vh * 0.7 && r.bottom > 0);
+      // Chân trang lên quá 30 % màn → gắn data-in (một lần): dấu sáp ấn xuống như trang chính
+      // (trang chính dùng DeskMotion + IntersectionObserver; ở đây đo theo cuộn vì lý do trên).
+      const f = document.getElementById('cuoi-trang');
+      if (f && !f.hasAttribute('data-in') && f.getBoundingClientRect().top < vh * 0.7) f.setAttribute('data-in', '');
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
@@ -123,6 +127,17 @@ export default function AdultApp() {
     };
   }, []);
   const bubbleOff = rsvpIn || cueIn;
+
+  // Hero chung với trang chính, cả giờ (03/12, chủ thiệp: "dùng chung giờ đi"); bật "ready" sau khung đầu để thẻ chạy hiệu ứng vào
+  const [heroIn, setHeroIn] = useState(false);
+  useEffect(() => { const r = requestAnimationFrame(() => setHeroIn(true)); return () => cancelAnimationFrame(r); }, []);
+  const flecks = (
+    <div className="a-flecks" aria-hidden="true">
+      {Array.from({ length: 16 }, (_, i) => (
+        <i key={i} style={{ '--x': `${(i * 37 + 11) % 100}%`, '--y': `${(i * 53 + 7) % 90}%`, '--d': `${(i * 0.37) % 4}s`, '--s': (0.6 + ((i * 7) % 5) * 0.18).toFixed(2), '--r': `${(i * 47) % 360}deg` }} />
+      ))}
+    </div>
+  );
 
   useEffect(() => {
     document.title = `Thiệp mời · ${config.groomShort} & ${config.brideShort}`;
@@ -179,40 +194,12 @@ export default function AdultApp() {
         </nav>
 
         <main>
-          {/* ── Hero: thẻ đỏ như trang chính ─────────────────────── */}
-          <section className="a-hero" id="thiep-cuoi" data-sp="" aria-label="Thiệp cưới">
-            <div className="a-hcard">
-              <AFrame tone="wine" />
-              {(
-                <div className="a-flecks" aria-hidden="true">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <i key={i} style={{ '--x': `${(i * 37 + 11) % 100}%`, '--y': `${(i * 53 + 7) % 90}%`, '--d': `${(i * 0.37) % 4}s`, '--s': (0.6 + ((i * 7) % 5) * 0.18).toFixed(2), '--r': `${(i * 47) % 360}deg` }} />
-                  ))}
-                </div>
-              )}
-              <div className="a-hcard-body">
-                <div className="a-hkicker">
-                  <span className="a-hrule" />
-                  <span>{siteText.hero_kicker || 'Thiệp cưới'}</span>
-                  <span className="a-hrule" />
-                </div>
-                <h1 className="a-hnames a-script">
-                  <ScriptName full={siteText.couple_groom_full} short={config.groomShort} />
-                  <em>&amp;</em>
-                  <ScriptName full={siteText.couple_bride_full} short={config.brideShort} />
-                </h1>
-                <p className="a-htag"><Tagline text={siteText.gate_tagline} /></p>
-                <div className="a-hmeta">
-                  <span className="a-hm-date">{d.dd} · {d.mm} · {d.yyyy}</span>
-                  <span className="a-hm-place">{t.partyTime} — {siteText.hero_venue || config.venueName}</span>
-                </div>
-              </div>
-            </div>
-            <a className="a-cue" href="#thiep-moi" onClick={go('thiep-moi')}>
-              <span>Mời xem thiệp</span>
-              <i aria-hidden="true" />
-            </a>
-          </section>
+          {/* ── Hero: Y NGUYÊN hero trang chính (03/12, chủ thiệp: "lấy y nguyên của hero main") ──
+              thẻ đỏ khung vàng đôi + xấp ảnh cưới vuốt (điện thoại) / coverflow (desktop), chung component Hero.
+              Giữ lại của trang này: nhũ vàng rơi trong thẻ đỏ ("hoa rơi", .a-flecks). Giờ trên thẻ đỏ = giờ chung (wedding_time). */}
+          <div className="a-hero-main" id="thiep-cuoi">
+            <Hero config={config} siteText={siteText} visible={heroIn} extra={flecks} />
+          </div>
 
           {/* ── Một tấm thiệp: báo hỷ (trên) + mời (dưới) ───────── */}
           <div className="a-cards">
@@ -320,12 +307,9 @@ export default function AdultApp() {
           <span className="a-bubble-txt">Xác nhận tham dự</span>
         </a>
 
-        {/* ── Chân trang ───────────────────────────────────────── */}
-        <footer className="a-foot" id="cuoi-trang" data-sp="">
-          <img src="/assets/medallion-gold.png" alt="" loading="lazy" />
-          <p className="a-foot-thanks a-fx" data-sp="">Gia đình hai họ trân trọng cảm ơn</p>
-          <span className="a-foot-date">{d.dd} · {d.mm} · {d.yyyy}</span>
-        </footer>
+        {/* ── Chân trang: y như trang chính (components/Footer.jsx, dấu sáp + ngày — nơi tiệc + dòng cuối),
+              chỉ bỏ dòng tên cô dâu chú rể; nơi tiệc = nơi tiệc của trang này (03/12) ── */}
+        <Footer config={config} siteText={siteText} names={false} venue={t.venueTitle} id="cuoi-trang" />
       </div>
     </LightboxProvider>
   );

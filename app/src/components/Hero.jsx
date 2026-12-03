@@ -30,7 +30,7 @@ export default function Hero(props) {
  * (`svh`), không đọc `innerHeight`, nên thanh địa chỉ iOS co giãn không làm thẻ
  * đổi khổ. Chỉ gắn `<img>` cho thẻ đang xem và hai thẻ kề.
  */
-function PhoneHero({ config, siteText = {}, visible }) {
+function PhoneHero({ config, siteText = {}, visible, extra = null }) {
   const parts = formatDateParts(config.weddingDate);
   const { files: photos } = useMediaList('carousel');
   const total = 1 + photos.length;
@@ -115,6 +115,7 @@ function PhoneHero({ config, siteText = {}, visible }) {
             <div className="frame" />
             {/* Tablet / máy gập: khung đôi góc bậc như desktop (styles/tablet.css); điện thoại ẩn */}
             <HeroFrame light={false} />
+            {extra}
             <div className="hero-title-body">
               <div className="hero-kicker">
                 <span className="rule" />
@@ -199,7 +200,7 @@ function PhoneHero({ config, siteText = {}, visible }) {
  *       và giải mã xong trước khi trượt vào.
  * Nhánh `phone` cũ đã xoá vì StageHero không còn chạy trên điện thoại.
  */
-function StageHero({ config, siteText = {}, visible, vw, vh }) {
+function StageHero({ config, siteText = {}, visible, vw, vh, extra = null }) {
   const parts = formatDateParts(config.weddingDate);
   const { files: photos } = useMediaList('carousel');
   const openLightbox = useLightbox();
@@ -406,6 +407,7 @@ function StageHero({ config, siteText = {}, visible, vw, vh }) {
             <div className="frame" />
             {/* Desktop: khung đôi góc bậc + sáng theo chuột (desktop.css "2b"); màn khác ẩn */}
             <HeroFrame />
+            {extra}
             <div className="hero-title-body">
               <div className="hero-kicker">
                 <span className="rule" />

@@ -4,6 +4,9 @@ import { formatDateParts } from '../lib/config';
 import { formatVNPhone, toE164VN, GUEST_OPTIONS, guestLabel } from '../lib/phone';
 import { mqMatches, PHONE_QUERY, FX_PHONE_QUERY, useMediaQuery, useViewport } from '../hooks/useViewport';
 import { newToken, loadLocal, saveLocal, loadCookie, saveCookie } from '../lib/editToken';
+import ScriptName from './ScriptName';
+import { cameFromQr } from './intro/preload';
+import { forceFullIntro } from './intro/plan';
 
 const WISH_MAX = 500;
 
@@ -245,6 +248,7 @@ export default function RSVP({ config, siteText = {} }) {
   const [limited, setLimited] = useState(false);
 
   const parts = formatDateParts(config.weddingDate);
+  const [qr] = useState(cameFromQr);
 
   const picksRef = useRef(null);
   const sectionRef = useRef(null);
@@ -403,6 +407,13 @@ export default function RSVP({ config, siteText = {} }) {
       <figure className="rsvp-thanks-art">
         <CoupleLoop alt={`Tranh minh hoạ ${config.groomShort} và ${config.brideShort} bên bờ biển`} />
       </figure>
+      {/* Khách quét QR (12/2026, docs/qr-rsvp ý 3): điền xong mời mở thiệp đầy đủ — tải lại trang ở đầu, như khách mới
+          (phong bì + video mở đầu + nhạc) */}
+      {qr && (
+        <button type="button" className="rsvp-open-card" onClick={() => { forceFullIntro(); window.location.assign('/'); }}>
+          Mở thiệp cưới <span aria-hidden="true">▸</span>
+        </button>
+      )}
       <button type="button" className="rsvp-edit" onClick={() => { releaseHeight(); setSent(false); }}>
         {mode === 'no' ? 'Sửa lời chúc' : 'Sửa lại xác nhận'}
       </button>
@@ -422,6 +433,13 @@ export default function RSVP({ config, siteText = {} }) {
           </>
         )}
         <div className="rv" data-rv>
+          {/* Khách quét QR (docs/qr-rsvp ý 1): vừa mở phong bì là thấy ngay tên hai người + ngày cưới trên phần Xác nhận */}
+          {qr && (
+            <div className="rsvp-qr-head">
+              <span className="s"><ScriptName short={config.groomShort} /> <em>&amp;</em> <ScriptName short={config.brideShort} /></span>
+              <span className="d">{parts.dd} · {parts.mm} · {parts.yyyy}</span>
+            </div>
+          )}
           <span className="eyebrow">{siteText.rsvp_eyebrow || 'Xác nhận tham dự'}</span>
           <h2>
             {headingParts.length > 1

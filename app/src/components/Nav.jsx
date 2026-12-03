@@ -119,7 +119,9 @@ export default function Nav({ config, siteText = {}, visible }) {
       // nền chờ tới sự kiện 'hm-intro-end'. Lần chạm trong lúc chờ chỉ "mở khoá" thẻ audio cho
       // iOS: gọi play() trong chính cử chỉ của khách rồi pause() ngay cùng nhịp — chưa kịp ra
       // tiếng nhưng Safari đã ghi nhận khách cho phép, lát nữa phát không cần chạm lại.
-      if (document.documentElement.dataset.intro === 'on') {
+      // Phong bì QR (QrGate, html[data-qr-gate]) cũng giữ nhạc như vậy: chạm phong bì chỉ có tiếng giấy, nhạc nền vào
+      // nhẹ sau khi phong bì tan (chủ thiệp 12/2026 chọn cách 2)
+      if (document.documentElement.dataset.intro === 'on' || document.documentElement.dataset.qrGate !== undefined) {
         if (e && !unlocked && e.type !== 'pointerup') {
           unlocked = true;
           const pr = a.play();

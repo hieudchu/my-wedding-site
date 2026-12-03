@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { plan } from './plan';
+import { plan, pickKind } from './plan';
+import { mqMatches } from '../../hooks/useViewport';
 
 /**
  * Tải trước clip phong bì (01/12, chủ thiệp: "lúc chạy video bị khựng do load chậm", điện thoại 5G).
@@ -24,11 +25,16 @@ export const GV = '?v=20261202h';
 export const APPLE = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent)
   || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)));
 
-export function gateFiles(reveal, wide) {
+// Khách quét QR (qr = true): phong bì giống hệt lần đầu nhưng trong lòng in sẵn cảnh hai người ôm nhau (khung 8,75 s,
+// open-qr.*), để đoạn kết qr-end chạy tiếp liền mạch. Ảnh chờ và dấu sáp dùng chung với 'video' (vạt còn đóng).
+const QV = '?v=20261203r';
+export function gateFiles(reveal, wide, qr = false) {
   const name = reveal ? 'card' : 'video';
+  const clipName = qr ? 'qr' : name;
+  const cv = qr ? QV : GV;
   return {
     idle: wide ? `${A}idle-${name}-w.webp${GV}` : `${A}idle-${name}.jpg${GV}`,
-    clip: wide ? `${A}open-${name}-${APPLE ? 'wa.mp4' : 'w.webm'}${GV}` : `${A}open-${name}.mp4${GV}`,
+    clip: wide ? `${A}open-${clipName}-${APPLE ? 'wa.mp4' : 'w.webm'}${cv}` : `${A}open-${clipName}.mp4${cv}`,
     // dấu sáp cắt riêng từ ảnh chờ (seal_cutout.py): lúc clip đang tải nó "ấm dần" theo tiến độ (IntroGate .ig-warm)
     seal: `${A}seal-${name}${wide ? '-w' : ''}.webp${GV}`,
   };
@@ -37,6 +43,28 @@ export function gateFiles(reveal, wide) {
 // mạng quá chậm: thôi chờ, phát thẳng từ mạng như trước. 15 s (không phải 8): phong bì + dấu sáp ấm dần đã hiện sẵn,
 // cắt giữa chừng thì bỏ phí phần đã tải và clip phát từ mạng sẽ khựng
 const CLIP_WAIT_MS = 15000;
+
+/**
+ * Khách mở …/#rsvp (mã QR in trên thiệp, 12/2026, chủ thiệp chọn 1 + 3 + 4 của docs/qr-rsvp): không chiếu video, nhưng
+ * vẫn có phong bì + dấu sáp; chạm là vạt mở ra ảnh cưới rồi tan thẳng vào phần Xác nhận (QrGate). null = không phải QR.
+ */
+let qrPlanned;
+export function qrPlan() {
+  if (qrPlanned !== undefined) return qrPlanned;
+  qrPlanned = null;
+  if (typeof window === 'undefined' || window.location.pathname !== '/') return null;
+  if (decodeURIComponent(window.location.hash.slice(1)) !== 'rsvp') return null;
+  document.documentElement.dataset.qr = ''; // khách QR, kể cả khi không có phong bì (giảm chuyển động, mạng 2G)
+  if (mqMatches('(prefers-reduced-motion: reduce)')) return null;
+  const c = navigator.connection;
+  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return null;
+  qrPlanned = { qr: true, gate: true, pageReveal: false, kind: pickKind() };
+  return qrPlanned;
+}
+/** Đã quét QR vào trang này (giữ suốt lượt xem: dòng tên + ngày trên phần Xác nhận, nút nổi, nút mở thiệp). */
+export function cameFromQr() {
+  return typeof window !== 'undefined' && document.documentElement.dataset.qr !== undefined;
+}
 
 let clipP = null; // Promise<string|null>: blob: URL của clip, null = phát từ mạng
 // Tiến độ tải clip 0–1 (đọc luồng theo Content-Length; không có độ dài → ước theo thời gian, dừng ở 0,9)
@@ -64,13 +92,13 @@ function release() {
 
 export function startIntroPreload() {
   if (clipP) return;
-  const p = typeof window !== 'undefined' ? plan() : null;
+  const p = typeof window !== 'undefined' ? (plan() || qrPlan()) : null;
   if (!p || !p.gate || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') {
     clipP = Promise.resolve(null);
     release();
     return;
   }
-  const { idle, clip, seal } = gateFiles(p.pageReveal, p.kind !== 'portrait');
+  const { idle, clip, seal } = gateFiles(p.pageReveal, p.kind !== 'portrait', !!p.qr);
   try {
     const im = new Image(); im.fetchPriority = 'high'; im.src = idle;
     const sl = new Image(); sl.fetchPriority = 'high'; sl.src = seal;

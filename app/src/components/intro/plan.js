@@ -14,7 +14,7 @@ const SECTIONS = ['groom', 'bride', 'details', 'timeline', 'rsvp'];
 export const DUR_S = 12.9;
 export const JOIN_S = 1.2;
 
-function pickKind() {
+export function pickKind() {
   if (!mqMatches(PHONE_QUERY)) return 'desktop';
   return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
 }
@@ -22,6 +22,19 @@ function pickKind() {
 function readSeen() {
   try { return window.localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
 }
+const FORCE_KEY = 'hm-intro-force';
+/** Lần tải tới xem intro như khách mới (một lần). */
+export function forceFullIntro() {
+  try { window.sessionStorage.setItem(FORCE_KEY, '1'); } catch { /* chế độ riêng tư: thôi */ }
+}
+function takeForce() {
+  try {
+    const on = window.sessionStorage.getItem(FORCE_KEY) === '1';
+    if (on) window.sessionStorage.removeItem(FORCE_KEY);
+    return on;
+  } catch { return false; }
+}
+
 export function writeSeen() {
   try { window.localStorage.setItem(SEEN_KEY, '1'); } catch { /* chế độ riêng tư: bỏ qua */ }
 }
@@ -53,7 +66,9 @@ function makePlan() {
   const media = gate && kind === 'landscape' ? 'desktop' : kind;
   // Tải lại (chủ thiệp: chỉ một video): phong bì mở thẳng vào trang, không chiếu lại video
   // VITE_INTRO_ALWAYS=1 (chỉ bản build xem thử trên simulator, không bao giờ trên Vercel): tải lại vẫn như khách mới
-  const seen = readSeen() && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
+  // Khách quét QR bấm "Mở thiệp cưới" ở thẻ cảm ơn (QrGate / RSVP, 12/2026): xem lại như khách mới — phong bì + video
+  const forced = takeForce();
+  const seen = readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
     && !import.meta.env.VITE_INTRO_ALWAYS;
   if (seen && !gate) return null;
   // Nhạc nền của trang (Nav) chờ intro xong. Đặt ngay lúc quyết định, trước mọi effect.

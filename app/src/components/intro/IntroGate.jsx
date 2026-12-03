@@ -61,7 +61,7 @@ function ctaPlace(rect, wide) {
  * @param onCut   vạt nằm yên (GATE_CUT_S)
  * @param onDone  clip đã mờ hết: gỡ phong bì
  */
-export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut, onDone }) {
+export default function IntroGate({ rect, reveal, wide, qr = false, onOpen, onReveal, onCut, onDone }) {
   // Khổ ngang tải lại: thẻ trong phong bì là 3:2, thẻ trang rộng hơn → phong bì cũng mờ đi (như lần đầu) để
   // IntroVideo giãn thẻ đỏ ra đúng thẻ trang; khổ dọc giữ khung cuối rồi rời lớp phủ.
   const hold = reveal && !wide;
@@ -173,7 +173,7 @@ export default function IntroGate({ rect, reveal, wide, onOpen, onReveal, onCut,
   };
 
   const box = clipBox(rect, wide);
-  const files = gateFiles(reveal, wide);
+  const files = gateFiles(reveal, wide, qr);
   const idleSrc = files.idle;
   // undefined = còn đang tải blob: chưa gắn src (gắn URL mạng lúc này là tải clip hai lần)
   const clipSrc = blobUrl === undefined ? undefined : (blobUrl && !netSrc ? blobUrl : files.clip);

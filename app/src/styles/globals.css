@@ -934,9 +934,12 @@ html[data-qr][data-hero-quick] :is(.hm-track, .hero-stage).ready .hero-meta { an
 /* Có phong bì: khung là thẻ hero (khổ ngang: phần 3:2 giữa thẻ) — video chạy trong thẻ, viền vàng mảnh như khung
    cuối của clip mở; khổ dọc hết video thì hình tan thành đỏ TẠI CHỖ, bóng + viền thành đúng .hm-title.
    Khổ ngang / máy tính: phong bì tan thì khung bỏ .in-card, nở ra khung video lớn (viền vàng hai lớp ở trên). */
+/* opacity 0s (03/12, chủ thiệp: "đoạn nháy" lúc vạt mở xong → vào video): khung hiện TỨC THÌ dưới phong bì còn đục
+   (nằm đúng chỗ thẻ trong clip). Trước đây khung hiện dần 0,35 s cùng lúc phong bì mờ đi → hai lớp cùng nửa trong,
+   nền đỏ sẫm lộ ra, hình tối ~13 % rồi sáng lại. */
 .intro-video .intro-frame.in-card {
   border-radius: 4px;
-  transition: opacity 0.35s ease, box-shadow 0.9s ease;
+  transition: opacity 0s, box-shadow 0.9s ease;
   box-shadow:
     0 0 0 1px rgba(216, 183, 120, 0.55),
     0 2px 4px rgba(0, 0, 0, 0.55),

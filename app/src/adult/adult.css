@@ -32,7 +32,8 @@
   font-variant-numeric: lining-nums;
   overflow-x: clip;
 }
-.a-page p { margin: 0; }
+/* Trừ hero chung (03/12): .a-page p (0,1,1) đè margin auto của .hero-tagline → câu dưới tên lệch trái trên desktop/tablet */
+.a-page p:where(:not(.a-hero-main p)) { margin: 0; }
 .a-page main { display: block; }
 .a-dim { opacity: 0.6; }
 
@@ -1379,7 +1380,9 @@
 /* ═══ Hero chung với trang chính (03/12, chủ thiệp: "lấy y nguyên của hero main") ═══
    Trang chính để hero bắt đầu ở mép trên màn, nằm dưới nav cố định và tự chừa var(--nav-h) — còn .a-page đã chừa
    chỗ cho nav → kéo hero lên đúng bằng nav và cho hero chừa theo chiều cao nav của trang này. */
-.a-hero-main { margin-top: calc(-1 * var(--a-nav-h)); --nav-h: var(--a-nav-h); }
+/* Chữ trong hero chung kế thừa như ở trang chính (body: Inter, số kiểu mặc định), không theo Playfair của .a-page
+   (03/12: "THIỆP CƯỚI" bị đổi sang Playfair) */
+.a-hero-main { margin-top: calc(-1 * var(--a-nav-h)); --nav-h: var(--a-nav-h); font-family: var(--sans); font-variant-numeric: normal; color: var(--ink); }
 /* nhũ vàng rơi nằm dưới chữ của thẻ đỏ */
 .a-hero-main .hero-title-card .a-flecks { z-index: 0; }
 .a-hero-main .hero-title-card .hero-title-body { position: relative; z-index: 1; }
@@ -1413,4 +1416,9 @@
   }
   .a-page[data-sfx] .footer[data-dv] .small { transition-delay: 1.1s; }
   .a-page[data-sfx] .footer[data-sp][data-dv]:not([data-in]) :is(.meta, .small) { opacity: 0; transform: translateY(10px); }
+}
+/* Nav cao bằng nav trang chính ở màn ngang điện thoại / tablet (58px, sections.css) để hero chung nằm
+   đúng chỗ như trang chính (03/12: tablet ngang thẻ đỏ thấp hơn 14px, chữ lệch 7px) */
+@media (max-height: 520px) and (orientation: landscape), (hover: none) and (pointer: coarse) and (max-width: 1439.98px) and (orientation: landscape) {
+  .a-page { --a-nav-h: 58px; }
 }

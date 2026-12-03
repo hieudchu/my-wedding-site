@@ -70,6 +70,10 @@
     <title>Hiếu & Minh — Thiệp cưới</title>
     <meta name="description" content="Trân trọng kính mời quý vị và các bạn đến chia vui cùng chúng em trong ngày trọng đại." />
     <meta name="theme-color" content="#160607" />
+    <!-- 03/12 (chủ thiệp: "ẩn hẳn khỏi google"): thiệp gửi riêng, không cho lên Google. Link Zalo / QR vẫn chạy, ảnh
+         xem trước khi gửi link vẫn hiện (các app chat không đọc thẻ này). vercel.json còn gắn X-Robots-Tag cho mọi
+         đường dẫn; public/robots.txt CHO PHÉP đọc — chặn đọc thì Google không thấy noindex và giữ trang trong kết quả. -->
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
 
     <!-- Ảnh + chữ khi gửi link qua Messenger / Zalo / WhatsApp / Facebook. Các app này không
          chạy JS, chỉ đọc thẻ tĩnh ở đây, nên URL ảnh phải tuyệt đối. Ảnh: public/og-hieu-minh-1.jpg

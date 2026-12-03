@@ -1,0 +1,4 @@
+# Thiệp cưới gửi riêng: trang có thẻ noindex (index.html) và header X-Robots-Tag (vercel.json).
+# Không chặn đọc ở đây — Google phải đọc được trang mới thấy noindex và gỡ trang khỏi kết quả.
+User-agent: *
+Allow: /

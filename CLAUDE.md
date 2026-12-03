@@ -20,6 +20,8 @@ The old `hieu-minh-wedding.vercel.app` must stay on the project. Printed QR code
 - This matters because browser storage is per origin. A plain 308 would make returning guests look new and produce duplicate RSVPs.
 - Do not replace this script with a server redirect.
 
+**Hidden from search engines (2026-12-03, owner: "ẩn hẳn khỏi google").** `index.html` (and so the built `adult.html`) has `<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">`, and `vercel.json` sends the same `X-Robots-Tag` on every path, on both domains. `app/public/robots.txt` deliberately **allows** crawling: if Google cannot fetch a page it never sees the noindex and keeps the URL. Link previews on Zalo / Messenger are not affected (chat apps ignore these tags).
+
 ## IMPORTANT: Active Codebase
 
 **The production app lives in `app/`** — a React + Vite + Supabase build.

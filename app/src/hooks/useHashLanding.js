@@ -35,12 +35,8 @@ export function useHashLanding() {
     ro.observe(document.body);
     pin();
 
-    // Khách QR (QrGate): phong bì phủ trên — chạm phong bì không phải "khách tự cuộn", cứ giữ chỗ; phong bì tan
-    // (hm-qr-done) thì giữ thêm một khoảng PIN_MS như lúc vừa vào trang
-    const gateOn = () => document.documentElement.dataset.qrGate !== undefined;
-    const stop = (e) => {
+    const stop = () => {
       if (done) return;
-      if (gateOn() && e) return;
       done = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -49,11 +45,7 @@ export function useHashLanding() {
     };
     const STOP_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     STOP_EVENTS.forEach((ev) => window.addEventListener(ev, stop, { capture: true, passive: true }));
-    let timer = 0;
-    const arm = () => { clearTimeout(timer); timer = setTimeout(function tick() { if (gateOn()) { timer = setTimeout(tick, 500); return; } stop(); }, PIN_MS); };
-    arm();
-    const afterGate = () => { if (!done) { pin(); arm(); } };
-    window.addEventListener('hm-qr-done', afterGate);
-    return () => { window.removeEventListener('hm-qr-done', afterGate); stop(); };
+    const timer = setTimeout(stop, PIN_MS);
+    return stop;
   }, []);
 }

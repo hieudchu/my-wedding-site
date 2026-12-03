@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { plan, pickKind, qrSeen } from './plan';
+import { plan } from './plan';
 import { mqMatches } from '../../hooks/useViewport';
 
 /**
@@ -44,24 +44,6 @@ export function gateFiles(reveal, wide, qr = false) {
 // cắt giữa chừng thì bỏ phí phần đã tải và clip phát từ mạng sẽ khựng
 const CLIP_WAIT_MS = 15000;
 
-/**
- * Khách mở …/#rsvp (mã QR in trên thiệp, 12/2026, chủ thiệp chọn 1 + 3 + 4 của docs/qr-rsvp): không chiếu video, nhưng
- * vẫn có phong bì + dấu sáp; chạm là vạt mở ra ảnh cưới rồi tan thẳng vào phần Xác nhận (QrGate). null = không phải QR.
- */
-let qrPlanned;
-export function qrPlan() {
-  if (qrPlanned !== undefined) return qrPlanned;
-  qrPlanned = null;
-  if (typeof window === 'undefined' || window.location.pathname !== '/') return null;
-  if (decodeURIComponent(window.location.hash.slice(1)) !== 'rsvp') return null;
-  document.documentElement.dataset.qr = ''; // khách QR, kể cả khi không có phong bì (giảm chuyển động, mạng 2G)
-  if (qrSeen()) return null; // đã xem phong bì QR trên máy này: lần sau đi đường của plan() (qrReturn)
-  if (mqMatches('(prefers-reduced-motion: reduce)')) return null;
-  const c = navigator.connection;
-  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return null;
-  qrPlanned = { qr: true, gate: true, pageReveal: false, kind: pickKind() };
-  return qrPlanned;
-}
 /** Đã quét QR vào trang này (giữ suốt lượt xem: dòng tên + ngày trên phần Xác nhận, nút nổi, nút mở thiệp). */
 export function cameFromQr() {
   return typeof window !== 'undefined' && document.documentElement.dataset.qr !== undefined;
@@ -93,7 +75,7 @@ function release() {
 
 export function startIntroPreload() {
   if (clipP) return;
-  const p = typeof window !== 'undefined' ? (plan() || qrPlan()) : null;
+  const p = typeof window !== 'undefined' ? plan() : null;
   if (!p || !p.gate || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') {
     clipP = Promise.resolve(null);
     release();

@@ -35,17 +35,10 @@ function takeForce() {
   } catch { return false; }
 }
 
-// Khách quét QR (12/2026, chủ thiệp: "khách sẽ là trải nghiệm 1-time"): lần đầu trên máy này = phong bì QR + cảnh ôm
-// nhau (QrGate). Từ lần sau (tải lại, quét lại) KHÔNG video: đi như trang gốc lúc tải lại — phong bì mở ra thẻ đỏ,
-// hero, chữ hero — rồi tự lướt thẳng xuống phần Xác nhận (useQrReturn).
-const QR_SEEN_KEY = 'hm-qr-seen';
-const QR_RETURN_KEY = 'hm-qr-return'; // sessionStorage: đang giữa lượt "quay lại" (đã bỏ #rsvp khỏi URL) — tải lại vẫn vậy
-export function qrSeen() {
-  try { return window.localStorage.getItem(QR_SEEN_KEY) === '1'; } catch { return false; }
-}
-export function writeQrSeen() {
-  try { window.localStorage.setItem(QR_SEEN_KEY, '1'); } catch { /* chế độ riêng tư: lần sau vẫn như lần đầu */ }
-}
+// Khách quét QR …/#rsvp (12/2026, chủ thiệp: "bỏ hẳn phần video đi, làm giống reload đi cho nhanh"): KHÔNG video, kể
+// cả lần đầu — đi như trang gốc lúc tải lại (phong bì mở ra thẻ đỏ, hero, chữ hero) rồi tự lướt thẳng xuống phần Xác
+// nhận (useQrReturn). Intro đầy đủ chỉ khi khách bấm "Xem thiệp cưới" (tab mới "/", forceFullIntro).
+const QR_RETURN_KEY = 'hm-qr-return'; // sessionStorage: đang giữa lượt QR (đã bỏ #rsvp khỏi URL) — tải lại vẫn vậy
 /** Lượt quay lại đã tới phần Xác nhận: trả #rsvp về URL (tải lại → lại đi đường này). */
 export function endQrReturn() {
   try { window.sessionStorage.removeItem(QR_RETURN_KEY); } catch { /* thôi */ }
@@ -76,8 +69,8 @@ function makePlan() {
   if (window.location.pathname !== '/') return null;
   // Link có neo (mã QR …/#rsvp): không chiếu, khách tới thẳng mục cần
   const hash = decodeURIComponent(window.location.hash.slice(1));
-  // …/#rsvp lần thứ hai trở đi trên máy này (hoặc tải lại giữa lượt đó): intro như tải lại rồi tự lướt xuống
-  const qrReturn = (hash === 'rsvp' && qrSeen()) || (hash === '' && qrReturnPending());
+  // …/#rsvp (hoặc tải lại giữa lượt đó): intro như tải lại rồi tự lướt xuống
+  const qrReturn = hash === 'rsvp' || (hash === '' && qrReturnPending());
   if (SECTIONS.includes(hash) && !qrReturn) return null;
 
   const kind = pickKind();
@@ -91,13 +84,15 @@ function makePlan() {
     // Bỏ #rsvp khỏi URL suốt lượt này: trình duyệt không tự nhảy tới neo, trang đứng ở hero dưới phong bì
     try { window.sessionStorage.setItem(QR_RETURN_KEY, '1'); } catch { /* thôi */ }
     if (window.location.hash) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`);
+    // Tải lại: trình duyệt tự đưa trang về chỗ cũ (phần Xác nhận) SAU lệnh cuộn lên đầu này → khách không thấy hero
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   // Khổ ngang dùng video máy tính (16:9): một bộ clip phong bì cho cả hai khổ ngang
   const media = gate && kind === 'landscape' ? 'desktop' : kind;
   // Tải lại (chủ thiệp: chỉ một video): phong bì mở thẳng vào trang, không chiếu lại video
   // VITE_INTRO_ALWAYS=1 (chỉ bản build xem thử trên simulator, không bao giờ trên Vercel): tải lại vẫn như khách mới
-  // Khách quét QR bấm "Mở thiệp cưới" ở thẻ cảm ơn (QrGate / RSVP, 12/2026): xem lại như khách mới — phong bì + video
+  // Khách quét QR bấm "Xem thiệp cưới" / "Mở thiệp cưới" (QrChip / RSVP, 12/2026, mở tab mới): xem lại như khách mới — phong bì + video
   const forced = !qrReturn && takeForce();
   const seen = qrReturn || (readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
     && !import.meta.env.VITE_INTRO_ALWAYS);

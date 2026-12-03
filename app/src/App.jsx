@@ -16,7 +16,6 @@ import Footer from './components/Footer';
 import DeskMotion from './components/DeskMotion';
 import ScrollHint from './components/ScrollHint';
 import IntroVideo from './components/intro/IntroVideo';
-import QrGate from './components/intro/QrGate';
 import QrChip from './components/QrChip';
 import { LightboxProvider } from './components/Lightbox';
 import { setManifest } from './lib/storage';
@@ -85,7 +84,6 @@ export default function App() {
         music={introMusic(siteText)}
       />
       {/* Khách quét QR (…/#rsvp): phong bì mở thẳng vào phần Xác nhận, nút nổi "Xem thiệp cưới" (docs/qr-rsvp 1 + 3 + 4) */}
-      <QrGate enabled={loading ? null : siteText.intro_video !== 'off'} />
       <Nav config={config} siteText={siteText} visible={entered} />
       <Hero config={config} siteText={siteText} visible={entered} />
       <ScrollHint enabled={isPhone} />

@@ -17,18 +17,16 @@ export default function QrChip() {
   useEffect(() => {
     if (!qr) return undefined;
     const root = document.documentElement;
-    const busy = () => root.dataset.qrGate !== undefined || root.dataset.intro !== undefined || root.dataset.qrGlide !== undefined;
+    const busy = () => root.dataset.intro !== undefined || root.dataset.qrGlide !== undefined;
     let t = 0;
     const check = () => { clearTimeout(t); t = setTimeout(() => { if (!busy()) setReady(true); else check(); }, 400); };
     check();
     const onSent = () => setSent(true);
     window.addEventListener('hm-rsvp-sent', onSent);
-    window.addEventListener('hm-qr-done', check);
     window.addEventListener('hm-qr-arrived', check);
     return () => {
       clearTimeout(t);
       window.removeEventListener('hm-rsvp-sent', onSent);
-      window.removeEventListener('hm-qr-done', check);
       window.removeEventListener('hm-qr-arrived', check);
     };
   }, []);

@@ -29,6 +29,7 @@ const FADE_MS = 650;
 const SETTLE_DELAY_MS = 250; // dự phòng settleTransform: khung co về thẻ trước, rồi mới mờ
 const POSTER_HOLD_MS = 700;
 const WAIT_CAP_MS = 2500; // đọc cài đặt bật/tắt quá lâu → coi như bật
+const QR_MUSIC_AFTER_MS = 1000; // khách QR: tới phần Xác nhận rồi 1 s mới vào nhạc nền
 const MUSIC_GAP_MS = 3000; // chủ thiệp: nhạc nền của trang nghỉ một nhịp rồi mới vào nhẹ
 // Kết (chủ thiệp): CHÍNH KHUNG video thành thẻ thiệp thật ở đúng chỗ của nó, hình tan thành đỏ #4A000B.
 // Video dừng ngay trước đoạn "thu vào thẻ" có sẵn trong video (khung lồng khung / phóng to rồi thu lại đều bị chê).
@@ -341,12 +342,14 @@ export default function IntroVideo({ ready, enabled, music }) {
       delete document.documentElement.dataset.intro;
       window.dispatchEvent(new CustomEvent('hm-intro-end', { detail: { soft: shown } })); // soft: nhạc nền to dần
     };
-    // Khách QR quay lại (chủ thiệp 12/2026 "bật khi vào tới rsvp"): nhạc nền vào đúng lúc tự lướt tới phần Xác nhận
-    // (useQrReturn 'hm-qr-arrived'); dự phòng 8 s nếu lướt không xảy ra
+    // Khách QR (chủ thiệp 12/2026 "xuống tới rsvp thì đợi 1s rồi bật nhạc"): nhạc nền vào 1 s sau khi tự lướt tới
+    // phần Xác nhận (useQrReturn 'hm-qr-arrived'); dự phòng 9 s nếu lướt không xảy ra
     if (p.qrReturn && shown) {
-      window.addEventListener('hm-qr-arrived', end, { once: true });
-      const cap = setTimeout(end, 8000);
-      return () => { clearTimeout(cap); window.removeEventListener('hm-qr-arrived', end); };
+      let wait = 0;
+      const arrived = () => { wait = setTimeout(end, QR_MUSIC_AFTER_MS); };
+      window.addEventListener('hm-qr-arrived', arrived, { once: true });
+      const cap = setTimeout(end, 9000);
+      return () => { clearTimeout(cap); clearTimeout(wait); window.removeEventListener('hm-qr-arrived', arrived); };
     }
     const t = setTimeout(end, shown ? Math.max(0, (musicOn.current ? MUSIC_FADE_S * 1000 : 0) - FADE_MS) + MUSIC_GAP_MS : 0);
     return () => clearTimeout(t);

@@ -12,6 +12,7 @@ import RSVPList from './sections/RSVPList';
 import AdultRSVPList from './sections/AdultRSVPList';
 import AdultShareImage from './sections/AdultShareImage';
 import WishList from './sections/WishList';
+import QRCodePage from './sections/QRCodePage';
 import './admin.css';
 import './admin-isolation.css';
 
@@ -26,6 +27,8 @@ const NAV_ITEMS = [
   { path: '/admin/rsvp', label: 'Khách xác nhận · RSVP', icon: '&#9993;' },
   { path: '/admin/rsvp-adult', label: 'Khách bố mẹ mời · RSVP adult', icon: '&#10059;' },
   { path: '/admin/wishes', label: 'Lời chúc · Wishes', icon: '&#9734;' },
+  { divider: true },
+  { path: '/admin/qr', label: 'Mã QR · QR code', icon: '&#9638;' },
 ];
 
 export default function AdminApp() {
@@ -95,6 +98,7 @@ export default function AdminApp() {
       );
     }
     if (path === '/admin/wishes') return <WishList />;
+    if (path === '/admin/qr') return <QRCodePage />;
     return <GeneralSettings adminConfig={adminConfig} />;
   };
 

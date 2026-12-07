@@ -98,7 +98,10 @@ from the admin area.
 - `app/src/components/` — One component per section file
 - `app/src/hooks/` — Custom hooks
 - `app/src/lib/` — Supabase client, config, media manifest, storage, upload queue
-- `app/src/admin/` — Admin area (single user; low design value)
+- `app/src/admin/` — Admin area (single user; low design value). `/admin/qr` (`sections/QRCodePage.jsx`, 2026-12-07) shows and
+  downloads the parents' QR (`public/assets/qr/`: HM-seal PNG + plain SVG, both → `https://hieu-minh-wedding.com/thiep-moi`).
+  The images are pre-made (segno, error level H), not generated in the browser — to change the link, remake them and re-scan with
+  Apple Vision + zxing (OpenCV can't read the rounded finder eyes).
 - `app/src/styles/globals.css` — Tokens, reset, keyframes, Nav, music player, lightbox
 - `app/src/styles/sections.css` — Per-section styling, animations, responsive
 - `app/src/styles/desktop.css` — Desktop redesign (11/2026, Claude Design bundle

@@ -11,6 +11,8 @@ import HeroFrame from './HeroFrame';
 import { useIntroIdle } from './intro/preload';
 
 const pad2 = (n) => String(n).padStart(2, '0');
+// photos={false}: chỉ thẻ chữ, không ảnh / bộ đếm / mũi tên (trang /adult, 07/12, chủ thiệp: "không có phần xem ảnh")
+const NO_PHOTOS = [];
 
 /**
  * Hai cách trình bày, chọn theo `PHONE_QUERY`:
@@ -30,9 +32,10 @@ export default function Hero(props) {
  * (`svh`), không đọc `innerHeight`, nên thanh địa chỉ iOS co giãn không làm thẻ
  * đổi khổ. Chỉ gắn `<img>` cho thẻ đang xem và hai thẻ kề.
  */
-function PhoneHero({ config, siteText = {}, visible, extra = null }) {
+function PhoneHero({ config, siteText = {}, visible, extra = null, photos: withPhotos = true }) {
   const parts = formatDateParts(config.weddingDate);
-  const { files: photos } = useMediaList('carousel');
+  const { files: allPhotos } = useMediaList('carousel');
+  const photos = withPhotos ? allPhotos : NO_PHOTOS;
   const total = 1 + photos.length;
   const openLightbox = useLightbox();
 
@@ -107,7 +110,7 @@ function PhoneHero({ config, siteText = {}, visible, extra = null }) {
   };
 
   return (
-    <section className="hero hero--phone" id="hero" data-sp="" aria-roledescription="carousel" aria-label="Ảnh cưới">
+    <section className={`hero hero--phone${withPhotos ? '' : ' hero--solo'}`} id="hero" data-sp="" aria-roledescription={withPhotos ? 'carousel' : undefined} aria-label={withPhotos ? 'Ảnh cưới' : 'Thiệp cưới'}>
       <div ref={trackRef} className={`hm-track ${visible ? 'ready' : ''}`}>
         {/* Thẻ 0 — thiệp chữ */}
         <div className="hm-slide">
@@ -200,9 +203,10 @@ function PhoneHero({ config, siteText = {}, visible, extra = null }) {
  *       và giải mã xong trước khi trượt vào.
  * Nhánh `phone` cũ đã xoá vì StageHero không còn chạy trên điện thoại.
  */
-function StageHero({ config, siteText = {}, visible, vw, vh, extra = null }) {
+function StageHero({ config, siteText = {}, visible, vw, vh, extra = null, photos: withPhotos = true }) {
   const parts = formatDateParts(config.weddingDate);
-  const { files: photos } = useMediaList('carousel');
+  const { files: allPhotos } = useMediaList('carousel');
+  const photos = withPhotos ? allPhotos : NO_PHOTOS;
   const openLightbox = useLightbox();
 
   const [slide, setSlide] = useState(0);
@@ -381,7 +385,7 @@ function StageHero({ config, siteText = {}, visible, vw, vh, extra = null }) {
   }, [bgSrc, bg.cur]);
 
   return (
-    <section className="hero" id="hero">
+    <section className={`hero${withPhotos ? '' : ' hero--solo'}`} id="hero">
       {/* Nền mờ chỉ để trang trí: máy không đọc được bản nén thì ẩn đi, không hiện ô ảnh hỏng */}
       {bg.prev && <img key={bg.prev} className="hero-bg" src={bg.prev} alt="" aria-hidden="true" onError={hideBroken} />}
       {bg.cur && <img key={bg.cur} className={`hero-bg ${bg.prev ? 'is-in' : ''}`} src={bg.cur} alt="" aria-hidden="true" onError={hideBroken} />}

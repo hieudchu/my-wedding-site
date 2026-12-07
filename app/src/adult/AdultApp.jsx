@@ -198,7 +198,7 @@ export default function AdultApp() {
               thẻ đỏ khung vàng đôi + xấp ảnh cưới vuốt (điện thoại) / coverflow (desktop), chung component Hero.
               Giữ lại của trang này: nhũ vàng rơi trong thẻ đỏ ("hoa rơi", .a-flecks). Giờ trên thẻ đỏ = giờ chung (wedding_time). */}
           <div className="a-hero-main" id="thiep-cuoi">
-            <Hero config={config} siteText={siteText} visible={heroIn} extra={flecks} />
+            <Hero config={config} siteText={siteText} visible={heroIn} extra={flecks} photos={false} />
           </div>
 
           {/* ── Một tấm thiệp: báo hỷ (trên) + mời (dưới) ───────── */}

@@ -60,8 +60,9 @@ from the admin area.
   both families** send to their colleagues and bosses. Red hero card → one paper invitation card
   (two columns on desktop) → one album-mounted photo → RSVP (name + attending yes/no + optional
   message) → footer, plus a floating "Xác nhận tham dự" bubble. No music/timeline/countdown.
-  Since 2026-12-03 the hero is the main site's `Hero` (same photos, card, counter and time =
-  `wedding_time`; owner: "lấy y nguyên của hero main", "dùng chung giờ đi") inside `.a-hero-main`
+  Since 2026-12-03 the hero is the main site's `Hero` (same card and time = `wedding_time`; owner:
+  "lấy y nguyên của hero main", "dùng chung giờ đi"); since 2026-12-07 with `photos={false}` (title
+  card only: no photos, counter, arrows or dots, `.hero--solo`; owner: "không có phần xem ảnh") inside `.a-hero-main`
   (negative margin = `--a-nav-h`, `--nav-h` overridden), with the page's gold flecks passed in through
   `Hero`'s `extra` prop ("hoa rơi thì để lại"); the paper card below still shows `adult_party_time`.
   The footer is the main `Footer` with `names={false}` and `venue={adult_venue_title}` (owner: "giống

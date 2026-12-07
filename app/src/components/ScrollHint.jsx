@@ -79,11 +79,11 @@ const DUST = (() => {
 // Ghi nhớ theo từng tab (sessionStorage): tải lại vẫn nhớ, tab mới thì quên.
 // Bản cũ lưu ở localStorage (nhớ mãi) — xoá đi để máy đã từng cuộn lại được nhắc.
 try { localStorage.removeItem(KEY); } catch { /* bỏ qua */ }
-function learned() {
-  try { return sessionStorage.getItem(KEY) === 'learned'; } catch { return false; }
+function learned(key) {
+  try { return sessionStorage.getItem(key) === 'learned'; } catch { return false; }
 }
-function setLearned() {
-  try { sessionStorage.setItem(KEY, 'learned'); } catch { /* bỏ qua */ }
+function setLearned(key) {
+  try { sessionStorage.setItem(key, 'learned'); } catch { /* bỏ qua */ }
 }
 const isTouch = () => mqMatches('(pointer: coarse)') || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
 
@@ -103,13 +103,21 @@ function measure() {
   };
 }
 
-export default function ScrollHint({ enabled }) {
+/*
+ * Trang /adult dùng lại y nguyên (07/12, chủ thiệp: "thêm cả scroll tip của trang main vào trang bố mẹ"),
+ * chỉ khác chỗ: mục xác nhận (rsvpId), phần kế hero (nextId), nav (navSel), nơi gắn cờ "nav đang tự cuộn"
+ * (pinRoot: trang bố mẹ khoá cờ trên .a-page, không ghi lên html) và khoá nhớ riêng (storeKey).
+ */
+export default function ScrollHint({
+  enabled, rsvpId = 'rsvp', nextId = 'groom', navSel = '.nav', pinRoot = null, storeKey = KEY,
+}) {
   const [hint, setHint] = useState(null); // { id, light, off, vars }
 
   useEffect(() => {
-    if (!enabled || !isTouch() || learned()) return undefined;
+    if (!enabled || !isTouch() || learned(storeKey)) return undefined;
     const now = () => performance.now();
     const root = document.documentElement;
+    const pin = () => (pinRoot && document.querySelector(pinRoot)) || root;
     const S = { ready: null, last: 0, shown: 0, on: false, down: false, moved: false, upAt: -1e9, top: window.scrollY, own: 0, auto: false, x0: 0, y0: 0, t: 0, done: false };
     const timers = new Set();
     const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
@@ -133,7 +141,7 @@ export default function ScrollHint({ enabled }) {
     };
     const stop = () => {
       S.done = true;
-      setLearned();
+      setLearned(storeKey);
       hide();
     };
 
@@ -144,7 +152,7 @@ export default function ScrollHint({ enabled }) {
       if (Math.abs(d) < 2) return;
       S.last = now();
       if (S.on) hide();
-      const navPin = Number(root.getAttribute('data-nav-pin')) > Date.now(); // nav đang tự cuộn
+      const navPin = Number(pin().getAttribute('data-nav-pin')) > Date.now(); // nav đang tự cuộn
       if (!S.auto && !navPin && d > 0) {
         S.own += d;
         if (S.own > window.innerHeight * 0.5) stop();
@@ -161,11 +169,15 @@ export default function ScrollHint({ enabled }) {
       if (e.target instanceof Element && e.target.closest('button, a, input, textarea, select, label, [role="button"], .lb-overlay')) { hide(); return; }
       hide();
       S.auto = true;
-      root.setAttribute('data-nav-pin', String(Date.now() + 1600)); // nav không trốn khi tự cuộn
+      pin().setAttribute('data-nav-pin', String(Date.now() + 1600)); // nav không trốn khi tự cuộn
       // Đang ở hero: cuộn tới đúng đầu phần chú rể; ở đoạn khác: xuống thêm gần một màn
-      const next = window.scrollY < window.innerHeight * 0.5 ? document.getElementById('groom') : null;
-      const navH = document.querySelector('.nav')?.offsetHeight || 0;
-      const top = next ? next.getBoundingClientRect().top + window.scrollY - navH : window.scrollY + window.innerHeight * 0.8;
+      const next = window.scrollY < window.innerHeight * 0.5 ? document.getElementById(nextId) : null;
+      const navH = document.querySelector(navSel)?.offsetHeight || 0;
+      // Vị trí bố cục (offsetTop), không theo getBoundingClientRect: thẻ giấy trang bố mẹ đang trượt lên theo cuộn
+      // (translateY) nên đo khung sẽ cuộn quá ~35px, thẻ chui dưới nav. Phần tử không biến đổi thì hai cách như nhau.
+      let docTop = 0;
+      for (let e = next; e; e = e.offsetParent) docTop += e.offsetTop;
+      const top = next ? docTop - navH : window.scrollY + window.innerHeight * 0.8;
       window.scrollTo({ top, behavior: 'smooth' });
       later(() => { S.auto = false; S.last = now(); }, 1200);
     };
@@ -178,7 +190,7 @@ export default function ScrollHint({ enabled }) {
       const vh = window.innerHeight;
       if (window.scrollY + vh >= document.documentElement.scrollHeight - 8) return true; // cuối trang
       const seen = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top < vh * 0.75 && r.bottom > 0; };
-      if (seen(document.getElementById('rsvp')) || seen(document.querySelector('footer, .footer'))) return true; // Xác nhận, chân trang
+      if (seen(document.getElementById(rsvpId)) || seen(document.querySelector('footer, .footer'))) return true; // Xác nhận, chân trang
       if (document.querySelector('.lb-overlay')) return true; // đang xem ảnh phóng to
       const a = document.activeElement;
       if (a && (a.matches('input, textarea, select') || a.isContentEditable)) return true; // đang gõ
@@ -215,7 +227,7 @@ export default function ScrollHint({ enabled }) {
       window.removeEventListener('resize', onResize);
       setHint(null);
     };
-  }, [enabled]);
+  }, [enabled, rsvpId, nextId, navSel, pinRoot, storeKey]);
 
   if (!hint) return null;
   const u = (v) => `${(v * U).toFixed(1)}px`;

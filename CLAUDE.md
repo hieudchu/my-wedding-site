@@ -69,6 +69,10 @@ from the admin area.
   trang main nhưng vẫn không ghi tên cô dâu chú rể"); its motion is copied into `adult.css` under
   `.a-page[data-sfx]` (no `html[data-sfx]`/`html[data-dm]` here) and `AdultApp` sets `data-in` on scroll.
   The old `.a-hero`/`.a-hcard`/`.a-cue`/`.a-foot` CSS is unused.
+  The main page's scroll hint runs here too (2026-12-07, owner: "thêm cả scroll tip của trang main"):
+  `<ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page"
+  storeKey="hm-scroll-hint-adult" />`; a tap on the hero scrolls to the paper card by layout position
+  (`offsetTop`), because the card is still translated by its scroll motion when measured.
   Lazy route in `main.jsx`, code in `app/src/adult/` (`AdultApp.jsx`, `AdultRSVP.jsx`,
   `AdultDecor.jsx` SVG frame/sprig/seal, `useAdultScrollFx.js`, `adult.css` with `a-` classes, no
   `PHONE_QUERY`; motion flags live on `.a-page`, never on `html`). Scroll with `adultScrollTo`,

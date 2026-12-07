@@ -7,6 +7,8 @@ import { LightboxProvider } from '../components/Lightbox';
 import MediaImage from '../components/MediaImage';
 import Hero from '../components/Hero';
 import Footer from '../components/Footer';
+import ScrollHint from '../components/ScrollHint';
+import { useViewport } from '../hooks/useViewport';
 import AdultRSVP from './AdultRSVP';
 import { AFrame, ASeal, ARule } from './AdultDecor';
 import { adultScrollTo, useAdultScrollFx } from './useAdultScrollFx';
@@ -88,6 +90,7 @@ export default function AdultApp() {
   const parents = useParents();
   const d = formatDateParts(config.weddingDate);
   const t = adultText(siteText, config);
+  const { isPhone } = useViewport();
   const pageRef = useRef(null);
   const [menu, setMenu] = useState(false);
   const [rsvpIn, setRsvpIn] = useState(false); // mục xác nhận đang trên màn → bong bóng lui đi
@@ -310,6 +313,8 @@ export default function AdultApp() {
         {/* ── Chân trang: y như trang chính (components/Footer.jsx, dấu sáp + ngày — nơi tiệc + dòng cuối),
               chỉ bỏ dòng tên cô dâu chú rể; nơi tiệc = nơi tiệc của trang này (03/12) ── */}
         <Footer config={config} siteText={siteText} names={false} venue={t.venueTitle} id="cuoi-trang" />
+        {/* Gợi ý cuộn xuống của trang chính (bàn tay + nhũ vàng), 07/12 */}
+        <ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page" storeKey="hm-scroll-hint-adult" />
       </div>
     </LightboxProvider>
   );

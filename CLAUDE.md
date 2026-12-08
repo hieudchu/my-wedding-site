@@ -69,6 +69,12 @@ from the admin area.
   trang main nhưng vẫn không ghi tên cô dâu chú rể"); its motion is copied into `adult.css` under
   `.a-page[data-sfx]` (no `html[data-sfx]`/`html[data-dm]` here) and `AdultApp` sets `data-in` on scroll.
   The old `.a-hero`/`.a-hcard`/`.a-cue`/`.a-foot` CSS is unused.
+  **Opening envelope** (2026-12-08, owner: "intro mở thiệp … bản không có full video ở bất cứ trường hợp nào"):
+  `AdultApp` mounts the main `IntroVideo` (outside `.a-page`); `plan.js` treats `/adult` and `/thiep-moi[/…]` as
+  always-reload (`pageReveal`, `adult: true`): envelope → empty red card + HM mark → page, never the wedding video,
+  no QR path, does not consume `hm-intro-force` and does not write `hm-intro-seen` (a parent's guest who later opens
+  `/` still gets the first-visit video). Any hash (`#xac-nhan`…) or reduced motion / Save-Data → no envelope. Same
+  admin on/off switch (`intro_video`). The hero text rises on `hm-intro-leave`, like the main page.
   The main page's scroll hint runs here too (2026-12-07, owner: "thêm cả scroll tip của trang main"):
   `<ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page"
   storeKey="hm-scroll-hint-adult" />`; a tap on the hero scrolls to the paper card by layout position

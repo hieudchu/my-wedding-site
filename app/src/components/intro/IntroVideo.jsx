@@ -223,7 +223,7 @@ export default function IntroVideo({ ready, enabled, music }) {
   useEffect(() => {
     if (phase !== 'wait' || (enabled == null && !waitedOut)) return;
     if (enabled === false) { leave(); return; }
-    writeSeen();
+    if (!p.adult) writeSeen(); // trang bố mẹ không tính là đã xem thiệp chính (lần đầu vào "/" vẫn có video)
     if (!p.still) {
       // Tải lại: chỉ tiếng giấy (onGateOpen) — không tải nhạc mở đầu (417 KB) giành băng thông với clip phong bì
       musicRef.current = createMusic(p.pageReveal ? null : (music?.url || MUSIC_DEFAULT), SFX_URL);

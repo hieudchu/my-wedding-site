@@ -10,6 +10,7 @@ const SEEN_KEY = 'hm-intro-seen';
 const VER = { portrait: '20261125v7', landscape: '20261121v6', desktop: '20261125v7' }; // v7: chớp trắng 3,8 s dịu hơn (full*.mp4)
 const VER_JOIN = '20261121v6'; // poster-join.jpg (khung JOIN của video = lòng phong bì lần đầu)
 const SECTIONS = ['groom', 'bride', 'details', 'timeline', 'rsvp'];
+const ADULT_PATH = /^\/(adult|thiep-moi)(\/|$)/;
 /** Độ dài video và giây bắt đầu sau phong bì (1,2 s đầu là màn tối — phong bì thay nó). */
 export const DUR_S = 12.9;
 export const JOIN_S = 1.2;
@@ -66,11 +67,16 @@ export function plan() {
 
 function makePlan() {
   if (typeof window === 'undefined') return null;
-  if (window.location.pathname !== '/') return null;
+  // Trang bố mẹ (/adult, /thiep-moi…; 08/12, chủ thiệp: "intro mở thiệp … bản không có full video ở bất cứ trường hợp
+  // nào"): luôn như tải lại — phong bì mở ra thẻ đỏ trống, dấu HM, rồi vào trang. Không bao giờ video cưới, không QR,
+  // không ghi cờ "đã xem" của trang chính (IntroVideo). Link có neo (#xac-nhan…): không intro.
+  const adult = ADULT_PATH.test(window.location.pathname);
+  if (window.location.pathname !== '/' && !adult) return null;
   // Link có neo (…/#details…): không intro, khách tới thẳng mục cần (useHashLanding). Riêng …/#rsvp (mã QR) xem dưới.
   const hash = decodeURIComponent(window.location.hash.slice(1));
+  if (adult && hash) return null;
   // …/#rsvp (hoặc tải lại giữa lượt đó): intro như tải lại rồi tự lướt xuống
-  const qrReturn = hash === 'rsvp' || (hash === '' && qrReturnPending());
+  const qrReturn = !adult && (hash === 'rsvp' || (hash === '' && qrReturnPending()));
   if (SECTIONS.includes(hash) && !qrReturn) return null;
 
   const kind = pickKind();
@@ -93,8 +99,8 @@ function makePlan() {
   // Tải lại (chủ thiệp: chỉ một video): phong bì mở thẳng vào trang, không chiếu lại video
   // VITE_INTRO_ALWAYS=1 (chỉ bản build xem thử trên simulator, không bao giờ trên Vercel): tải lại vẫn như khách mới
   // Khách quét QR bấm "Mở thiệp cưới" trong thẻ cảm ơn (RSVP, 12/2026, mở tab mới): xem lại như khách mới — phong bì + video
-  const forced = !qrReturn && takeForce();
-  const seen = qrReturn || (readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
+  const forced = !qrReturn && !adult && takeForce();
+  const seen = qrReturn || adult || (readSeen() && !forced && !(import.meta.env.DEV && /introtest=full/.test(window.location.search))
     && !import.meta.env.VITE_INTRO_ALWAYS);
   if (seen && !gate) return null;
   // Nhạc nền của trang (Nav) chờ intro xong. Đặt ngay lúc quyết định, trước mọi effect.
@@ -111,6 +117,7 @@ function makePlan() {
     gate,
     pageReveal: gate && seen,
     qrReturn,
+    adult,
     join: JOIN_S,
     dur: DUR_S,
     // Giây bắt đầu ghi thẳng vào URL (#t=): Safari iPhone bỏ qua lệnh tua bằng code khi video chưa tải

@@ -8,6 +8,7 @@ import MediaImage from '../components/MediaImage';
 import Hero from '../components/Hero';
 import Footer from '../components/Footer';
 import ScrollHint from '../components/ScrollHint';
+import IntroVideo from '../components/intro/IntroVideo';
 import { useViewport } from '../hooks/useViewport';
 import AdultRSVP from './AdultRSVP';
 import { AFrame, ASeal, ARule } from './AdultDecor';
@@ -132,8 +133,18 @@ export default function AdultApp() {
   const bubbleOff = rsvpIn || cueIn;
 
   // Hero chung với trang chính, cả giờ (03/12, chủ thiệp: "dùng chung giờ đi"); bật "ready" sau khung đầu để thẻ chạy hiệu ứng vào
+  // 08/12: có phong bì mở đầu (IntroVideo, bản tải lại — không video): chữ thẻ hero trồi lên lúc lớp phủ rời đi, như trang chính
   const [heroIn, setHeroIn] = useState(false);
-  useEffect(() => { const r = requestAnimationFrame(() => setHeroIn(true)); return () => cancelAnimationFrame(r); }, []);
+  useEffect(() => {
+    if (document.documentElement.dataset.intro === 'on') {
+      const on = () => setHeroIn(true);
+      window.addEventListener('hm-intro-leave', on);
+      window.addEventListener('hm-intro-end', on);
+      return () => { window.removeEventListener('hm-intro-leave', on); window.removeEventListener('hm-intro-end', on); };
+    }
+    const r = requestAnimationFrame(() => setHeroIn(true));
+    return () => cancelAnimationFrame(r);
+  }, []);
   const flecks = (
     <div className="a-flecks" aria-hidden="true">
       {Array.from({ length: 16 }, (_, i) => (
@@ -164,6 +175,9 @@ export default function AdultApp() {
 
   return (
     <LightboxProvider>
+      {/* Phong bì mở thiệp (08/12): luôn bản tải lại — mở ra thẻ đỏ trống, không bao giờ video cưới (plan.js adult).
+          Cùng công tắc "video mở đầu" trong admin với trang chính. Nằm ngoài .a-page: lớp phủ fixed không bị kẹt trong ngữ cảnh xếp lớp của trang. */}
+      <IntroVideo ready={!loading} enabled={loading ? null : siteText.intro_video !== 'off'} music={null} />
       <div className="a-page" ref={pageRef}>
         {/* ── Nav ──────────────────────────────────────────────── */}
         <nav className="a-nav" aria-label="Điều hướng thiệp">

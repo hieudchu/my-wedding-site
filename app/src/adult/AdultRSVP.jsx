@@ -167,12 +167,13 @@ export default function AdultRSVP({ config, venueTitle, partyTime }) {
   return (
     <section className="a-rsvp" id="xac-nhan" ref={sectionRef} aria-labelledby="a-rsvp-title">
       <div className="a-rsvp-head">
-        <span className="a-rule a-rule--paper" aria-hidden="true" data-sp="">❖</span>
-        {/* 08/12, chủ thiệp: bỏ nhãn "Xác nhận tham dự" và đoạn dẫn bên dưới; tiêu đề đỏ là cả câu mời xác nhận,
-            "Xin cám ơn!" nghiêng vàng giữa hai vạch, cỡ gần bằng chữ đỏ. U+00A0 giữ các cụm từ đôi liền dòng. */}
+        {/* 08/12, chủ thiệp: bỏ nhãn "Xác nhận tham dự" và đoạn dẫn; tiêu đề đỏ là cả câu mời xác nhận ("quý khách"
+            viết thường), "Xin cám ơn!" viết tay vàng như chữ ký cuối thư (nhỏ hơn mẫu E 1px) với nét lượn bên dưới.
+            Không huy hiệu. TAN Whistling thiếu "ơ", còn "á" của nó vẽ ra như "ắ" (đọc thành "căm"), nên dùng "o", "a"
+            của font + móc / dấu sắc bằng CSS (như ScriptName). U+00A0 giữ các cụm từ đôi liền dòng. */}
         <h2 id="a-rsvp-title" className="a-rsvp-title a-fx" data-sp="">
-          <span className="a-rsvp-main">Để gia đình đón tiếp được chu đáo, Quý khách vui lòng xác nhận việc tham dự</span>{' '}
-          <span className="a-rsvp-thanks">Xin cám ơn!</span>
+          <span className="a-rsvp-main">Để gia đình đón tiếp được chu đáo, quý khách vui lòng xác nhận việc tham dự</span>{' '}
+          <span className="a-rsvp-thanks" role="text" aria-label="Xin cám ơn!">Xin c<span className="dia-ac">a</span>m <span className="dia-horn">o</span>n!<svg className="a-rsvp-swash" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 40 4, 70 22, 100 12 S 160 4, 196 12" /><circle cx="100" cy="12" r="2.4" /></svg></span>
         </h2>
       </div>
 

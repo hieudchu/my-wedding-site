@@ -650,28 +650,53 @@
   text-align: center;
 }
 .a-rsvp-head { display: grid; justify-items: center; gap: 12px; }
-.a-rsvp-head .a-rule { margin-bottom: 8px; }
 .a-rsvp-title {
   margin: 0;
   font-weight: 400;
   font-size: clamp(30px, 8.4vw, 42px);
-  line-height: 1.15;
+  line-height: 1.28;
   color: var(--a-red);
   text-wrap: balance;
 }
-/* Tiêu đề (08/12): câu chính đỏ + "Xin cám ơn!" Cormorant nghiêng vàng giữa hai vạch mảnh, cỡ gần bằng chữ đỏ */
+/* Tiêu đề (08/12, kiểu E không huy hiệu): câu chính đỏ + "Xin cám ơn!" viết tay vàng (gần bằng chữ đỏ, bớt 1px), nét lượn bên dưới */
 .a-rsvp-main { display: block; }
 .a-rsvp-thanks {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
+  display: block;
   width: fit-content;
-  margin: 0.28em auto 0;
-  font: italic 500 0.88em/1.1 var(--serif);
-  letter-spacing: 0.02em;
+  margin: 0.34em auto 0;
+  font: 400 calc(1.04em - 1px)/1.15 var(--script);
   color: var(--a-gold-ink);
 }
-.a-rsvp-thanks::before, .a-rsvp-thanks::after { content: ''; width: 1.6em; height: 1px; background: currentColor; opacity: 0.55; }
+/* Dấu vẽ thêm cho chữ viết tay: font không có "ơ", còn "á" của font trông như "ắ" (đọc thành "căm").
+   Móc "ơ" là nét cong nhỏ ở vai phải chữ "o"; dấu sắc là nét xiên trên chữ "a". */
+.a-rsvp-thanks :is(.dia-horn, .dia-ac) { position: relative; display: inline-block; }
+.a-rsvp-thanks .dia-ac::after {
+  content: '';
+  position: absolute;
+  left: var(--ac-left, 52%);
+  top: var(--ac-top, 0.2em);
+  width: 0.05em;
+  height: 0.17em;
+  border-radius: 0.03em;
+  background: currentColor;
+  transform: rotate(40deg);
+  pointer-events: none;
+}
+.a-rsvp-thanks .dia-horn::after {
+  content: '';
+  position: absolute;
+  left: 72%;
+  top: var(--horn-top, 0.28em);
+  width: 0.16em;
+  height: 0.15em;
+  border-top: 0.05em solid currentColor;
+  border-right: 0.05em solid currentColor;
+  border-top-right-radius: 0.16em;
+  pointer-events: none;
+}
+.a-rsvp-swash { display: block; width: 100%; height: 0.4em; margin-top: 0.06em; color: var(--a-gold); }
+.a-rsvp-swash path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.a-rsvp-swash circle { fill: currentColor; }
 /* Form: một nhịp dọc đều (nhãn → ô 8px, ô → nhãn kế 26px), nhãn Inter rõ, ô Playfair.
    Không dấu * (cả form chỉ một ô tuỳ ý, ghi "Không bắt buộc" ngay trên ô đó). */
 .a-form, .a-thanks {
@@ -793,8 +818,7 @@
     padding: clamp(8px, 1.6svh, 16px) 0 clamp(16px, 3svh, 28px);
   }
   .a-rsvp-head { gap: clamp(4px, 0.9svh, 8px); }
-  .a-rsvp-head .a-rule { display: none; }
-  .a-rsvp-title { font-size: clamp(24px, min(7vw, 3.6svh), 30px); line-height: 1.2; }
+  .a-rsvp-title { font-size: clamp(24px, min(7vw, 3.6svh), 30px); line-height: 1.32; } /* dòng thoáng (08/12) */
   .a-form { gap: clamp(12px, 2.2svh, 20px); padding: clamp(16px, 2.6svh, 24px) clamp(16px, 5vw, 22px); }
   .a-field { gap: 6px; }
   .a-field input { min-height: clamp(48px, 6.4svh, 54px); }
@@ -831,10 +855,8 @@
     text-align: left;
   }
   .a-rsvp-head { justify-items: start; gap: clamp(8px, 1.4svh, 14px); }
-  .a-rsvp-head .a-rule { margin: 0 0 clamp(4px, 1svh, 10px); width: 160px; }
-  .a-rsvp-title { font-size: clamp(32px, 4.4svh, 44px); line-height: 1.16; text-wrap: balance; } /* câu dài (08/12): nhỏ lại, ngắt đều */
+  .a-rsvp-title { font-size: clamp(32px, 4.4svh, 44px); line-height: 1.26; text-wrap: balance; } /* câu dài (08/12): nhỏ lại, ngắt đều */
   .a-rsvp-thanks { margin-left: 0; }
-  .a-rsvp-thanks::before { display: none; } /* chữ canh trái: chỉ còn vạch bên phải */
   .a-form { gap: clamp(14px, 2.4svh, 26px); padding: clamp(22px, 3.6svh, 38px) clamp(26px, 3vw, 40px); }
   .a-field textarea { height: clamp(72px, 10.5svh, 116px); min-height: 0; }
   .a-opt { min-height: clamp(72px, 9.8svh, 92px); padding-block: 10px; }

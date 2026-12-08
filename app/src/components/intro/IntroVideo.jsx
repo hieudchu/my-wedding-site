@@ -558,7 +558,7 @@ export default function IntroVideo({ ready, enabled, music }) {
       </div>
       {DEBUG && <IntroDebug phase={phase} needTap={needTap} musicRef={musicRef} mainRef={mainRef} />}
       {p.gate && !gateGone && phase !== 'wait' && (
-        <IntroGate rect={wide ? fit32(box) : box} reveal={p.pageReveal} wide={wide} fast={!!p.qrReturn} onOpen={onGateOpen} onReveal={onGateReveal} onCut={onGateCut} onDone={onGateDone} />
+        <IntroGate rect={wide ? fit32(box) : box} reveal={p.pageReveal} wide={wide} fast={!!p.qrReturn} adult={!!p.adult} onOpen={onGateOpen} onReveal={onGateReveal} onCut={onGateCut} onDone={onGateDone} />
       )}
       {/* Dấu HM trên thẻ đỏ — trên cả phong bì (khổ dọc tải lại: thẻ đỏ nằm trong khung cuối của clip phong bì) */}
       {seal != null && card && box && (

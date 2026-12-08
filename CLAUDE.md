@@ -75,6 +75,10 @@ from the admin area.
   no QR path, does not consume `hm-intro-force` and does not write `hm-intro-seen` (a parent's guest who later opens
   `/` still gets the first-visit video). Any hash (`#xac-nhan`…) or reduced motion / Save-Data → no envelope. Same
   admin on/off switch (`intro_video`). The hero text rises on `hm-intro-leave`, like the main page.
+  The hero card here sits ~46px lower than on `/` (solo hero), so short phones (owner's Z Flip 3) had no room under the
+  envelope and the "Chạm để mở thiệp" pill fell back to its CSS spot across the envelope's bottom edge (09/12). `IntroGate`
+  `adult` (portrait only): pill alone still fits → centred in the gap below; else on the lower flap between the seal and
+  the envelope edge (`on-flap`). The main page keeps its old placement.
   The main page's scroll hint runs here too (2026-12-07, owner: "thêm cả scroll tip của trang main"):
   `<ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page"
   storeKey="hm-scroll-hint-adult" />`; a tap on the hero scrolls to the paper card by layout position

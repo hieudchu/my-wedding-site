@@ -39,11 +39,12 @@ function clipBox(rect, wide) {
  *  cao thẻ, và mép phong bì); còn lại để CSS. */
 const CTA_H = 64;
 const PILL_H = 38;
-function ctaPlace(rect, wide) {
+function ctaPlace(rect, wide, snug) {
   if (!rect || typeof window === 'undefined') return undefined;
   const bottom = rect.y + rect.h;
   const below = window.innerHeight - bottom;
   if (below >= CTA_H + 16) return { top: Math.round(bottom + Math.min(48, (below - CTA_H) / 2)), bottom: 'auto' };
+  if (snug) return snug(below);
   if (wide) {
     // Còn chỗ phía trên phong bì (khổ ngang: nav chưa hiện, ~76px) → nút nằm giữa khoảng trống đó, không đè lên thiệp
     // (chủ thiệp 25/11, iPhone Duo). Không đủ chỗ mới đặt lên vạt dưới như cũ.
@@ -66,7 +67,7 @@ function ctaPlace(rect, wide) {
  * @param onCut   vạt nằm yên (GATE_CUT_S)
  * @param onDone  clip đã mờ hết: gỡ phong bì
  */
-export default function IntroGate({ rect, reveal, wide, fast = false, onOpen, onReveal, onCut, onDone }) {
+export default function IntroGate({ rect, reveal, wide, fast = false, adult = false, onOpen, onReveal, onCut, onDone }) {
   // Khổ ngang tải lại: thẻ trong phong bì là 3:2, thẻ trang rộng hơn → phong bì cũng mờ đi (như lần đầu) để
   // IntroVideo giãn thẻ đỏ ra đúng thẻ trang; khổ dọc giữ khung cuối rồi rời lớp phủ.
   const hold = reveal && !wide;
@@ -219,6 +220,18 @@ export default function IntroGate({ rect, reveal, wide, fast = false, onOpen, on
   // Khổ ngang mà dưới phong bì hết chỗ: nút "Chạm để mở thiệp" chiếm khoảng trống phía trên (ctaPlace) → bỏ dòng mời
   const ctaUp = wide && !!rect && window.innerHeight - rect.y - rect.h < CTA_H + 16 && rect.y >= PILL_H + 20;
   const inviteAbove = !!rect && rect.y >= 78 && !ctaUp;
+  // Trang bố mẹ, khổ dọc (09/12, chủ thiệp trên Z Flip 3: "chữ lệch rồi"): thẻ hero ở đây thấp hơn trang chính ~46px
+  // (không có dải ảnh) → màn thấp không đủ chỗ dưới phong bì, nút rơi về vị trí CSS và đè lên mép phong bì. Khi đó: nút
+  // (chỉ một viên, dòng mời đã ở trên) vẫn đủ chỗ → giữa khoảng trống dưới; không đủ → nằm hẳn trên vạt dưới, giữa
+  // mép dưới dấu sáp và mép phong bì. Trang chính giữ nguyên.
+  const flapPortrait = adult && !wide && !!rect && !!seal && window.innerHeight - rect.y - rect.h < CTA_H + 16
+    && !(inviteAbove && window.innerHeight - rect.y - rect.h >= PILL_H + 30);
+  const snug = adult && !wide && seal ? (below) => {
+    const bottom = rect.y + rect.h;
+    if (inviteAbove && below >= PILL_H + 30) return { top: Math.round(bottom + (below - PILL_H) / 2), bottom: 'auto' };
+    const sealBottom = seal.top + seal.height;
+    return { top: Math.round((sealBottom + bottom) / 2 - PILL_H / 2), bottom: 'auto' };
+  } : null;
   return (
     <div
       ref={gateRef}
@@ -261,7 +274,7 @@ export default function IntroGate({ rect, reveal, wide, fast = false, onOpen, on
           <i /><b>Trân trọng kính mời</b><i />
         </div>
       )}
-      <div className={`ig-cta ${wide && rect && window.innerHeight - rect.y - rect.h < CTA_H + 16 ? 'on-flap' : ''}`} style={ctaPlace(rect, wide)}>
+      <div className={`ig-cta ${(wide && rect && window.innerHeight - rect.y - rect.h < CTA_H + 16) || flapPortrait ? 'on-flap' : ''}`} style={ctaPlace(rect, wide, snug)}>
         <em className="ig-wait">Đang chuẩn bị thiệp</em>
         <span>Chạm để mở thiệp</span>
         {!inviteAbove && <small>Trân trọng kính mời</small>}

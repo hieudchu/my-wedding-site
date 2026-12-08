@@ -1410,6 +1410,76 @@
 /* Chữ trong hero chung kế thừa như ở trang chính (body: Inter, số kiểu mặc định), không theo Playfair của .a-page
    (03/12: "THIỆP CƯỚI" bị đổi sang Playfair) */
 .a-hero-main { margin-top: calc(-1 * var(--a-nav-h)); --nav-h: var(--a-nav-h); font-family: var(--sans); font-variant-numeric: normal; color: var(--ink); }
+/* 09/12 (chủ thiệp: "sao phần Hero của trang bố mẹ không đẩy dịch lên giống với trang main"): hero chỉ có thẻ chữ
+   (.hero--solo) nên thẻ đứng giữa cả màn, thấp hơn trang chính nửa thanh ‹ 01 / 15 › (46px). Chừa đúng chỗ thanh đó ở đáy
+   → thẻ đứng y như trang chính. Chỗ trống (chủ thiệp chọn mẫu C): nền đỏ ngắn lại nửa thanh, mép dưới cắt răng ren như ren
+   phong bì → lộ giấy ngà + mép trên thẻ thiệp; trên dải đỏ còn lại "MỜI XEM THIỆP" + vạch vàng có giọt sáng chạy xuống.
+   Chỉ khổ điện thoại dọc (ngang: --hm-bar-h = 0, không có thanh). Mask không có điểm dừng âm (Safari, xem bộ nhớ RSVP). */
+.a-hero-main { position: relative; }
+.a-hero-cue { display: none; }
+@media (orientation: portrait) {
+  .a-hero-main .hero--phone.hero--solo {
+    height: calc(100svh - var(--hm-bar-h) / 2);
+    padding-bottom: calc(var(--hm-bar-h) / 2);
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(circle 9px at 50% 0, #000 96%, transparent) bottom / 18px 9px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(circle 9px at 50% 0, #000 96%, transparent) bottom / 18px 9px repeat-x;
+  }
+  .a-hero-main:has(.hero--phone.hero--solo) + .a-cards { padding-top: 16px; }
+  .a-hero-main:has(.hero--phone) .a-hero-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    translate: -50% 0;
+    height: calc(var(--hm-bar-h) / 2);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #E2C58C;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .a-hero-cue span {
+    font: 500 11px/1 var(--sans);
+    letter-spacing: 0.34em;
+    margin-right: -0.34em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* vạch vàng mảnh, một giọt sáng trượt xuống, mũi tên ở chân */
+  .a-hero-cue i {
+    position: relative;
+    width: 1px;
+    height: 18px;
+    background: rgba(216, 183, 120, 0.28);
+  }
+  .a-hero-cue i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 12px;
+    background: linear-gradient(rgba(243, 217, 160, 0), #F3D9A0);
+    animation: aCueDrop 1.8s cubic-bezier(0.55, 0, 0.45, 1) infinite;
+  }
+  .a-hero-cue i::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    bottom: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid #D8B778;
+    border-bottom: 1px solid #D8B778;
+    rotate: 45deg;
+    translate: 0 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .a-hero-cue i::after { animation: none; top: 6px; } }
+@keyframes aCueDrop { 0% { translate: 0 0; opacity: 0; } 30% { opacity: 1; } 80% { opacity: 1; } 100% { translate: 0 calc(100% + 6px); opacity: 0; } }
+
 /* nhũ vàng rơi nằm dưới chữ của thẻ đỏ */
 .a-hero-main .hero-title-card .a-flecks { z-index: 0; }
 .a-hero-main .hero-title-card .hero-title-body { position: relative; z-index: 1; }

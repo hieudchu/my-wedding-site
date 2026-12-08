@@ -79,6 +79,12 @@ from the admin area.
   envelope and the "Chạm để mở thiệp" pill fell back to its CSS spot across the envelope's bottom edge (09/12). `IntroGate`
   `adult` (portrait only): pill alone still fits → centred in the gap below; else on the lower flap between the seal and
   the envelope edge (`on-flap`). The main page keeps its old placement.
+  **Hero position + "more below" cue** (09/12, owner: "sao phần Hero của trang bố mẹ không đẩy dịch lên giống với trang
+  main", picked style C): phone portrait only (`adult.css`, `@media (orientation: portrait)`): the solo hero reserves the
+  main page's ‹ › bar space (`--hm-bar-h`), so the red card sits exactly where it does on `/` (and so does the envelope);
+  the red hero is `--hm-bar-h / 2` shorter with a lace-scallop bottom edge (CSS mask, no negative stops), `.a-cards`
+  padding-top 16px so the paper card's top peeks; `.a-hero-cue` "MỜI XEM THIỆP ↓" (gold line with a sliding drop, tap →
+  `#thiep-moi`) sits on the remaining red strip. Landscape (`--hm-bar-h` 0) and desktop are unchanged.
   The main page's scroll hint runs here too (2026-12-07, owner: "thêm cả scroll tip của trang main"):
   `<ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page"
   storeKey="hm-scroll-hint-adult" />`; a tap on the hero scrolls to the paper card by layout position

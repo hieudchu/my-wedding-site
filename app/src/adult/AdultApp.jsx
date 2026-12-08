@@ -216,6 +216,11 @@ export default function AdultApp() {
               Giữ lại của trang này: nhũ vàng rơi trong thẻ đỏ ("hoa rơi", .a-flecks). Giờ trên thẻ đỏ = giờ chung (wedding_time). */}
           <div className="a-hero-main" id="thiep-cuoi">
             <Hero config={config} siteText={siteText} visible={heroIn} extra={flecks} photos={false} />
+            {/* 09/12 (chủ thiệp chọn mẫu C): chỗ thanh ‹ › của trang chính = mép ren lộ thiệp giấy + "Mời xem thiệp ↓" */}
+            <a className="a-hero-cue" href="#thiep-moi" onClick={go('thiep-moi')}>
+              <span>Mời xem thiệp</span>
+              <i aria-hidden="true" />
+            </a>
           </div>
 
           {/* ── Một tấm thiệp: báo hỷ (trên) + mời (dưới) ───────── */}

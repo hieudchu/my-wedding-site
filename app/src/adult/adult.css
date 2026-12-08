@@ -659,6 +659,19 @@
   color: var(--a-red);
   text-wrap: balance;
 }
+/* Tiêu đề kiểu B (08/12): câu chính đỏ + "xin cám ơn!" Cormorant nghiêng vàng giữa hai vạch mảnh */
+.a-rsvp-main { display: block; }
+.a-rsvp-thanks {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  margin: 0.32em auto 0;
+  font: italic 500 0.6em/1 var(--serif);
+  letter-spacing: 0.02em;
+  color: var(--a-gold-ink);
+}
+.a-rsvp-thanks::before, .a-rsvp-thanks::after { content: ''; width: 2.2em; height: 1px; background: currentColor; opacity: 0.55; }
 .a-rsvp-lead { max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--a-ink-soft); text-wrap: pretty; }
 /* Form: một nhịp dọc đều (nhãn → ô 8px, ô → nhãn kế 26px), nhãn Inter rõ, ô Playfair.
    Không dấu * (cả form chỉ một ô tuỳ ý, ghi "Không bắt buộc" ngay trên ô đó). */
@@ -805,10 +818,8 @@
   .a-opt-ico { height: 20px; }
   .a-opt { padding: 6px 6px 8px; gap: 2px; }
 }
-/* Rất hẹp + thấp (320×640): tiêu đề hai dòng cần thêm chỗ → bỏ nhãn "Xác nhận tham dự" (trùng
-   nghĩa với tiêu đề, và nav / bong bóng đã ghi), đoạn dẫn sát hơn */
+/* Rất hẹp + thấp (320×640): đoạn dẫn sát hơn (nhãn "Xác nhận tham dự" đã bỏ hẳn 08/12) */
 @media (max-width: 359.98px) and (orientation: portrait) and (max-height: 700px) {
-  .a-rsvp-head .a-eyebrow { display: none; }
   .a-rsvp-lead { font-size: 14.5px; line-height: 1.4; }
 }
 
@@ -829,6 +840,8 @@
   .a-rsvp-head { justify-items: start; gap: clamp(8px, 1.4svh, 14px); }
   .a-rsvp-head .a-rule { margin: 0 0 clamp(4px, 1svh, 10px); width: 160px; }
   .a-rsvp-title { font-size: clamp(36px, 5.4svh, 56px); line-height: 1.12; text-wrap: initial; }
+  .a-rsvp-thanks { margin-left: 0; }
+  .a-rsvp-thanks::before { display: none; } /* chữ canh trái: chỉ còn vạch bên phải */
   .a-rsvp-lead { max-width: 22em; font-size: clamp(17px, 2.1svh, 19px); }
   .a-form { gap: clamp(14px, 2.4svh, 26px); padding: clamp(22px, 3.6svh, 38px) clamp(26px, 3vw, 40px); }
   .a-field textarea { height: clamp(72px, 10.5svh, 116px); min-height: 0; }

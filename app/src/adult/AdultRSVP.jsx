@@ -168,8 +168,13 @@ export default function AdultRSVP({ config, venueTitle, partyTime }) {
     <section className="a-rsvp" id="xac-nhan" ref={sectionRef} aria-labelledby="a-rsvp-title">
       <div className="a-rsvp-head">
         <span className="a-rule a-rule--paper" aria-hidden="true" data-sp="">❖</span>
-        <p className="a-eyebrow a-fx" data-sp="">Xác nhận tham dự</p>
-        <h2 id="a-rsvp-title" className="a-rsvp-title a-fx" data-sp="">Kính mong<br />Quý khách hồi âm</h2>
+        {/* 08/12, chủ thiệp: bỏ nhãn "Xác nhận tham dự"; tiêu đề "Kính mong / Quý khách hồi âm" đổi thành
+            "Quý khách vui lòng xác nhận việc tham dự xin cám ơn!", trình bày kiểu B (chọn trên demo): câu chính đỏ
+            hai dòng, "xin cám ơn!" nghiêng vàng giữa hai vạch. U+00A0 giữ "xác nhận", "tham dự", "cám ơn" liền dòng. */}
+        <h2 id="a-rsvp-title" className="a-rsvp-title a-fx" data-sp="">
+          <span className="a-rsvp-main">Quý khách vui lòng xác nhận<br />việc tham dự</span>{' '}
+          <span className="a-rsvp-thanks">xin cám ơn!</span>
+        </h2>
         <p className="a-rsvp-lead a-fx" data-sp="">
           Để gia đình chúng tôi được chu đáo đón tiếp, xin Quý khách vui lòng cho biết
           có thể tới dự hay không.

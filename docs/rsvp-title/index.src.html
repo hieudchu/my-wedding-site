@@ -1,0 +1,174 @@
+<title>Tiêu đề Xác nhận · Thiệp bố mẹ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap&subset=vietnamese">
+<style>
+/* Một thế giới màu duy nhất (giấy ngà + đỏ sơn mài + vàng), giống trang thiệp bố mẹ — không đổi theo giao diện tối. */
+@font-face { font-family: 'TAN Whistling'; src: url(__TAN__) format('woff2'); font-display: swap; }
+:root {
+  color-scheme: light;
+  --paper: #F6EDE0; --card: #FFFCF5; --ink: #33231F; --ink-soft: #6B564F; --line: #E3D6C4;
+  --red: #7E1416; --red-deep: #5E0F11; --gold: #A8803C; --gold-ink: #8A6424; --gold-soft: #D8B778;
+  --play: 'Playfair Display', Georgia, serif; --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Inter, -apple-system, system-ui, sans-serif; --script: 'TAN Whistling', 'Cormorant Garamond', serif;
+  --ease: cubic-bezier(0.16, 0.84, 0.26, 1);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: url(__PAPER__) center top / min(100%, 900px) auto repeat, var(--paper);
+  color: var(--ink);
+  font-family: var(--play);
+}
+
+/* ── Thanh chọn (chỉ có trong bản demo) ── */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: rgba(255, 252, 245, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-family: var(--sans);
+}
+body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #FFFCF5; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #F1E6D6; border: 1px solid var(--line); }
+.seg button {
+  min-width: 52px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-soft); font: 600 15px/1 var(--sans); letter-spacing: 0.04em; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, color 0.2s;
+}
+.seg button[aria-pressed="true"] { background: var(--red); color: #FFF8EE; }
+.tog { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1.2 var(--sans); color: var(--ink-soft); cursor: pointer; user-select: none; }
+.tog input { width: 18px; height: 18px; accent-color: var(--red); }
+.cap {
+  max-width: 34em; margin: 18px auto 0; text-align: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font: 400 14px/1.5 var(--sans); color: var(--ink-soft); min-height: 3em;
+}
+.cap b { color: var(--red); font-weight: 600; }
+
+/* ── Mục xác nhận (chép theo trang thật) ── */
+.rsvp {
+  width: min(100% - 28px, 600px); margin: 0 auto;
+  padding: clamp(28px, 7vw, 56px) 0 clamp(56px, 14vw, 104px);
+  display: grid; gap: 28px; text-align: center;
+}
+.head { display: grid; justify-items: center; gap: 12px; }
+.rule { display: flex; align-items: center; gap: 12px; width: min(220px, 70%); font-size: 12px; line-height: 1; color: var(--gold); margin-bottom: 8px; }
+.rule::before, .rule::after { content: ''; flex: 1; height: 1px; }
+.rule::before { background: linear-gradient(90deg, transparent, currentColor); }
+.rule::after { background: linear-gradient(270deg, transparent, currentColor); }
+.title { margin: 0; font-weight: 400; font-size: clamp(30px, 8.4vw, 42px); line-height: 1.15; color: var(--red); text-wrap: balance; }
+.lead { margin: 0; max-width: 30em; font-size: 17px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+body.nolead .lead { display: none; }
+
+/* Hiện từng nhịp khi đổi phương án */
+.title > span { display: block; animation: up 0.9s var(--ease) both; }
+.title > span:nth-child(2) { animation-delay: 0.12s; }
+.title > span:nth-child(3) { animation-delay: 0.26s; }
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .title > span { animation: none; } }
+
+/* A — lời mời ba nhịp */
+.v-A .k { font: italic 400 0.5em/1.3 var(--play); color: var(--ink-soft); letter-spacing: 0.01em; }
+.v-A .m { line-height: 1.12; }
+.v-A .t { font: 400 0.95em/1 var(--script); color: var(--gold-ink); margin-top: 0.12em; }
+/* B — hai dòng cân + cảm ơn giữa hai vạch */
+.v-B { display: grid; justify-items: inherit; gap: 0.32em; }
+.v-B .t { display: inline-flex !important; align-items: center; gap: 0.6em; font: italic 500 0.6em/1 var(--serif); color: var(--gold-ink); letter-spacing: 0.02em; }
+.v-B .t::before, .v-B .t::after { content: ''; width: 2.2em; height: 1px; background: currentColor; opacity: 0.55; }
+/* C — nhãn in thưa + "việc tham dự" thật lớn + cảm ơn viết tay đỏ */
+.v-C { display: grid; justify-items: inherit; gap: 0.18em; }
+.v-C .k { font: 600 max(11px, 0.3em)/1.4 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-ink); margin-right: -0.26em; }
+.v-C .m { font-size: 1.3em; line-height: 1.05; }
+.v-C .t { font: 400 0.85em/1 var(--script); }
+
+/* Thẻ form (chỉ để nhìn, không gửi được) */
+.form {
+  display: grid; gap: 22px; text-align: left;
+  padding: 26px 22px; border-radius: 22px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: 0 30px 60px -40px rgba(94, 15, 17, 0.45);
+}
+.f-lab { display: flex; justify-content: space-between; gap: 12px; font: 500 15px/1.3 var(--sans); color: var(--ink); margin-bottom: 8px; }
+.f-lab small { font: 400 13px/1.3 var(--sans); color: var(--ink-soft); }
+.f-in { min-height: 52px; display: flex; align-items: center; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #A8998F; font-size: 17px; }
+.f-ta { min-height: 84px; align-items: flex-start; padding-top: 14px; }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.f-opt { min-height: 84px; display: grid; place-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: center; font-size: 17px; line-height: 1.3; color: var(--ink); }
+.f-send { min-height: 54px; display: grid; place-items: center; border-radius: 999px; background: #EADFD3; color: #8C7B72; font-size: 19px; }
+.f-hint { margin: -10px 0 0; text-align: center; font: 400 13px/1.4 var(--sans); color: var(--ink-soft); }
+
+/* Điện thoại dọc: cỡ chữ y như trang thật */
+@media (max-width: 759.98px) and (orientation: portrait) {
+  .title { font-size: clamp(24px, min(7vw, 3.6svh), 30px); line-height: 1.2; }
+  .lead { font-size: clamp(15.5px, 2.05svh, 17px); line-height: 1.5; }
+}
+/* Máy tính / tablet ngang: hai cột như trang thật */
+@media (min-width: 1000px) and (min-height: 560px) and (orientation: landscape) {
+  .rsvp {
+    width: min(100% - 64px, 1080px); min-height: calc(100svh - 130px);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); align-items: center; align-content: center;
+    column-gap: clamp(48px, 6vw, 104px); text-align: left;
+  }
+  .head { justify-items: start; gap: 14px; }
+  .rule { width: 160px; margin: 0 0 6px; }
+  .title { font-size: clamp(36px, 5.4svh, 56px); line-height: 1.12; text-wrap: initial; }
+  .v-B .t::before { display: none; }
+  .lead { max-width: 22em; font-size: 18px; }
+  .form { padding: 34px 38px; }
+}
+</style>
+
+<div class="bar" role="group" aria-label="Chọn phương án">
+  <div class="seg">
+    <button type="button" data-v="A" aria-pressed="true">A</button>
+    <button type="button" data-v="B" aria-pressed="false">B</button>
+    <button type="button" data-v="C" aria-pressed="false">C</button>
+  </div>
+  <label class="tog"><input type="checkbox" id="lead" checked> Giữ đoạn dẫn bên dưới</label>
+</div>
+<p class="cap" id="cap"></p>
+
+<section class="rsvp" aria-labelledby="t">
+  <div class="head">
+    <span class="rule" aria-hidden="true">❖</span>
+    <h2 class="title" id="t"></h2>
+    <p class="lead">Để gia đình chúng tôi được chu đáo đón tiếp, xin Quý khách vui lòng cho biết có thể tới dự hay không.</p>
+  </div>
+  <div class="form" aria-hidden="true">
+    <div><div class="f-lab">Họ và tên</div><div class="f-in">Ví dụ: Nguyễn Văn An</div></div>
+    <div><div class="f-lab">Quý khách có thể tới dự?</div>
+      <div class="f-row"><div class="f-opt">Tôi sẽ tham dự</div><div class="f-opt">Rất tiếc, tôi không thể đến</div></div></div>
+    <div><div class="f-lab">Lời nhắn gửi gia đình <small>Không bắt buộc</small></div><div class="f-in f-ta">Lời chúc hoặc điều Quý khách muốn nhắn</div></div>
+    <div class="f-send">Gửi xác nhận</div>
+    <p class="f-hint">Xin Quý khách điền họ tên và chọn tham dự hay không</p>
+  </div>
+</section>
+
+<script>
+const NB = ' ';
+const V = {
+  A: { cap: '<b>A · Lời mời ba nhịp</b> — dẫn nghiêng nhỏ, ý chính đỏ, lời cảm ơn viết tay vàng như ký cuối thư.',
+       html: `<span class="k">Quý khách vui lòng</span><span class="m">xác${NB}nhận việc${NB}tham${NB}dự</span><span class="t">xin cám${NB}ơn!</span>` },
+  B: { cap: '<b>B · Trang trọng, cổ điển</b> — cả câu đỏ chia hai dòng, "xin cám ơn!" nghiêng vàng giữa hai vạch.',
+       html: `<span class="m">Quý khách vui lòng xác${NB}nhận<br>việc tham${NB}dự</span><span class="t">xin cám${NB}ơn!</span>` },
+  C: { cap: '<b>C · Nhấn mạnh</b> — nhãn chữ in vàng, "việc tham dự" thật lớn, lời cảm ơn viết tay đỏ.',
+       html: `<span class="k">Quý khách vui lòng xác nhận</span><span class="m">việc tham${NB}dự</span><span class="t">xin cám${NB}ơn!</span>` },
+};
+const title = document.getElementById('t');
+const cap = document.getElementById('cap');
+const btns = [...document.querySelectorAll('.seg button')];
+function show(v) {
+  title.className = 'title v-' + v;
+  title.innerHTML = V[v].html;
+  cap.innerHTML = V[v].cap;
+  btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+}
+btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.v)));
+document.getElementById('lead').addEventListener('change', (e) => document.body.classList.toggle('nolead', !e.target.checked));
+show('A');
+</script>

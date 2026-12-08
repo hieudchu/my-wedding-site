@@ -659,20 +659,19 @@
   color: var(--a-red);
   text-wrap: balance;
 }
-/* Tiêu đề kiểu B (08/12): câu chính đỏ + "xin cám ơn!" Cormorant nghiêng vàng giữa hai vạch mảnh */
+/* Tiêu đề (08/12): câu chính đỏ + "Xin cám ơn!" Cormorant nghiêng vàng giữa hai vạch mảnh, cỡ gần bằng chữ đỏ */
 .a-rsvp-main { display: block; }
 .a-rsvp-thanks {
   display: flex;
   align-items: center;
   gap: 0.6em;
   width: fit-content;
-  margin: 0.32em auto 0;
-  font: italic 500 0.6em/1 var(--serif);
+  margin: 0.28em auto 0;
+  font: italic 500 0.88em/1.1 var(--serif);
   letter-spacing: 0.02em;
   color: var(--a-gold-ink);
 }
-.a-rsvp-thanks::before, .a-rsvp-thanks::after { content: ''; width: 2.2em; height: 1px; background: currentColor; opacity: 0.55; }
-.a-rsvp-lead { max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--a-ink-soft); text-wrap: pretty; }
+.a-rsvp-thanks::before, .a-rsvp-thanks::after { content: ''; width: 1.6em; height: 1px; background: currentColor; opacity: 0.55; }
 /* Form: một nhịp dọc đều (nhãn → ô 8px, ô → nhãn kế 26px), nhãn Inter rõ, ô Playfair.
    Không dấu * (cả form chỉ một ô tuỳ ý, ghi "Không bắt buộc" ngay trên ô đó). */
 .a-form, .a-thanks {
@@ -796,7 +795,6 @@
   .a-rsvp-head { gap: clamp(4px, 0.9svh, 8px); }
   .a-rsvp-head .a-rule { display: none; }
   .a-rsvp-title { font-size: clamp(24px, min(7vw, 3.6svh), 30px); line-height: 1.2; }
-  .a-rsvp-lead { font-size: clamp(15.5px, 2.05svh, 17px); line-height: 1.5; }
   .a-form { gap: clamp(12px, 2.2svh, 20px); padding: clamp(16px, 2.6svh, 24px) clamp(16px, 5vw, 22px); }
   .a-field { gap: 6px; }
   .a-field input { min-height: clamp(48px, 6.4svh, 54px); }
@@ -812,15 +810,10 @@
 @media (max-width: 759.98px) and (orientation: portrait) and (max-height: 700px) {
   .a-rsvp { gap: 10px; padding: 6px 0 12px; }
   .a-rsvp-title { font-size: min(22px, 6.8vw); }
-  .a-rsvp-lead { font-size: 15px; line-height: 1.45; }
   .a-form { gap: 9px; padding: 14px 16px; }
   .a-field textarea { height: 56px; }
   .a-opt-ico { height: 20px; }
   .a-opt { padding: 6px 6px 8px; gap: 2px; }
-}
-/* Rất hẹp + thấp (320×640): đoạn dẫn sát hơn (nhãn "Xác nhận tham dự" đã bỏ hẳn 08/12) */
-@media (max-width: 359.98px) and (orientation: portrait) and (max-height: 700px) {
-  .a-rsvp-lead { font-size: 14.5px; line-height: 1.4; }
 }
 
 /* ── Desktop / tablet ngang: mục xác nhận vừa trọn một màn dưới nav ──
@@ -839,10 +832,9 @@
   }
   .a-rsvp-head { justify-items: start; gap: clamp(8px, 1.4svh, 14px); }
   .a-rsvp-head .a-rule { margin: 0 0 clamp(4px, 1svh, 10px); width: 160px; }
-  .a-rsvp-title { font-size: clamp(36px, 5.4svh, 56px); line-height: 1.12; text-wrap: initial; }
+  .a-rsvp-title { font-size: clamp(32px, 4.4svh, 44px); line-height: 1.16; text-wrap: balance; } /* câu dài (08/12): nhỏ lại, ngắt đều */
   .a-rsvp-thanks { margin-left: 0; }
   .a-rsvp-thanks::before { display: none; } /* chữ canh trái: chỉ còn vạch bên phải */
-  .a-rsvp-lead { max-width: 22em; font-size: clamp(17px, 2.1svh, 19px); }
   .a-form { gap: clamp(14px, 2.4svh, 26px); padding: clamp(22px, 3.6svh, 38px) clamp(26px, 3vw, 40px); }
   .a-field textarea { height: clamp(72px, 10.5svh, 116px); min-height: 0; }
   .a-opt { min-height: clamp(72px, 9.8svh, 92px); padding-block: 10px; }

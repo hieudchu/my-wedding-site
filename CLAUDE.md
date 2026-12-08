@@ -83,8 +83,8 @@ from the admin area.
   main", picked style C): phone portrait only (`adult.css`, `@media (orientation: portrait)`): the solo hero reserves the
   main page's ‹ › bar space (`--hm-bar-h`), so the red card sits exactly where it does on `/` (and so does the envelope);
   the red hero is `--hm-bar-h / 2` shorter with a lace-scallop bottom edge (CSS mask, no negative stops), `.a-cards`
-  padding-top 16px so the paper card's top peeks; `.a-hero-cue` "MỜI XEM THIỆP ↓" (gold line with a sliding drop, tap →
-  `#thiep-moi`) sits on the remaining red strip. Landscape (`--hm-bar-h` 0) and desktop are unchanged.
+  padding-top 16px so the paper card's top peeks; `.a-hero-cue` "MỜI XEM THIỆP" (owner picked style 3 on 09/12: a gold sheen sweeps the text every 3.2 s, a gold chevron
+  bobs below it; `bottom: 16px` so the text sits lower, clear of the card; tap → `#thiep-moi`) sits on the remaining red strip. Landscape (`--hm-bar-h` 0) and desktop are unchanged.
   The main page's scroll hint runs here too (2026-12-07, owner: "thêm cả scroll tip của trang main"):
   `<ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page"
   storeKey="hm-scroll-hint-adult" />`; a tap on the hero scrolls to the paper card by layout position

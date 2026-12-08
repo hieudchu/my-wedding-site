@@ -1425,18 +1425,18 @@
     mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(circle 9px at 50% 0, #000 96%, transparent) bottom / 18px 9px repeat-x;
   }
   .a-hero-main:has(.hero--phone.hero--solo) + .a-cards { padding-top: 16px; }
+  /* Chữ + mũi tên (09/12, chủ thiệp chọn kiểu 3 của docs "Mũi tên hero": ánh kim lướt chữ ~3 s một lần, mũi tên vàng
+     nhún bên dưới; chữ lùi xuống cho thoáng: cụm nằm sát mép ren hơn đáy thẻ) */
   .a-hero-main:has(.hero--phone) .a-hero-cue {
     position: absolute;
     left: 50%;
-    bottom: 6px;
+    bottom: 16px; /* 9px răng ren + 7px: chữ lùi xuống, cách đáy thẻ xa hơn mép ren */
     translate: -50% 0;
-    height: calc(var(--hm-bar-h) / 2);
-    padding: 0 18px;
+    padding: 4px 18px 2px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    color: #E2C58C;
+    gap: 6px;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1446,39 +1446,25 @@
     margin-right: -0.34em;
     text-transform: uppercase;
     white-space: nowrap;
+    color: #E2C58C;
+    background: linear-gradient(100deg, #D2B27A 0 40%, #FFF1CF 50%, #D2B27A 60% 100%) 100% 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: aCueSheen 3.2s ease-in-out infinite;
   }
-  /* vạch vàng mảnh, một giọt sáng trượt xuống, mũi tên ở chân */
   .a-hero-cue i {
-    position: relative;
-    width: 1px;
-    height: 18px;
-    background: rgba(216, 183, 120, 0.28);
-  }
-  .a-hero-cue i::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 1px;
-    height: 12px;
-    background: linear-gradient(rgba(243, 217, 160, 0), #F3D9A0);
-    animation: aCueDrop 1.8s cubic-bezier(0.55, 0, 0.45, 1) infinite;
-  }
-  .a-hero-cue i::before {
-    content: '';
-    position: absolute;
-    left: -3px;
-    bottom: 0;
-    width: 7px;
-    height: 7px;
-    border-right: 1px solid #D8B778;
-    border-bottom: 1px solid #D8B778;
+    width: 9px;
+    height: 9px;
+    border-right: 1.2px solid #E2C58C;
+    border-bottom: 1.2px solid #E2C58C;
     rotate: 45deg;
-    translate: 0 1px;
+    animation: aCueBob 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 }
-@media (prefers-reduced-motion: reduce) { .a-hero-cue i::after { animation: none; top: 6px; } }
-@keyframes aCueDrop { 0% { translate: 0 0; opacity: 0; } 30% { opacity: 1; } 80% { opacity: 1; } 100% { translate: 0 calc(100% + 6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .a-hero-cue span, .a-hero-cue i { animation: none; } }
+@keyframes aCueSheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+@keyframes aCueBob { 0%, 100% { translate: 0 -2px; opacity: 0.55; } 50% { translate: 0 2px; opacity: 1; } }
 
 /* nhũ vàng rơi nằm dưới chữ của thẻ đỏ */
 .a-hero-main .hero-title-card .a-flecks { z-index: 0; }

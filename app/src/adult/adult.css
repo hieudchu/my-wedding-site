@@ -1444,6 +1444,10 @@
     font: 500 11px/1 var(--sans);
     letter-spacing: 0.34em;
     margin-right: -0.34em;
+    /* nền ánh kim chỉ tô trong hộp chữ: line-height 1 cắt mất dấu trên chữ hoa (Ờ, Ệ → "MƠI XEM THIẸP", 09/12)
+       → nới hộp lên/xuống cho dấu, margin âm giữ chữ đúng chỗ */
+    padding: 0.45em 0 0.2em;
+    margin-block: -0.45em -0.2em;
     text-transform: uppercase;
     white-space: nowrap;
     color: #E2C58C;

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { useSiteConfig } from '../hooks/useSiteConfig';
 import { supabase } from '../lib/supabase';
 import { formatDateParts } from '../lib/config';
@@ -59,6 +59,16 @@ function useParents() {
 function hText(hhmm) {
   const [h, m] = (hhmm || '').split(':');
   return h ? `${Number(h)}h${m || '00'}` : '';
+}
+
+// Câu mời (sửa được trong admin): chữ "Quý khách" ở đâu cũng giữ kiểu đỏ nghiêng của thiệp
+function InviteLine({ lines }) {
+  return lines.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line.split(/(quý khách)/i).map((s, k) => (k % 2 ? <em key={k} className="a-guest-inline">{s}</em> : s))}
+    </Fragment>
+  ));
 }
 
 function House({ side, people }) {
@@ -226,7 +236,7 @@ export default function AdultApp({ card = ADULT_CARDS.main }) {
               <ARule cls="a-rule--desk" />
               <div className="a-ann-lead a-fx" data-sp="">
                 <p className="a-eyebrow">Trân trọng kính mời</p>
-                <p className="a-ann-line"><em className="a-guest-inline">Quý khách</em> tới dự lễ thành hôn<br />của hai con chúng tôi</p>
+                <p className="a-ann-line"><InviteLine lines={t.inviteLines} /></p>
               </div>
               <img className="a-ico" src="/assets/icons/timeline-rings.png" alt="" aria-hidden="true" />
               <h2 className="a-couple" data-sp="">

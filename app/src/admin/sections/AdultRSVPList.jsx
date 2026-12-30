@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useToast } from '../components/Toast';
 import { useConfigForm } from '../components/useAdminConfig';
-import { ADULT_CARDS } from '../../adult/cards';
+import { ADULT_CARDS, INVITE_LINE } from '../../adult/cards';
 import './AdultRSVPList.css';
 
 /**
@@ -46,7 +46,13 @@ const fold = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 // ── Bốn khoá chữ riêng của thiệp. Trống → trang dùng khoá chung (hoặc ẩn dòng) ──
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+// Câu mời: không cần migration, hàng được thêm ở lần lưu đầu (saveMultiple). `def` = câu đang dùng khi ô trống
+const inviteField = (prefix) => ({
+  key: `${prefix}_invite_line`, label: 'Câu mời (dưới “Trân trọng kính mời”)', max: 120, area: true, def: INVITE_LINE,
+  help: 'Xuống dòng ở đây thì trên thiệp cũng xuống dòng. Chữ “Quý khách” tự có màu đỏ, nghiêng. Xoá trống thì về câu gốc.',
+});
 const TEXT_FIELDS = [
+  inviteField('adult'),
   { key: 'adult_venue_title', label: 'Nơi tổ chức (thiệp bố mẹ)', max: 80, fallback: 'venue_name' },
   { key: 'adult_venue_hall', label: 'Phòng tiệc', max: 80, fallback: null },
   { key: 'adult_venue_address', label: 'Địa chỉ nơi tổ chức (thiệp bố mẹ)', max: 160, fallback: 'venue_address', area: true },
@@ -57,6 +63,7 @@ const TEXT_FIELDS = [
 
 // Tấm thiệp thứ hai: đủ mọi thứ của buổi đó, không dùng chung với buổi kia. `need` = trống thì trang ghi "đang cập nhật"
 const SECOND_FIELDS = [
+  inviteField('adult2'),
   { key: 'adult2_date', label: 'Ngày', max: 10, date: true, need: 'ngày' },
   { key: 'adult2_party_time', label: 'Giờ (HH:MM, 24 giờ)', max: 5, time: true, need: 'giờ', ph: 'Ví dụ: 11:00' },
   { key: 'adult2_venue_title', label: 'Nơi tổ chức', max: 80, need: 'nơi tổ chức', ph: 'Ví dụ: Khách sạn Sheraton' },
@@ -79,20 +86,20 @@ function AdultTextCard({ card, adminConfig, toast }) {
     else if (v.length > f.max) errors[f.key] = `Tối đa ${f.max} ký tự`;
   });
   const bad = Object.keys(errors).length > 0;
-  const missingRow = fields.some((f) => !configs[f.key]);
+  const missingRow = fields.some((f) => !f.def && !configs[f.key]);
   // Tính theo bản ĐÃ LƯU: đó là thứ khách đang thấy
   const lacking = fields.filter((f) => f.need && !getValue(f.key).trim()).map((f) => f.need);
 
   const save = async () => {
     if (bad) return;
     const trimmed = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()]));
-    toast((await saveMultiple(trimmed)) ? 'Đã lưu' : 'Không lưu được');
+    toast((await saveMultiple(trimmed, Object.fromEntries(fields.map((f) => [f.key, { section: 'adult', label: `${f.label}${second ? ' · thiệp 2' : ''}` }])))) ? 'Đã lưu' : 'Không lưu được');
   };
 
   const welcome = getValue('wedding_time');
   return (
     <div className="admin-card ra-text">
-      <h3>{second ? 'Thời gian và địa điểm trên thiệp 2' : 'Chữ trên thiệp bố mẹ'}</h3>
+      <h3>{second ? 'Chữ, thời gian và địa điểm trên thiệp 2' : 'Chữ trên thiệp bố mẹ'}</h3>
       {second ? (
         <p className="ra-text-note">
           Chỉ đổi thiệp 2 (/kinh-moi), không ảnh hưởng thiệp đã gửi (/thiep-moi) và trang chính. Tên cô dâu chú rể,
@@ -110,13 +117,15 @@ function AdultTextCard({ card, adminConfig, toast }) {
       )}
       {fields.map((f) => {
         const fb = f.fallback ? getValue(f.fallback) : '';
-        const ph = f.ph || (f.fallback ? (fb ? `Đang dùng: ${fb}` : '') : 'Để trống thì ẩn dòng này');
+        const ph = f.def || f.ph || (f.fallback ? (fb ? `Đang dùng: ${fb}` : '') : 'Để trống thì ẩn dòng này');
         const set = (e) => setValues({ ...values, [f.key]: e.target.value });
+        // Bấm vào ô còn trống: điền sẵn câu đang dùng để sửa vài chữ, khỏi gõ lại từ đầu
+        const prefill = f.def ? () => { if (!values[f.key]) setValues({ ...values, [f.key]: f.def }); } : undefined;
         return (
           <div key={f.key} className="admin-field">
             <label htmlFor={`ra-${f.key}`}>{f.label}</label>
             {f.area ? (
-              <textarea id={`ra-${f.key}`} rows={2} value={values[f.key] || ''} onChange={set} placeholder={ph} />
+              <textarea id={`ra-${f.key}`} rows={2} value={values[f.key] || ''} onChange={set} onFocus={prefill} placeholder={ph} />
             ) : (
               <input
                 id={`ra-${f.key}`}
@@ -128,6 +137,7 @@ function AdultTextCard({ card, adminConfig, toast }) {
               />
             )}
             {errors[f.key] && <p className="ra-field-err">{errors[f.key]}</p>}
+            {f.help && <p className="ra-field-help">{f.help}</p>}
             {f.time && !second && (
               <p className="ra-field-help">
                 Thiệp ghi giờ này ở thẻ đỏ, tờ lịch và thẻ cảm ơn. &ldquo;Đón khách&rdquo; lấy từ Giờ cưới

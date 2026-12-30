@@ -20,6 +20,11 @@ const crypto = require('crypto');
 const SITE = 'https://hieu-minh-wedding.com';
 const SAFE_PATH = /^share\/[A-Za-z0-9._-]+\.jpe?g$/;
 
+const INVITE = 'Quý khách tới dự lễ thành hôn của hai con chúng tôi'; // = INVITE_LINE của adult/cards.js, một dòng
+// Câu mời chủ thiệp sửa trong admin (adult_invite_line / adult2_invite_line) → mô tả khi gửi link đổi theo
+const inviteOf = (v) => String(v || '').replace(/\s+/g, ' ').trim() || INVITE;
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 let cachedHtml = null;
 async function baseHtml(host) {
   if (cachedHtml) return cachedHtml;
@@ -36,21 +41,26 @@ async function baseHtml(host) {
   return cachedHtml;
 }
 
-async function chosenImage(html) {
+/** Lựa chọn của chủ thiệp cho /thiep-moi: ảnh xem trước + câu mời đã sửa (null = giữ như lúc build) */
+async function mainChoice(html) {
   // URL + khoá publishable đã nằm sẵn trong HTML (đoạn hỏi site_config sớm của index.html)
   const m = html.match(/var url = '(https:[^']+)', key = '([^']+)'/);
-  if (!m) return null;
+  if (!m) return {};
   const [, url, key] = m;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 1500);
   try {
-    const r = await fetch(`${url}/rest/v1/site_config?select=value&key=eq.share_adult_image&apikey=${encodeURIComponent(key)}`, { signal: ctl.signal });
-    if (!r.ok) return null;
-    const v = String((await r.json())[0]?.value || '').trim();
-    if (!SAFE_PATH.test(v)) return null;
-    return { src: `${url}/storage/v1/object/public/media/${v}`, tag: path.basename(v).replace(/\.[^.]+$/, '') };
+    const r = await fetch(`${url}/rest/v1/site_config?select=key,value&key=in.(share_adult_image,adult_invite_line)&apikey=${encodeURIComponent(key)}`, { signal: ctl.signal });
+    if (!r.ok) return {};
+    const c = Object.fromEntries((await r.json()).map((x) => [x.key, String(x.value || '').trim()]));
+    const v = c.share_adult_image || '';
+    const invite = inviteOf(c.adult_invite_line);
+    return {
+      img: SAFE_PATH.test(v) ? { src: `${url}/storage/v1/object/public/media/${v}`, tag: path.basename(v).replace(/\.[^.]+$/, '') } : null,
+      invite: invite === INVITE ? null : invite,
+    };
   } catch {
-    return null;
+    return {};
   } finally {
     clearTimeout(t);
   }
@@ -58,7 +68,6 @@ async function chosenImage(html) {
 
 // ── Tấm thiệp thứ hai (/kinh-moi) ─────────────────────────────────────────
 const CARD2_IMG = `${SITE}/og-adult2-1.jpg`; // không in giờ / nơi: chủ thiệp sửa trong admin lúc nào cũng được
-const CARD2_INVITE = 'Trân trọng kính mời Quý khách tới dự lễ thành hôn của hai con chúng tôi';
 const WEEKDAYS = ['chủ nhật', 'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm', 'thứ sáu', 'thứ bảy'];
 
 async function card2Rows(html) {
@@ -68,7 +77,7 @@ async function card2Rows(html) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 1500);
   try {
-    const keys = 'adult2_date,adult2_party_time,adult2_venue_title,share_adult2_image';
+    const keys = 'adult2_invite_line,adult2_date,adult2_party_time,adult2_venue_title,share_adult2_image';
     const r = await fetch(`${url}/rest/v1/site_config?select=key,value&key=in.(${keys})&apikey=${encodeURIComponent(key)}`, { signal: ctl.signal });
     if (!r.ok) return {};
     return { base: url, ...Object.fromEntries((await r.json()).map((x) => [x.key, String(x.value || '').trim()])) };
@@ -86,12 +95,12 @@ function card2Html(html, c) {
   const day = d && !Number.isNaN(d.getTime())
     ? `${WEEKDAYS[d.getUTCDay()]} ${c.adult2_date.split('-').reverse().join('.')}` : '';
   // Chỉ ghi khi đủ cả ba, kẻo tin nhắn có giờ mà không có ngày
-  const desc = time && day && venue ? `${CARD2_INVITE} · ${time} ${day} · ${venue}` : CARD2_INVITE;
+  const invite = `Trân trọng kính mời ${inviteOf(c.adult2_invite_line)}`;
+  const desc = time && day && venue ? `${invite} · ${time} ${day} · ${venue}` : invite;
   const own = SAFE_PATH.test(c.share_adult2_image || '') ? c.share_adult2_image : '';
   const img = own ? `${c.base}/storage/v1/object/public/media/${own}` : CARD2_IMG;
   // Zalo gộp bản xem trước theo og:url → đổi giờ, nơi hay ảnh là có địa chỉ mới để nó đọc lại
   const tag = crypto.createHash('sha1').update(`${desc}|${img}`).digest('hex').slice(0, 8);
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const set = (h, sel, v) => h.replace(new RegExp(`(<meta ${sel} content=")[^"]*(")`), (_, a, b) => a + esc(v) + b);
   let out = html;
   out = set(out, 'name="description"', desc);
@@ -117,14 +126,23 @@ module.exports = async (req, res) => {
   }
   let out = html;
   try {
-    const img = isCard2(req) ? null : await chosenImage(html);
     if (isCard2(req)) {
       out = card2Html(html, await card2Rows(html));
-    } else if (img) {
-      out = out
-        .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${img.src}$2`)
-        .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${img.src}$2`)
-        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${SITE}/thiep-moi/${img.tag}$2`);
+    } else {
+      const { img, invite } = await mainChoice(html);
+      if (img) {
+        out = out
+          .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${img.src}$2`)
+          .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${img.src}$2`)
+          .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${SITE}/thiep-moi/${img.tag}$2`);
+      }
+      if (invite) {
+        // Câu mới thì og:url cũng mới, để Zalo đọc lại
+        const tag = crypto.createHash('sha1').update(invite).digest('hex').slice(0, 6);
+        out = out
+          .replace(/(<meta (?:name|property)="(?:og:)?description" content=")([^"]*)(")/g, (_, a, d, b) => a + d.replace(INVITE, () => esc(invite)) + b)
+          .replace(/(<meta property="og:url" content="[^"]*)(")/, `$1-${tag}$2`);
+      }
     }
   } catch (err) {
     console.error('[share-adult]', err);

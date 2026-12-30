@@ -119,6 +119,10 @@ from the admin area.
   `vercel.json` sends `/kinh-moi[/:v]` to `api/share-adult?card=2`, which always replaces the description, image and `og:url`
   (`/kinh-moi/<hash of text + image>`), because `adult.html` has the first event's time and place baked in; default image
   `og-adult2-1.jpg` (no time or place on it, source `handoff-share-image/thiep-2.html`), own key `share_adult2_image`.
+  **Invitation line** ("Quý khách tới dự lễ thành hôn / của hai con chúng tôi", 2026-12-30): editable per card in admin,
+  `adult_invite_line` / `adult2_invite_line` (rows created on first save; empty = `INVITE_LINE` in `adult/cards.js`). A line
+  break is kept, "Quý khách" is styled wherever it appears, and `api/share-adult.js` puts the same text in the link description.
+  The default preview images have the original sentence drawn on them.
   There is **no opening gate** — it was removed on 2026-11-02 for all screens including
   desktop. Section ids: `hero`, `groom`, `bride`, `details`, `timeline`, `rsvp` (no `home`).
 - `app/src/components/` — One component per section file

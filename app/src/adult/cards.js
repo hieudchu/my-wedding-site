@@ -28,6 +28,9 @@ export const ADULT_CARDS = {
   },
 };
 
+/** Câu mời trên thẻ giấy khi chưa sửa trong admin (`adult_invite_line` / `adult2_invite_line`); xuống dòng = ngắt dòng */
+export const INVITE_LINE = 'Quý khách tới dự lễ thành hôn\ncủa hai con chúng tôi';
+
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Cấu hình + chữ mà trang dùng cho tấm thiệp này; `known` = đã đủ ngày, giờ, nơi (ghi được vào thẻ cảm ơn) */
@@ -54,6 +57,7 @@ export function adultText(card, siteText, config) {
   const t = (k) => String(siteText[`${card.prefix}_${k}`] || '').trim();
   const partyTime = t('party_time') || config.weddingTime;
   return {
+    inviteLines: (t('invite_line') || INVITE_LINE).normalize('NFC').split(/\s*\n\s*/),
     venueTitle: t('venue_title') || config.venueName,
     venueHall: t('venue_hall'),
     venueAddress: t('venue_address') || config.venueAddress,

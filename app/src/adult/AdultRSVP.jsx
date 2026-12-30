@@ -8,14 +8,13 @@ import { newToken, loadLocal, saveLocal } from '../lib/editToken';
 const NOTE_MAX = 300; // = ràng buộc rsvps_message_len
 const isRateLimited = (err) => err?.code === 'P0001' && err?.message === 'rate_limited';
 
-// Lần gửi trước trên máy này: { t: mã sửa, name, attending, note } (lib/editToken.js)
-const STORE_KEY = 'hm-adult-rsvp';
-
 /**
  * Xác nhận của trang /adult: chỉ họ tên + tham dự / không + lời nhắn tuỳ ý.
  * Không hỏi SĐT, số người, nhà trai / nhà gái (chủ thiệp chọn, 2026-11-17).
  *
  * Ghi vào `rsvps` (audience = 'adult') qua rpc adult_rsvp_save; side / guest_count / phone trống.
+ * Tấm thiệp thứ hai (/kinh-moi) có rpc, audience và chỗ nhớ trên máy khách riêng (cards.js): người được mời cả
+ * hai buổi trả lời từng buổi. `known` = false (chưa điền đủ ngày, giờ, nơi) → thẻ cảm ơn không ghi giờ và nơi.
  * Lời TỪ CHỐI cũng được ghi (attending = false). Máy đã gửi thì lần sau mở trang thấy thẻ cảm ơn;
  * "Sửa lại xác nhận" rồi gửi → sửa dòng cũ (theo mã trong localStorage), không thêm dòng.
  * Lỗi mạng: vẫn cảm ơn, ghi log; bị chặn spam (rate_limited) thì báo thử lại sau.
@@ -69,8 +68,9 @@ function AEnvelope({ config }) {
   );
 }
 
-export default function AdultRSVP({ config, venueTitle, partyTime }) {
-  const [saved] = useState(() => loadLocal(STORE_KEY));
+export default function AdultRSVP({ card, config, venueTitle, partyTime, known }) {
+  // Lần gửi trước trên máy này: { t: mã sửa, name, attending, note } (lib/editToken.js)
+  const [saved] = useState(() => loadLocal(card.storeKey));
   const [name, setName] = useState(saved?.name || '');
   const [attending, setAttending] = useState(typeof saved?.attending === 'boolean' ? saved.attending : null); // true | false | null
   const [note, setNote] = useState(saved?.note || '');
@@ -129,11 +129,11 @@ export default function AdultRSVP({ config, venueTitle, partyTime }) {
     if (!token.current) token.current = newToken();
     const rec = { t: token.current, name: name.trim().slice(0, 120), attending, note: note.trim().slice(0, NOTE_MAX) };
     try {
-      const { error } = await supabase.rpc('adult_rsvp_save', {
+      const { error } = await supabase.rpc(card.rpc, {
         p_token: rec.t, p_name: rec.name, p_attending: rec.attending, p_message: rec.note || null,
       });
       if (error) throw error;
-      saveLocal(STORE_KEY, rec);
+      saveLocal(card.storeKey, rec);
       setHasSent(true);
     } catch (err) {
       if (isRateLimited(err)) { setSending(false); setLimited(true); return; }
@@ -187,7 +187,7 @@ export default function AdultRSVP({ config, venueTitle, partyTime }) {
                 <h3>Trân trọng cảm ơn Quý khách</h3>
                 <p>
                   Gia đình chúng tôi rất hân hạnh được đón tiếp Quý khách
-                  vào {partyTime} ngày {d.dd}.{d.mm}.{d.yyyy} tại {venueTitle}.
+                  {known && <> vào {partyTime} ngày {d.dd}.{d.mm}.{d.yyyy} tại {venueTitle}</>}.
                 </p>
               </>
             ) : (

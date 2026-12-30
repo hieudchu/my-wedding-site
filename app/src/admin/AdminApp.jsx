@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAdminConfig } from './components/useAdminConfig';
@@ -13,6 +13,7 @@ import AdultRSVPList from './sections/AdultRSVPList';
 import AdultShareImage from './sections/AdultShareImage';
 import WishList from './sections/WishList';
 import QRCodePage from './sections/QRCodePage';
+import { ADULT_CARDS } from '../adult/cards';
 import './admin.css';
 import './admin-isolation.css';
 
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { divider: true },
   { path: '/admin/rsvp', label: 'Khách xác nhận · RSVP', icon: '&#9993;' },
   { path: '/admin/rsvp-adult', label: 'Khách bố mẹ mời · RSVP adult', icon: '&#10059;' },
+  { path: '/admin/rsvp-adult-2', label: 'Khách bố mẹ mời · Thiệp 2', icon: '&#10059;' },
   { path: '/admin/wishes', label: 'Lời chúc · Wishes', icon: '&#9734;' },
   { divider: true },
   { path: '/admin/qr', label: 'Mã QR · QR code', icon: '&#9638;' },
@@ -60,7 +62,7 @@ export default function AdminApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
   // Hai tab danh sách được rộng hơn các tab cài đặt (.admin-main.wide)
-  const wide = ['/admin/rsvp', '/admin/rsvp-adult', '/admin/wishes'].includes(location.pathname);
+  const wide = ['/admin/rsvp', '/admin/rsvp-adult', '/admin/rsvp-adult-2', '/admin/wishes'].includes(location.pathname);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -89,12 +91,14 @@ export default function AdminApp() {
     if (path === '/admin/timeline') return <TimelineSettings />;
     if (path === '/admin/media') return <MediaManager />;
     if (path === '/admin/rsvp') return <RSVPList />;
-    if (path === '/admin/rsvp-adult') {
+    if (path === '/admin/rsvp-adult' || path === '/admin/rsvp-adult-2') {
+      const card = path === '/admin/rsvp-adult-2' ? ADULT_CARDS.second : ADULT_CARDS.main;
       return (
-        <>
-          <AdultRSVPList adminConfig={adminConfig} />
-          <AdultShareImage adminConfig={adminConfig} />
-        </>
+        // key: đổi tab là dựng lại, không giữ danh sách / ô đang gõ của tấm thiệp kia
+        <Fragment key={card.id}>
+          <AdultRSVPList card={card} adminConfig={adminConfig} />
+          <AdultShareImage card={card} adminConfig={adminConfig} />
+        </Fragment>
       );
     }
     if (path === '/admin/wishes') return <WishList />;

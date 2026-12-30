@@ -174,7 +174,7 @@ export default function RSVPList() {
 
   // Số liệu theo bên lấy từ view rsvp_summary (chỉ tính dòng không ẩn)
   const stat = (key) => summary
-    .filter((s) => s.side !== 'adult') // dòng của trang /adult tính ở mục riêng
+    .filter((s) => s.side !== 'adult' && s.side !== 'adult2') // dòng của hai thiệp bố mẹ tính ở mục riêng
     .filter((s) => key === 'all' || s.side === key)
     .reduce((a, s) => ({
       responses: a.responses + Number(s.responses),
@@ -186,6 +186,8 @@ export default function RSVPList() {
   // Khách bố mẹ mời (/thiep-moi): view tính mỗi dòng nhận lời = 1 khách → tổng chung để đặt bàn
   const adult = summary.filter((s) => s.side === 'adult')
     .reduce((a, s) => ({ guests: a.guests + Number(s.guests), responses: a.responses + Number(s.responses) }), { guests: 0, responses: 0 });
+  // Thiệp bố mẹ 2 (/kinh-moi) là buổi khác, nơi khác → không cộng vào tổng đặt bàn của tiệc này
+  const adult2Guests = summary.filter((s) => s.side === 'adult2').reduce((a, s) => a + Number(s.guests), 0);
 
   const filtered = Boolean(q.trim()) || sideFilter !== 'all' || onlyDup || onlyNote || onlyUncalled;
   const clearFilters = () => { setQ(''); setSideFilter('all'); setOnlyDup(false); setOnlyNote(false); setOnlyUncalled(false); };
@@ -301,6 +303,7 @@ export default function RSVPList() {
         Tổng cộng cả hai thiệp: <b>{atLeast(total.guests + adult.guests, total.over > 0)} khách</b>
         {' '}= {atLeast(total.guests, total.over > 0)} khách trang chính + {adult.guests} khách bố mẹ mời
         {' '}(mục &ldquo;Khách bố mẹ mời&rdquo;).
+        {adult2Guests > 0 && <> Chưa gồm {adult2Guests} khách của thiệp 2 (/kinh-moi) vì khác buổi.</>}
       </p>
       {(total.over > 0 || total.none > 0) && (
         <p className="rw-footnote">

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useToast } from '../components/Toast';
 import { useConfigForm } from '../components/useAdminConfig';
+import { ADULT_CARDS } from '../../adult/cards';
 import './AdultRSVPList.css';
 
 /**
@@ -12,10 +13,13 @@ import './AdultRSVPList.css';
  * từ chối. Sửa lại trên cùng máy thì CẬP NHẬT dòng cũ (`updated_at`); gửi từ máy khác thì thêm một dòng →
  * gộp theo tên chuẩn hoá, hiện câu trả lời mới nhất (theo lúc gửi HOẶC lúc sửa), xem được lịch sử.
  * Bên dưới là bốn khoá chữ riêng của thiệp (site_config `adult_…`).
+ *
+ * Prop `card` (adult/cards.js): tấm thiệp thứ hai /kinh-moi dùng lại mục này với danh sách khách (audience 'adult2')
+ * và ngày, giờ, nơi, bản đồ riêng (`adult2_…`).
  */
 
 // Link để gửi: /thiep-moi (cùng trang với /adult, nhưng có ảnh xem trước chọn ở "Ảnh xem trước khi gửi link" — Zalo)
-const SITE_URL = 'https://hieu-minh-wedding.com/thiep-moi';
+const siteUrl = (card) => `https://hieu-minh-wedding.com${card.path}`;
 
 const STATUS_TABS = [
   { key: 'all', label: 'Tổng hồi âm' },
@@ -51,18 +55,33 @@ const TEXT_FIELDS = [
   },
 ];
 
-function AdultTextCard({ adminConfig, toast }) {
+// Tấm thiệp thứ hai: đủ mọi thứ của buổi đó, không dùng chung với buổi kia. `need` = trống thì trang ghi "đang cập nhật"
+const SECOND_FIELDS = [
+  { key: 'adult2_date', label: 'Ngày', max: 10, date: true, need: 'ngày' },
+  { key: 'adult2_party_time', label: 'Giờ (HH:MM, 24 giờ)', max: 5, time: true, need: 'giờ', ph: 'Ví dụ: 11:00' },
+  { key: 'adult2_venue_title', label: 'Nơi tổ chức', max: 80, need: 'nơi tổ chức', ph: 'Ví dụ: Khách sạn Sheraton' },
+  { key: 'adult2_venue_hall', label: 'Phòng tiệc', max: 80, ph: 'Để trống thì ẩn dòng này' },
+  { key: 'adult2_venue_address', label: 'Địa chỉ', max: 160, area: true, need: 'địa chỉ', ph: 'Số nhà, đường, quận, thành phố' },
+  { key: 'adult2_map_url', label: 'Link Google Maps', max: 500, url: true, need: 'link bản đồ', ph: 'https://maps.app.goo.gl/…' },
+];
+
+function AdultTextCard({ card, adminConfig, toast }) {
+  const second = card.id === 'second';
+  const fields = second ? SECOND_FIELDS : TEXT_FIELDS;
   const { configs, getValue, saveMultiple, saving } = adminConfig;
-  const [values, setValues] = useConfigForm(adminConfig, TEXT_FIELDS.map((f) => f.key));
+  const [values, setValues] = useConfigForm(adminConfig, fields.map((f) => f.key));
 
   const errors = {};
-  TEXT_FIELDS.forEach((f) => {
+  fields.forEach((f) => {
     const v = (values[f.key] || '').trim();
-    if (f.time && v && !TIME_RE.test(v)) errors[f.key] = 'Ghi dạng 18:30 (giờ 00–23, phút 00–59)';
+    if (f.url && v && !/^https:\/\/\S+$/.test(v)) errors[f.key] = 'Dán nguyên link, bắt đầu bằng https://';
+    else if (f.time && v && !TIME_RE.test(v)) errors[f.key] = 'Ghi dạng 18:30 (giờ 00–23, phút 00–59)';
     else if (v.length > f.max) errors[f.key] = `Tối đa ${f.max} ký tự`;
   });
   const bad = Object.keys(errors).length > 0;
-  const missingRow = TEXT_FIELDS.some((f) => !configs[f.key]);
+  const missingRow = fields.some((f) => !configs[f.key]);
+  // Tính theo bản ĐÃ LƯU: đó là thứ khách đang thấy
+  const lacking = fields.filter((f) => f.need && !getValue(f.key).trim()).map((f) => f.need);
 
   const save = async () => {
     if (bad) return;
@@ -73,15 +92,25 @@ function AdultTextCard({ adminConfig, toast }) {
   const welcome = getValue('wedding_time');
   return (
     <div className="admin-card ra-text">
-      <h3>Chữ trên thiệp bố mẹ</h3>
-      <p className="ra-text-note">
-        Ô để trống thì thiệp dùng thông tin chung (tab Thông tin chung). Tên cô dâu chú rể, ngày cưới, bản đồ,
-        câu trích dẫn và tên bố mẹ (tab Gia đình) dùng chung cho cả trang chính và thiệp bố mẹ.
-      </p>
-      {missingRow && <p className="ra-text-warn">Thiếu dòng trong cơ sở dữ liệu — chạy migration 20261118000000 trước.</p>}
-      {TEXT_FIELDS.map((f) => {
+      <h3>{second ? 'Thời gian và địa điểm trên thiệp 2' : 'Chữ trên thiệp bố mẹ'}</h3>
+      {second ? (
+        <p className="ra-text-note">
+          Chỉ đổi thiệp 2 (/kinh-moi), không ảnh hưởng thiệp đã gửi (/thiep-moi) và trang chính. Tên cô dâu chú rể,
+          câu trích dẫn, ảnh và tên bố mẹ dùng chung.
+        </p>
+      ) : (
+        <p className="ra-text-note">
+          Ô để trống thì thiệp dùng thông tin chung (tab Thông tin chung). Tên cô dâu chú rể, ngày cưới, bản đồ,
+          câu trích dẫn và tên bố mẹ (tab Gia đình) dùng chung cho cả trang chính và thiệp bố mẹ.
+        </p>
+      )}
+      {missingRow && <p className="ra-text-warn">Thiếu dòng trong cơ sở dữ liệu — chạy migration {second ? '20261230000000' : '20261118000000'} trước.</p>}
+      {second && lacking.length > 0 && (
+        <p className="ra-text-warn">Chưa nên gửi link: còn thiếu {lacking.join(', ')}. Chỗ thiếu trên thiệp đang ghi &ldquo;đang cập nhật&rdquo; hoặc bị ẩn.</p>
+      )}
+      {fields.map((f) => {
         const fb = f.fallback ? getValue(f.fallback) : '';
-        const ph = f.fallback ? (fb ? `Đang dùng: ${fb}` : '') : 'Để trống thì ẩn dòng này';
+        const ph = f.ph || (f.fallback ? (fb ? `Đang dùng: ${fb}` : '') : 'Để trống thì ẩn dòng này');
         const set = (e) => setValues({ ...values, [f.key]: e.target.value });
         return (
           <div key={f.key} className="admin-field">
@@ -91,15 +120,15 @@ function AdultTextCard({ adminConfig, toast }) {
             ) : (
               <input
                 id={`ra-${f.key}`}
-                type="text"
-                inputMode={f.time ? 'numeric' : undefined}
+                type={f.date ? 'date' : 'text'}
+                inputMode={f.time ? 'numeric' : f.url ? 'url' : undefined}
                 value={values[f.key] || ''}
                 onChange={set}
                 placeholder={ph}
               />
             )}
             {errors[f.key] && <p className="ra-field-err">{errors[f.key]}</p>}
-            {f.time && (
+            {f.time && !second && (
               <p className="ra-field-help">
                 Thiệp ghi giờ này ở thẻ đỏ, tờ lịch và thẻ cảm ơn. &ldquo;Đón khách&rdquo; lấy từ Giờ cưới
                 {welcome ? ` (hiện ${welcome})` : ''} và chỉ hiện khi khác giờ này.
@@ -117,7 +146,8 @@ function AdultTextCard({ adminConfig, toast }) {
   );
 }
 
-export default function AdultRSVPList({ adminConfig }) {
+export default function AdultRSVPList({ card = ADULT_CARDS.main, adminConfig }) {
+  const second = card.id === 'second';
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -136,7 +166,7 @@ export default function AdultRSVPList({ adminConfig }) {
       const { data, error } = await supabase
         .from('rsvps')
         .select('id, created_at, updated_at, name, attending, message, hidden')
-        .eq('audience', 'adult')
+        .eq('audience', card.audience)
         .order('created_at', { ascending: false });
       if (data) setRows(data);
       ok = !error;
@@ -216,13 +246,13 @@ export default function AdultRSVPList({ adminConfig }) {
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `khach-bo-me-moi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `khach-bo-me-moi${second ? '-thiep-2' : ''}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
   const copyLink = async () => {
-    try { await navigator.clipboard.writeText(SITE_URL); toast('Đã chép link thiệp bố mẹ'); } catch { toast(SITE_URL); }
+    try { await navigator.clipboard.writeText(siteUrl(card)); toast(`Đã chép link thiệp bố mẹ${second ? ' 2' : ''}`); } catch { toast(siteUrl(card)); }
   };
 
   const row = (r, isPast = false) => {
@@ -267,11 +297,15 @@ export default function AdultRSVPList({ adminConfig }) {
     <div>
       <div className="rw-head">
         <div>
-          <h1>Khách bố mẹ mời</h1>
-          <p className="page-desc">Hồi âm từ thiệp bố mẹ gửi đồng nghiệp, cấp trên (/thiep-moi) — có cả lời từ chối</p>
+          <h1>Khách bố mẹ mời{second ? ' · Thiệp 2' : ''}</h1>
+          <p className="page-desc">
+            {second
+              ? 'Hồi âm từ thiệp 2 (/kinh-moi): cùng mẫu với /thiep-moi, khác thời gian và địa điểm — có cả lời từ chối'
+              : 'Hồi âm từ thiệp bố mẹ gửi đồng nghiệp, cấp trên (/thiep-moi) — có cả lời từ chối'}
+          </p>
         </div>
         <div className="rw-head-act">
-          <a className="admin-btn admin-btn-secondary" href="/thiep-moi" target="_blank" rel="noreferrer">Mở thiệp bố mẹ ↗</a>
+          <a className="admin-btn admin-btn-secondary" href={card.path} target="_blank" rel="noreferrer">Mở thiệp {second ? '2' : 'bố mẹ'} ↗</a>
           <button type="button" className="admin-btn admin-btn-secondary" onClick={copyLink}>Sao chép link gửi Zalo</button>
           <button type="button" className="admin-btn admin-btn-secondary" onClick={reload} disabled={refreshing}>
             {refreshing ? 'Đang tải…' : 'Tải lại'}
@@ -325,7 +359,7 @@ export default function AdultRSVPList({ adminConfig }) {
           {rows.length === 0 ? (
             <>
               <h3>Chưa có hồi âm nào</h3>
-              <p>Khi khách gửi xác nhận trên thiệp bố mẹ (/thiep-moi), tên sẽ hiện ở đây.</p>
+              <p>Khi khách gửi xác nhận trên thiệp bố mẹ ({card.path}), tên sẽ hiện ở đây.</p>
             </>
           ) : filtered ? (
             <>
@@ -359,7 +393,7 @@ export default function AdultRSVPList({ adminConfig }) {
         </p>
       )}
 
-      <AdultTextCard adminConfig={adminConfig} toast={toast} />
+      <AdultTextCard card={card} adminConfig={adminConfig} toast={toast} />
       {ToastEl}
     </div>
   );

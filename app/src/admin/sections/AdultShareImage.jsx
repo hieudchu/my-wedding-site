@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useToast } from '../components/Toast';
+import { ADULT_CARDS } from '../../adult/cards';
 import './AdultShareImage.css';
 
 /**
@@ -9,15 +10,17 @@ import './AdultShareImage.css';
  * URL có ?v=), rồi ghi đường dẫn vào site_config `share_adult_image`. api/share-adult.js đọc khoá
  * này và ghép vào thẻ og:image khi bot tới. Trống = ảnh mặc định public/og-adult-4.jpg.
  * Ảnh luôn được đưa về 1200×630 JPEG < 120 KB (cắt giữa nếu sai tỉ lệ) ngay trong trình duyệt.
+ * Prop `card`: tấm thiệp thứ hai (/kinh-moi) có khoá, ảnh mặc định (không in giờ / nơi) và link riêng.
  */
 
-const KEY = 'share_adult_image';
 const W = 1200;
 const H = 630;
 // Zalo không hiện ảnh 149 KB (2026-11-18) dù ảnh ~115 KB thì hiện → giữ dưới 120 KB
 const MAX_BYTES = 120 * 1024;
-const DEFAULT_IMG = '/og-adult-4.jpg';
-const SHARE_LINK = 'https://hieu-minh-wedding.com/thiep-moi';
+const SHARE = {
+  main: { key: 'share_adult_image', file: 'adult', img: '/og-adult-4.jpg', migration: '20261118000300' },
+  second: { key: 'share_adult2_image', file: 'adult2', img: '/og-adult2-1.jpg', migration: '20261230000000' },
+};
 
 const publicUrl = (p) => supabase.storage.from('media').getPublicUrl(p).data.publicUrl;
 
@@ -61,7 +64,9 @@ async function toShareJpeg(file) {
   }
 }
 
-export default function AdultShareImage({ adminConfig }) {
+export default function AdultShareImage({ card = ADULT_CARDS.main, adminConfig }) {
+  const { key: KEY, file: FILE, img: DEFAULT_IMG, migration } = SHARE[card.id];
+  const SHARE_LINK = `https://hieu-minh-wedding.com${card.path}`;
   const { configs, getValue, saveConfig } = adminConfig;
   const { toast, ToastEl } = useToast();
   const current = getValue(KEY);
@@ -86,7 +91,7 @@ export default function AdultShareImage({ adminConfig }) {
   const save = async () => {
     if (!draft) return;
     setBusy(true);
-    const p = `share/adult-${Date.now().toString(36)}.jpg`;
+    const p = `share/${FILE}-${Date.now().toString(36)}.jpg`;
     const { error } = await supabase.storage.from('media')
       .upload(p, draft.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
     if (error) { setBusy(false); toast('Không tải ảnh lên được'); return; }
@@ -117,8 +122,9 @@ export default function AdultShareImage({ adminConfig }) {
       <p className="sh-note">
         Ảnh hiện trong Zalo, Messenger, WhatsApp khi gửi link thiệp bố mẹ. Nên dùng ảnh ngang
         <strong> 1200 × 630</strong>; ảnh khác tỉ lệ sẽ bị cắt phần giữa.
+        {card.id === 'second' && ' Ảnh mặc định không in thời gian, địa điểm; dòng chữ dưới ảnh tự ghi theo thông tin đã lưu ở trên.'}
       </p>
-      {!configs[KEY] && <p className="sh-warn">Thiếu dòng {KEY} trong cơ sở dữ liệu — chạy migration 20261118000300.</p>}
+      {!configs[KEY] && <p className="sh-warn">Thiếu dòng {KEY} trong cơ sở dữ liệu — chạy migration {migration}.</p>}
 
       <div className="sh-row">
         <div className="sh-bubble" aria-label="Xem thử như trong Zalo">

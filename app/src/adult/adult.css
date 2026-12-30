@@ -1470,6 +1470,9 @@
 @keyframes aCueSheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
 @keyframes aCueBob { 0%, 100% { translate: 0 -2px; opacity: 0.55; } 50% { translate: 0 2px; opacity: 1; } }
 
+/* Thiệp /kinh-moi: tên nơi tổ chức do chủ thiệp điền, có thể dài → chia đều hai dòng, không chạm khung vàng */
+.a-page[data-card="second"] .hm-meta span { padding-inline: 16px; text-align: center; text-wrap: balance; }
+
 /* nhũ vàng rơi nằm dưới chữ của thẻ đỏ */
 .a-hero-main .hero-title-card .a-flecks { z-index: 0; }
 .a-hero-main .hero-title-card .hero-title-body { position: relative; z-index: 1; }

@@ -10,7 +10,7 @@ const SEEN_KEY = 'hm-intro-seen';
 const VER = { portrait: '20261125v7', landscape: '20261121v6', desktop: '20261125v7' }; // v7: chớp trắng 3,8 s dịu hơn (full*.mp4)
 const VER_JOIN = '20261121v6'; // poster-join.jpg (khung JOIN của video = lòng phong bì lần đầu)
 const SECTIONS = ['groom', 'bride', 'details', 'timeline', 'rsvp'];
-const ADULT_PATH = /^\/(adult|thiep-moi)(\/|$)/;
+const ADULT_PATH = /^\/(adult|thiep-moi|kinh-moi)(\/|$)/;
 /** Độ dài video và giây bắt đầu sau phong bì (1,2 s đầu là màn tối — phong bì thay nó). */
 export const DUR_S = 12.9;
 export const JOIN_S = 1.2;
@@ -67,7 +67,7 @@ export function plan() {
 
 function makePlan() {
   if (typeof window === 'undefined') return null;
-  // Trang bố mẹ (/adult, /thiep-moi…; 08/12, chủ thiệp: "intro mở thiệp … bản không có full video ở bất cứ trường hợp
+  // Trang bố mẹ (/adult, /thiep-moi…, /kinh-moi…; 08/12, chủ thiệp: "intro mở thiệp … bản không có full video ở bất cứ trường hợp
   // nào"): luôn như tải lại — phong bì mở ra thẻ đỏ trống, dấu HM, rồi vào trang. Không bao giờ video cưới, không QR,
   // không ghi cờ "đã xem" của trang chính (IntroVideo). Link có neo (#xac-nhan…): không intro.
   const adult = ADULT_PATH.test(window.location.pathname);

@@ -109,6 +109,16 @@ from the admin area.
   default) and `og:url` = `/thiep-moi/<id>`, because Zalo groups previews by `og:url`. Any error →
   plain `adult.html`. Admin › Khách bố mẹ mời › "Ảnh xem trước khi gửi link" (`AdultShareImage.jsx`)
   crops uploads to 1200×630 JPEG < 120 KB. Design bundle for the image: `handoff-share-image/`.
+  **Second parents' card `/kinh-moi`** (2026-12-30, owner: a duplicate of `/thiep-moi` with another time and place, without
+  losing the page already sent): the same `AdultApp` with `card={ADULT_CARDS.second}` (`adult/cards.js`), so a design change
+  reaches both. `cardConfig()` swaps date, time, venue and map for the `adult2_*` keys (`adult2_date|party_time|venue_title|
+  venue_hall|venue_address|map_url`); an empty key shows "Đang cập nhật" / `--:--` or hides the line and **never falls back
+  to the other event**. Own guest list: `audience = 'adult2'`, rpc `adult2_rsvp_save`, `localStorage['hm-adult2-rsvp']`,
+  migration `20261230000000` (run it before deploying). Admin › **`/admin/rsvp-adult-2`** ("Thiệp 2") reuses `AdultRSVPList` and `AdultShareImage`
+  with the `card` prop; the "cả hai thiệp" total in Khách xác nhận leaves these guests out (different event). Link preview:
+  `vercel.json` sends `/kinh-moi[/:v]` to `api/share-adult?card=2`, which always replaces the description, image and `og:url`
+  (`/kinh-moi/<hash of text + image>`), because `adult.html` has the first event's time and place baked in; default image
+  `og-adult2-1.jpg` (no time or place on it, source `handoff-share-image/thiep-2.html`), own key `share_adult2_image`.
   There is **no opening gate** — it was removed on 2026-11-02 for all screens including
   desktop. Section ids: `hero`, `groom`, `bride`, `details`, `timeline`, `rsvp` (no `home`).
 - `app/src/components/` — One component per section file
@@ -425,7 +435,7 @@ Tables: `site_config`, `family_members`, `timeline_events`, `rsvps`, `wishes`,
   `20261111000100`); before that, any self-registered user could delete every photo.
 - `rsvps.side` and `guest_count` are nullable since migration `20261117000000`. Until then they
   were still NOT NULL, so a main-site RSVP without a side or guest count failed silently (guests
-  saw the thank-you card, the row was lost). `audience` is `'guest'` (main page) or `'adult'`.
+  saw the thank-you card, the row was lost). `audience` is `'guest'` (main page), `'adult'` (`/thiep-moi`) or `'adult2'` (`/kinh-moi`).
   `rsvp_summary` groups adult rows as side `'adult'` (each attending row = 1 guest) and has a
   `declined` column.
 - `rsvps` keeps its original columns (`guest_count` is an **integer**). "Trên 10 người"

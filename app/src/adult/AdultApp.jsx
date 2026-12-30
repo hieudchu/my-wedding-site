@@ -13,6 +13,7 @@ import { useViewport } from '../hooks/useViewport';
 import AdultRSVP from './AdultRSVP';
 import { AFrame, ASeal, ARule } from './AdultDecor';
 import { adultScrollTo, useAdultScrollFx } from './useAdultScrollFx';
+import { ADULT_CARDS, adultText, cardConfig } from './cards';
 import './adult.css';
 
 /**
@@ -29,6 +30,8 @@ import './adult.css';
  *
  * Chữ riêng trang này đọc từ site_config khoá `adult_…` (CHANGES.md). Trống → dùng dữ
  * liệu chung (venue_name, wedding_time…) hoặc ẩn dòng. Chuyển động: useAdultScrollFx.
+ *
+ * Prop `card` (cards.js): cùng trang này còn là tấm thiệp thứ hai /kinh-moi, chỉ khác ngày, giờ, nơi, bản đồ.
  */
 
 // family_members.role_label ("Cha"/"Mẹ") → cách xưng trên thiệp bố mẹ gửi
@@ -52,20 +55,6 @@ function useParents() {
   return { groom: pick('groom'), bride: pick('bride') };
 }
 
-function adultText(siteText, config) {
-  const t = (k) => String(siteText[k] || '').trim();
-  const partyTime = t('adult_party_time') || config.weddingTime;
-  return {
-    venueTitle: t('adult_venue_title') || config.venueName,
-    venueHall: t('adult_venue_hall'),
-    venueAddress: t('adult_venue_address') || config.venueAddress,
-    partyTime,
-    // Giờ đón khách = wedding_time.
-    // Chỉ khi đón khách SỚM hơn giờ tiệc ("HH:MM" so sánh chuỗi được); muộn hơn thì vô nghĩa, ẩn
-    welcomeTime: config.weddingTime && config.weddingTime < partyTime ? config.weddingTime : '',
-  };
-}
-
 // "18:00" → "18h00"
 function hText(hhmm) {
   const [h, m] = (hhmm || '').split(':');
@@ -85,12 +74,13 @@ function House({ side, people }) {
 }
 
 
-export default function AdultApp() {
-  const { config, siteText, manifest, loading } = useSiteConfig();
+export default function AdultApp({ card = ADULT_CARDS.main }) {
+  const { config: baseConfig, siteText: baseText, manifest, loading } = useSiteConfig();
+  const { config, siteText, known } = cardConfig(card, baseConfig, baseText);
   if (!loading) setManifest(manifest); // như App.jsx: nạp bản kê trước khi MediaImage render
   const parents = useParents();
   const d = formatDateParts(config.weddingDate);
-  const t = adultText(siteText, config);
+  const t = adultText(card, siteText, config);
   const { isPhone } = useViewport();
   const pageRef = useRef(null);
   const [menu, setMenu] = useState(false);
@@ -178,7 +168,7 @@ export default function AdultApp() {
       {/* Phong bì mở thiệp (08/12): luôn bản tải lại — mở ra thẻ đỏ trống, không bao giờ video cưới (plan.js adult).
           Cùng công tắc "video mở đầu" trong admin với trang chính. Nằm ngoài .a-page: lớp phủ fixed không bị kẹt trong ngữ cảnh xếp lớp của trang. */}
       <IntroVideo ready={!loading} enabled={loading ? null : siteText.intro_video !== 'off'} music={null} />
-      <div className="a-page" ref={pageRef}>
+      <div className="a-page" ref={pageRef} data-card={card.id === 'main' ? undefined : card.id}>
         {/* ── Nav ──────────────────────────────────────────────── */}
         <nav className="a-nav" aria-label="Điều hướng thiệp">
           <a href="#thiep-cuoi" className="a-nav-brand" onClick={go('thiep-cuoi')}>
@@ -255,7 +245,7 @@ export default function AdultApp() {
                 <img className="a-ico" src="/assets/icons/timeline-glasses.png" alt="" aria-hidden="true" />
                 <h2 className="a-venue-title">{t.venueTitle}</h2>
                 {t.venueHall && <p className="a-venue-hall">{t.venueHall}</p>}
-                <p className="a-venue-addr">{t.venueAddress}</p>
+                {t.venueAddress && <p className="a-venue-addr">{t.venueAddress}</p>}
                 {config.mapUrl && (
                   <a className="a-btn a-btn-ghost a-map-inline" href={config.mapUrl} target="_blank" rel="noopener noreferrer">
                     Xem bản đồ <span aria-hidden="true" className="a-btn-arrow">↗</span>
@@ -313,7 +303,7 @@ export default function AdultApp() {
           </figure>
 
           {/* ── Xác nhận ─────────────────────────────────────────── */}
-          <AdultRSVP config={config} venueTitle={t.venueTitle} partyTime={t.partyTime} />
+          <AdultRSVP card={card} config={config} venueTitle={t.venueTitle} partyTime={t.partyTime} known={known} />
         </main>
 
         {/* ── Bong bóng: nhảy thẳng xuống mục xác nhận ───────────── */}
@@ -333,7 +323,7 @@ export default function AdultApp() {
               chỉ bỏ dòng tên cô dâu chú rể; nơi tiệc = nơi tiệc của trang này (03/12) ── */}
         <Footer config={config} siteText={siteText} names={false} venue={t.venueTitle} id="cuoi-trang" />
         {/* Gợi ý cuộn xuống của trang chính (bàn tay + nhũ vàng), 07/12 */}
-        <ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page" storeKey="hm-scroll-hint-adult" />
+        <ScrollHint enabled={isPhone} rsvpId="xac-nhan" nextId="thiep-moi" navSel=".a-nav" pinRoot=".a-page" storeKey={card.hintKey} />
       </div>
     </LightboxProvider>
   );

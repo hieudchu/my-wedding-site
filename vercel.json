@@ -28,6 +28,18 @@
       "destination": "/api/share-adult"
     },
     {
+      "source": "/kinh-moi",
+      "destination": "/api/share-adult?card=2"
+    },
+    {
+      "source": "/kinh-moi/",
+      "destination": "/api/share-adult?card=2"
+    },
+    {
+      "source": "/kinh-moi/:v",
+      "destination": "/api/share-adult?card=2"
+    },
+    {
       "source": "/media/:path*",
       "destination": "/api/media?path=:path*"
     },

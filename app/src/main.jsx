@@ -9,6 +9,7 @@ import './styles/tablet.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import App from './App.jsx';
 import { startIntroPreload } from './components/intro/preload';
+import { ADULT_CARDS } from './adult/cards';
 // Trang admin chỉ một người dùng — tách thành bundle riêng để 600 khách không
 // phải tải code quản trị (MediaManager, bảng RSVP…) mà họ không bao giờ thấy.
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
@@ -31,6 +32,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/adult" element={<Suspense fallback={null}><AdultApp /></Suspense>} />
           {/* Cùng trang, địa chỉ gốc của thẻ xem trước (og:url) — xem vite.config.js */}
           <Route path="/thiep-moi/*" element={<Suspense fallback={null}><AdultApp /></Suspense>} />
+          {/* Tấm thiệp bố mẹ thứ hai: cùng trang, khác ngày giờ và nơi (adult/cards.js) */}
+          <Route path="/kinh-moi/*" element={<Suspense fallback={null}><AdultApp card={ADULT_CARDS.second} /></Suspense>} />
           <Route path="*" element={<App />} />
         </Routes>
       </BrowserRouter>

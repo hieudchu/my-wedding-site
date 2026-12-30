@@ -17,6 +17,8 @@ export const WEDDING_CONFIG = {
 };
 
 export function formatDateParts(iso) {
+  // Chưa có ngày (thiệp /kinh-moi chưa điền xong): gạch chờ, không hiện "NaN"
+  if (!iso) return { dd: '--', mm: '--', yyyy: '----', weekday: 'Đang cập nhật', monthVn: 'Tháng --' };
   const d = new Date(iso + 'T12:00:00');
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
